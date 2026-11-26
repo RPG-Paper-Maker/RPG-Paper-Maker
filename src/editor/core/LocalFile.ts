@@ -443,15 +443,22 @@ class LocalFile extends Serializable {
 			url.searchParams.set('_', Date.now().toString()); // Cache busting
 			try {
 				const response = await fetch(url);
-				if (response.ok) {
+				const isHTMLFallback =
+					response.ok &&
+					(response.headers.get('content-type') ?? '').startsWith('text/html') &&
+					!/\.html?$/i.test(url.pathname);
+				if (response.ok && !isHTMLFallback) {
 					return response;
 				}
-				const error = new Error(`HTTP ${response.status}`);
-				if (
+				if (isHTMLFallback) {
+					if (attempt === retryDelays.length) {
+						throw new Error(`Got HTML fallback instead of file: ${url.pathname}`);
+					}
+				} else if (
 					attempt === retryDelays.length ||
 					(response.status !== 408 && response.status !== 429 && response.status < 500)
 				) {
-					throw error;
+					throw new Error(`HTTP ${response.status}`);
 				}
 			} catch (error) {
 				if (attempt === retryDelays.length || !(error instanceof TypeError)) {

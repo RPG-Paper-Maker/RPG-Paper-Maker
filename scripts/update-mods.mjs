@@ -149,6 +149,11 @@ const main = async () => {
 		await downloadOrCopyRepo(gitUrls.br, destinationPaths.br, localPaths.br);
 		await copyDirAndPrint(`${destinationPaths.br}/Content`, './public/BR');
 		createEmptyBRFolder('./public/BR');
+		for (const required of ['main.js', 'Common/Platform.js', 'Shaders/default.vert', 'Shaders/default.frag']) {
+			if (!(await exists(`${destinationPaths.scripts}/build/Scripts/${required}`))) {
+				throw new Error(`Game-Scripts build is incomplete, missing build/Scripts/${required}`);
+			}
+		}
 		await copyDirAndPrint(`${destinationPaths.scripts}/build/Scripts`, './public/Scripts');
 		const webPath = `${destinationPaths.dependencies}/web/`;
 		await copyDirAndPrint(`${webPath}localforage`, './public/Scripts/Libs/localforage');
@@ -171,6 +176,7 @@ const main = async () => {
 		console.log('✅ Download completed!');
 	} catch (error) {
 		console.error('Error during download:', error);
+		process.exitCode = 1;
 	}
 };
 

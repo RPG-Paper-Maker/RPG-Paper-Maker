@@ -24,6 +24,8 @@ const isFileOperationError = (message: string): boolean =>
 		message,
 	);
 
+const isPublicFileFetchError = (message: string): boolean => message.includes('Failed to fetch public file');
+
 const notifyError = (text: string | ReactNode) => {
 	toast.error(text, TOASTER_OPTIONS);
 };
@@ -79,6 +81,10 @@ console.error = (...args) => {
 		console.warn(tr('warning.file.busy'));
 		return;
 	}
+	if (isPublicFileFetchError(message)) {
+		toast.warn(tr('warning.server.unreachable'), TOASTER_OPTIONS);
+		return;
+	}
 	if (message.includes('Failed to parse JSON file')) {
 		toast.warn(tr('warning.corrupted.files'), TOASTER_OPTIONS);
 		return;
@@ -101,6 +107,10 @@ window.onerror = function (message, source, lineno, colno, error) {
 	const text = (message ? String(message) : error?.message) || 'Unknown error (no message provided).';
 	if (isFileOperationError(text)) {
 		console.warn(error ?? text);
+		return;
+	}
+	if (isPublicFileFetchError(text)) {
+		toast.warn(tr('warning.server.unreachable'), TOASTER_OPTIONS);
 		return;
 	}
 	if (isGameMode) {
@@ -129,6 +139,10 @@ window.addEventListener('unhandledrejection', (event) => {
 	}
 	if (message.includes('EBUSY') || message.includes('EPERM') || message.includes('EACCES')) {
 		console.warn(tr('warning.file.busy'));
+		return;
+	}
+	if (isPublicFileFetchError(message)) {
+		toast.warn(tr('warning.server.unreachable'), TOASTER_OPTIONS);
 		return;
 	}
 	if (message.includes('interrupted by a new load request')) {
