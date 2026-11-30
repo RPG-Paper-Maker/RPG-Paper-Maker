@@ -194,7 +194,10 @@ function AnimationPreviewer({
 
 	const drawBattler = (ctx: CanvasRenderingContext2D) => {
 		if (positionKind !== ANIMATION_POSITION_KIND.SCREEN_CENTER) {
-			const w = currentState.battler!.width / Project.current!.systems.battlersFrames;
+			const w =
+				currentState.battler!.width /
+				(Project.current!.pictures.getByID(PICTURE_KIND.BATTLERS, currentState.battlerID)?.getFrames() ??
+					Project.current!.systems.battlersFrames);
 			const h = currentState.battler!.height / Project.current!.systems.battlersRows;
 			const ratio = Constants.BASE_SQUARE_SIZE / Project.SQUARE_SIZE;
 			const limit = currentState.battlerLimit ?? new Rectangle(0, 0, w, h);

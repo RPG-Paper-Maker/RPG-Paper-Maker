@@ -18,6 +18,7 @@ type Props = {
 	texture: string;
 	isStopAnimation: boolean;
 	isClimbAnimation: boolean;
+	frames?: number;
 	defaultRectangle?: Rectangle;
 	onUpdateRectangle: (rect: Rectangle) => void;
 	adjustPositionSize?: boolean;
@@ -28,12 +29,13 @@ function TextureCharacterSelector({
 	texture,
 	isStopAnimation,
 	isClimbAnimation,
+	frames: customFrames = 0,
 	defaultRectangle,
 	onUpdateRectangle,
 	adjustPositionSize,
 	base64 = false,
 }: Props) {
-	const frames = Project.current!.systems.FRAMES;
+	const frames = customFrames > 0 ? customFrames : Project.current!.systems.FRAMES;
 	const rows = 4 + (isStopAnimation ? 4 : 0) + (isClimbAnimation ? 4 : 0);
 
 	return (

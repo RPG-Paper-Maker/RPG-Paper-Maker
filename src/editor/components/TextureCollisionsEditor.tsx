@@ -26,6 +26,7 @@ import Flex from './Flex';
 import Groupbox from './Groupbox';
 import Slider from './Slider';
 import Tab from './Tab';
+import ToggleButton from './ToggleButton';
 import Tree, { TREES_MIN_HEIGHT, TREES_MIN_WIDTH } from './Tree';
 import DialogRectangle from './dialogs/DialogRectangle';
 
@@ -60,6 +61,8 @@ type CurrentStateProps = {
 	isResizingTop: boolean;
 	isResizingBot: boolean;
 	originalRect: Rectangle | null;
+	frameRects: (Rectangle | null)[];
+	selectedCell: number;
 	hoveredDirection: HOVERED_DIRECTION_TYPE;
 	colorBackground: string;
 };
@@ -87,6 +90,8 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 		isResizingTop: false,
 		isResizingBot: false,
 		originalRect: null,
+		frameRects: [],
+		selectedCell: 0,
 		hoveredDirection: HOVERED_DIRECTION_TYPE.NONE,
 		colorBackground: '',
 	})[0];
@@ -98,6 +103,7 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 	const [isFocused, setIsFocused] = useState(false);
 	const [editingRectangle, setEditingRectangle] = useState<Rectangle | null>(null);
 	const [repeat, setRepeat] = useStateBool();
+	const [isFrameMode, setIsFrameMode] = useStateBool();
 	const [terrainSounds, setTerrainSounds] = useState<Node[]>([]);
 
 	const refCanvas = useRef<HTMLCanvasElement>(null);
@@ -144,9 +150,12 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 			Project.current!.pictures.getByID(pictureKind, pictureID) ??
 			Project.current!.pictures.getByID(pictureKind, -1);
 		setRepeat(currentState.pictureModel.collisionsRepeat);
+		setIsFrameMode(pictureKind === PICTURE_KIND.CHARACTERS && currentState.pictureModel.isCollisionFrame);
 		setTerrainSounds(Node.createList(currentState.pictureModel.terrainSounds));
 		const path = await currentState.pictureModel.getPathOrBase64();
 		currentState.picture = await Picture2D.loadImage(path);
+		currentState.selectedCell = 0;
+		currentState.frameRects = computeFrameRects();
 		resize();
 	};
 
@@ -225,9 +234,233 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 		}
 	};
 
+	const updateResizeHover = (rect: Rectangle) => {
+		currentState.isResizingLeft = currentState.mouseX <= rect.x + cursorOffset;
+		currentState.isResizingRight = currentState.mouseX >= rect.x + rect.width - cursorOffset;
+		if (currentState.isResizingLeft && currentState.isResizingRight) {
+			const distToLeft = Math.abs(currentState.mouseX - rect.x);
+			const distToRight = Math.abs(currentState.mouseX - (rect.x + rect.width));
+			if (distToLeft < distToRight) {
+				currentState.isResizingRight = false;
+			} else {
+				currentState.isResizingLeft = false;
+			}
+		}
+		currentState.isResizingTop = currentState.mouseY <= rect.y + cursorOffset;
+		currentState.isResizingBot = currentState.mouseY >= rect.y + rect.height - cursorOffset;
+		if (currentState.isResizingTop && currentState.isResizingBot) {
+			const distToTop = Math.abs(currentState.mouseY - rect.y);
+			const distToBot = Math.abs(currentState.mouseY - (rect.y + rect.height));
+			if (distToTop < distToBot) {
+				currentState.isResizingBot = false;
+			} else {
+				currentState.isResizingTop = false;
+			}
+		}
+		if (
+			(currentState.isResizingLeft || currentState.isResizingRight) &&
+			!currentState.isResizingBot &&
+			!currentState.isResizingTop
+		) {
+			refCanvas.current!.style.cursor = 'ew-resize';
+		} else if (
+			(currentState.isResizingTop || currentState.isResizingBot) &&
+			!currentState.isResizingLeft &&
+			!currentState.isResizingRight
+		) {
+			refCanvas.current!.style.cursor = 'ns-resize';
+		} else if (
+			(currentState.isResizingTop && currentState.isResizingLeft) ||
+			(currentState.isResizingBot && currentState.isResizingRight)
+		) {
+			refCanvas.current!.style.cursor = 'nwse-resize';
+		} else if (
+			(currentState.isResizingTop && currentState.isResizingRight) ||
+			(currentState.isResizingBot && currentState.isResizingLeft)
+		) {
+			refCanvas.current!.style.cursor = 'nesw-resize';
+		}
+	};
+
+	const isFrameCollisionMode = () =>
+		pictureKind === PICTURE_KIND.CHARACTERS && !!currentState.pictureModel?.isCollisionFrame;
+
+	const getFrameSize = () => ({
+		width: currentState.picture!.width / currentState.pictureModel!.getFrames(),
+		height: currentState.picture!.height / currentState.pictureModel!.getRows(),
+	});
+
+	const percentToPixels = (value: number) => (value * Project.SQUARE_SIZE) / 100;
+
+	const pixelsToPercent = (value: number) => (value / Project.SQUARE_SIZE) * 100;
+
+	const getCellCount = () => currentState.pictureModel!.getFrames() * currentState.pictureModel!.getRows();
+
+	const getCellAtPixels = (x: number, y: number) => {
+		const { width, height } = getFrameSize();
+		const columns = currentState.pictureModel!.getFrames();
+		const rows = currentState.pictureModel!.getRows();
+		const c = Math.floor(x / width);
+		const r = Math.floor(y / height);
+		return c < 0 || c >= columns || r < 0 || r >= rows ? -1 : c + r * columns;
+	};
+
+	const getCellOrigin = (cell: number) => {
+		const { width, height } = getFrameSize();
+		const columns = currentState.pictureModel!.getFrames();
+		return { x: (cell % columns) * width, y: Math.floor(cell / columns) * height };
+	};
+
+	const getCellRect = (cell: number) =>
+		currentState.frameRects[currentState.pictureModel!.collisionsRepeat ? 0 : cell] ?? null;
+
+	const isCellEditable = (cell: number) => !currentState.pictureModel!.collisionsRepeat || cell === 0;
+
+	const computeFrameRects = (): (Rectangle | null)[] => {
+		const count = getCellCount();
+		const bounds = Array.from({ length: count }, () => ({
+			left: Infinity,
+			top: Infinity,
+			right: -Infinity,
+			bot: -Infinity,
+		}));
+		for (const [key, collision] of currentState.pictureModel!.collisions) {
+			if (collision.rect) {
+				const point = Point.fromKey(key);
+				const x = point.x * Project.SQUARE_SIZE + percentToPixels(collision.rect.x);
+				const y = point.y * Project.SQUARE_SIZE + percentToPixels(collision.rect.y);
+				const cell = getCellAtPixels(x, y);
+				if (cell < 0 || !isCellEditable(cell)) {
+					continue;
+				}
+				const origin = getCellOrigin(cell);
+				const b = bounds[cell];
+				b.left = Math.min(b.left, x - origin.x);
+				b.top = Math.min(b.top, y - origin.y);
+				b.right = Math.max(b.right, x - origin.x + percentToPixels(collision.rect.width));
+				b.bot = Math.max(b.bot, y - origin.y + percentToPixels(collision.rect.height));
+			}
+		}
+		return bounds.map((b) => {
+			if (b.right <= b.left || b.bot <= b.top) {
+				return null;
+			}
+			const x = Math.round(b.left);
+			const y = Math.round(b.top);
+			return new Rectangle(x, y, Math.max(1, Math.round(b.right) - x), Math.max(1, Math.round(b.bot) - y));
+		});
+	};
+
+	const applyFrameRects = () => {
+		const model = currentState.pictureModel!;
+		for (const [key, collision] of [...model.collisions]) {
+			collision.rect = null;
+			if (collision.isEmpty()) {
+				model.collisions.delete(key);
+			}
+		}
+		const count = model.collisionsRepeat ? 1 : getCellCount();
+		for (let cell = 0; cell < count; cell++) {
+			const rect = currentState.frameRects[cell];
+			if (rect) {
+				const origin = getCellOrigin(cell);
+				addFrameRectBlocks(new Rectangle(origin.x + rect.x, origin.y + rect.y, rect.width, rect.height));
+			}
+		}
+	};
+
+	const addFrameRectBlocks = (rect: Rectangle) => {
+		const model = currentState.pictureModel!;
+		const size = Project.SQUARE_SIZE;
+		for (let i = Math.floor(rect.x / size); i < Math.ceil((rect.x + rect.width) / size); i++) {
+			for (let j = Math.floor(rect.y / size); j < Math.ceil((rect.y + rect.height) / size); j++) {
+				const left = Math.max(rect.x, i * size);
+				const top = Math.max(rect.y, j * size);
+				const right = Math.min(rect.x + rect.width, (i + 1) * size);
+				const bot = Math.min(rect.y + rect.height, (j + 1) * size);
+				if (right > left && bot > top) {
+					const key = new Point(i, j).toKey();
+					let collision = model.collisions.get(key);
+					if (!collision) {
+						collision = new CollisionSquare();
+						model.collisions.set(key, collision);
+					}
+					collision.rect = new Rectangle(
+						pixelsToPercent(left - i * size),
+						pixelsToPercent(top - j * size),
+						pixelsToPercent(right - left),
+						pixelsToPercent(bot - top),
+					);
+				}
+			}
+		}
+	};
+
+	const darkenOtherFrames = (ctx: CanvasRenderingContext2D) => {
+		const { width, height } = getFrameSize();
+		ctx.fillStyle = 'black';
+		ctx.globalAlpha = 0.5;
+		ctx.fillRect(width * zoomFactor, 0, (currentState.picture!.width - width) * zoomFactor, height * zoomFactor);
+		ctx.fillRect(
+			0,
+			height * zoomFactor,
+			currentState.picture!.width * zoomFactor,
+			(currentState.picture!.height - height) * zoomFactor,
+		);
+		ctx.globalAlpha = 1;
+	};
+
+	const drawFrameCollision = (ctx: CanvasRenderingContext2D) => {
+		const count = getCellCount();
+		for (let cell = 0; cell < count; cell++) {
+			const frameRect = getCellRect(cell);
+			if (!frameRect) {
+				continue;
+			}
+			const origin = getCellOrigin(cell);
+			const rect = new Rectangle(
+				(origin.x + frameRect.x) * zoomFactor,
+				(origin.y + frameRect.y) * zoomFactor,
+				frameRect.width * zoomFactor,
+				frameRect.height * zoomFactor,
+			);
+			const editable = isCellEditable(cell);
+			if (editable) {
+				ctx.fillStyle = Constants.COLOR_PRIMARY;
+				ctx.globalAlpha = 0.25;
+				ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+				ctx.globalAlpha = 1;
+				if (
+					currentState.isResizing
+						? currentState.selectedCell === cell
+						: rect.isInside(currentState.mouseX, currentState.mouseY)
+				) {
+					ctx.fillStyle = Constants.COLOR_HOVER_GREY;
+					ctx.globalAlpha = 0.5;
+					ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+					ctx.globalAlpha = 1;
+					if (!currentState.isResizing) {
+						updateResizeHover(rect);
+					}
+				}
+			}
+			ctx.setLineDash([4 * zoomFactor, zoomFactor]);
+			ctx.strokeStyle = editable ? Constants.COLOR_PRIMARY : 'white';
+			ctx.lineWidth = 2;
+			ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
+		}
+		if (currentState.pictureModel!.collisionsRepeat) {
+			darkenOtherFrames(ctx);
+		}
+	};
+
 	const drawPraticable = (ctx: CanvasRenderingContext2D) => {
 		if (currentState.pictureModel) {
-			const columns = currentState.pictureModel.collisionsRepeat ? Project.current!.systems.FRAMES : 1;
+			if (isFrameCollisionMode()) {
+				drawFrameCollision(ctx);
+				return;
+			}
+			const columns = currentState.pictureModel.collisionsRepeat ? currentState.pictureModel.getFrames() : 1;
 			const rows = currentState.pictureModel.collisionsRepeat ? currentState.pictureModel.getRows() : 1;
 			const characterWidth = currentState.picture!.width / columns;
 			const characterHeight = currentState.picture!.height / rows;
@@ -266,53 +499,7 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 								ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
 								ctx.globalAlpha = 1;
 								if (!currentState.isResizing) {
-									currentState.isResizingLeft = currentState.mouseX <= rect.x + cursorOffset;
-									currentState.isResizingRight =
-										currentState.mouseX >= rect.x + rect.width - cursorOffset;
-									if (currentState.isResizingLeft && currentState.isResizingRight) {
-										const distToLeft = Math.abs(currentState.mouseX - rect.x);
-										const distToRight = Math.abs(currentState.mouseX - (rect.x + rect.width));
-										if (distToLeft < distToRight) {
-											currentState.isResizingRight = false;
-										} else {
-											currentState.isResizingLeft = false;
-										}
-									}
-									currentState.isResizingTop = currentState.mouseY <= rect.y + cursorOffset;
-									currentState.isResizingBot =
-										currentState.mouseY >= rect.y + rect.height - cursorOffset;
-									if (currentState.isResizingTop && currentState.isResizingBot) {
-										const distToTop = Math.abs(currentState.mouseY - rect.y);
-										const distToBot = Math.abs(currentState.mouseY - (rect.y + rect.height));
-										if (distToTop < distToBot) {
-											currentState.isResizingBot = false;
-										} else {
-											currentState.isResizingTop = false;
-										}
-									}
-									if (
-										(currentState.isResizingLeft || currentState.isResizingRight) &&
-										!currentState.isResizingBot &&
-										!currentState.isResizingTop
-									) {
-										refCanvas.current!.style.cursor = 'ew-resize';
-									} else if (
-										(currentState.isResizingTop || currentState.isResizingBot) &&
-										!currentState.isResizingLeft &&
-										!currentState.isResizingRight
-									) {
-										refCanvas.current!.style.cursor = 'ns-resize';
-									} else if (
-										(currentState.isResizingTop && currentState.isResizingLeft) ||
-										(currentState.isResizingBot && currentState.isResizingRight)
-									) {
-										refCanvas.current!.style.cursor = 'nwse-resize';
-									} else if (
-										(currentState.isResizingTop && currentState.isResizingRight) ||
-										(currentState.isResizingBot && currentState.isResizingLeft)
-									) {
-										refCanvas.current!.style.cursor = 'nesw-resize';
-									}
+									updateResizeHover(rect);
 								}
 							}
 							ctx.setLineDash([4 * zoomFactor, zoomFactor]);
@@ -324,23 +511,7 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 				}
 			}
 			if (currentState.pictureModel.collisionsRepeat) {
-				const characterWidth = currentState.picture!.width / Project.current!.systems.FRAMES;
-				const characterHeight = currentState.picture!.height / currentState.pictureModel.getRows();
-				ctx.fillStyle = 'black';
-				ctx.globalAlpha = 0.5;
-				ctx.fillRect(
-					characterWidth * zoomFactor,
-					0,
-					(currentState.picture!.width - characterWidth) * zoomFactor,
-					characterHeight * zoomFactor,
-				);
-				ctx.fillRect(
-					0,
-					characterHeight * zoomFactor,
-					currentState.picture!.width * zoomFactor,
-					(currentState.picture!.height - characterHeight) * zoomFactor,
-				);
-				ctx.globalAlpha = 1;
+				darkenOtherFrames(ctx);
 			}
 		}
 	};
@@ -542,6 +713,13 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 	};
 
 	const handleEditPraticable = async () => {
+		if (isFrameCollisionMode()) {
+			const rect = currentState.frameRects[currentState.selectedCell];
+			if (rect) {
+				setEditingRectangle(rect.clone());
+			}
+			return;
+		}
 		const collision = currentState.pictureModel!.collisions.get(currentState.selectedPoint!);
 		if (collision && collision.rect) {
 			setEditingRectangle(
@@ -556,6 +734,15 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 	};
 
 	const handleChangePraticable = () => {
+		if (isFrameCollisionMode()) {
+			const rect = currentState.frameRects[currentState.selectedCell];
+			if (rect && editingRectangle) {
+				rect.copy(editingRectangle);
+				applyFrameRects();
+				draw();
+			}
+			return;
+		}
 		const collision = currentState.pictureModel!.collisions.get(currentState.selectedPoint!);
 		if (collision && collision.rect && editingRectangle) {
 			const newRect = new Rectangle(
@@ -576,6 +763,12 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 	};
 
 	const handleDeletePraticable = async () => {
+		if (isFrameCollisionMode()) {
+			currentState.frameRects[currentState.selectedCell] = null;
+			applyFrameRects();
+			draw();
+			return;
+		}
 		const collision = currentState.pictureModel!.collisions.get(currentState.selectedPoint!);
 		if (collision) {
 			collision.rect = null;
@@ -586,14 +779,28 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 		}
 	};
 
+	const handleChangeFrameMode = (b: boolean) => {
+		currentState.pictureModel!.isCollisionFrame = b;
+		currentState.isResizing = false;
+		setIsFrameMode(b);
+		if (b) {
+			currentState.selectedCell = 0;
+			currentState.frameRects = computeFrameRects();
+			applyFrameRects();
+		}
+		draw();
+	};
+
 	const handleChangeRepeat = (b: boolean) => {
+		const isFrame = isFrameCollisionMode();
+		const firstRect = isFrame ? (currentState.frameRects[0] ?? null) : null;
 		currentState.pictureModel!.collisionsRepeat = b;
 		setRepeat(b);
 		if (b) {
 			const keysToDelete = [] as string[];
 			for (const [key] of currentState.pictureModel!.collisions) {
 				const point = Point.fromKey(key);
-				const columns = Project.current!.systems.FRAMES;
+				const columns = currentState.pictureModel!.getFrames();
 				const rows = currentState.pictureModel!.getRows();
 				const characterWidth = Math.floor(currentState.picture!.width / columns / Project.SQUARE_SIZE);
 				const characterHeight = Math.floor(currentState.picture!.height / rows / Project.SQUARE_SIZE);
@@ -604,6 +811,13 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 			for (const key of keysToDelete) {
 				currentState.pictureModel!.collisions.delete(key);
 			}
+		}
+		if (isFrame) {
+			currentState.selectedCell = 0;
+			currentState.frameRects = Array.from({ length: getCellCount() }, (_, i) =>
+				b ? (i === 0 ? firstRect : null) : (firstRect?.clone() ?? null),
+			);
+			applyFrameRects();
 		}
 		draw();
 	};
@@ -694,7 +908,37 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 						currentState.hoveredDirection = HOVERED_DIRECTION_TYPE.RIGHT;
 					}
 				}
-				if (currentState.isResizing) {
+				if (currentState.isResizing && isFrameCollisionMode()) {
+					const frameRect = currentState.frameRects[currentState.selectedCell];
+					const original = currentState.originalRect;
+					if (frameRect && original) {
+						const { width, height } = getFrameSize();
+						const origin = getCellOrigin(currentState.selectedCell);
+						const mouseX = Math.round(currentState.mouseX / zoomFactor - origin.x);
+						const mouseY = Math.round(currentState.mouseY / zoomFactor - origin.y);
+						let left = original.x;
+						let top = original.y;
+						let right = original.x + original.width;
+						let bot = original.y + original.height;
+						if (currentState.isResizingLeft) {
+							left = Math.max(0, Math.min(mouseX, right - 1));
+						}
+						if (currentState.isResizingRight) {
+							right = Math.min(width, Math.max(mouseX, left + 1));
+						}
+						if (currentState.isResizingTop) {
+							top = Math.max(0, Math.min(mouseY, bot - 1));
+						}
+						if (currentState.isResizingBot) {
+							bot = Math.min(height, Math.max(mouseY, top + 1));
+						}
+						frameRect.x = left;
+						frameRect.y = top;
+						frameRect.width = right - left;
+						frameRect.height = bot - top;
+						applyFrameRects();
+					}
+				} else if (currentState.isResizing) {
 					const collision = currentState.pictureModel!.collisions.get(currentState.selectedPoint!);
 					if (collision) {
 						const point = Point.fromKey(currentState.selectedPoint!);
@@ -771,6 +1015,39 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 				draw();
 			};
 			const handleMouseDown = (e: MouseEvent) => {
+				if (selectedCollisionType === COLLISION_TYPE.PRATICABLE && isFrameCollisionMode()) {
+					const cell = getCellAtPixels(currentState.mouseX / zoomFactor, currentState.mouseY / zoomFactor);
+					if (cell < 0 || !isCellEditable(cell)) {
+						return;
+					}
+					currentState.selectedCell = cell;
+					const { width, height } = getFrameSize();
+					const origin = getCellOrigin(cell);
+					const frameRect = currentState.frameRects[cell] ?? null;
+					if (!frameRect) {
+						currentState.frameRects[cell] = new Rectangle(0, 0, Math.floor(width), Math.floor(height));
+						applyFrameRects();
+					} else if (e.button === 0) {
+						const rect = new Rectangle(
+							(origin.x + frameRect.x) * zoomFactor,
+							(origin.y + frameRect.y) * zoomFactor,
+							frameRect.width * zoomFactor,
+							frameRect.height * zoomFactor,
+						);
+						if (
+							rect.isInside(currentState.mouseX, currentState.mouseY) &&
+							(currentState.isResizingLeft ||
+								currentState.isResizingRight ||
+								currentState.isResizingTop ||
+								currentState.isResizingBot)
+						) {
+							currentState.originalRect = frameRect.clone();
+							currentState.isResizing = true;
+						}
+					}
+					draw();
+					return;
+				}
 				if (currentState.hoveredPoint) {
 					currentState.selectedPoint = currentState.hoveredPoint;
 					let collision = currentState.pictureModel!.collisions.get(currentState.hoveredPoint);
@@ -781,7 +1058,7 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 					switch (selectedCollisionType) {
 						case COLLISION_TYPE.PRATICABLE:
 							if (currentState.pictureModel!.collisionsRepeat) {
-								const columns = Project.current!.systems.FRAMES;
+								const columns = currentState.pictureModel!.getFrames();
 								const rows = currentState.pictureModel!.getRows();
 								const characterWidth = (currentState.picture!.width / columns) * zoomFactor;
 								const characterHeight = (currentState.picture!.height / rows) * zoomFactor;
@@ -962,6 +1239,12 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 					</Flex>
 				</Flex>
 				{pictureKind === PICTURE_KIND.CHARACTERS && (
+					<Flex spaced centerV>
+						<ToggleButton value={isFrameMode} onChange={handleChangeFrameMode} disabled={disabled} />
+						{t('one.collision.frame')}
+					</Flex>
+				)}
+				{pictureKind === PICTURE_KIND.CHARACTERS && (
 					<Checkbox isChecked={repeat} onChange={handleChangeRepeat}>
 						{t('repeat')}
 					</Checkbox>
@@ -976,6 +1259,8 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 					rectangle={editingRectangle}
 					onChange={handleChangePraticable}
 					maxSize={Project.SQUARE_SIZE}
+					maxWidth={isFrameMode && currentState.picture ? getFrameSize().width : undefined}
+					maxHeight={isFrameMode && currentState.picture ? getFrameSize().height : undefined}
 					keepSize
 				/>
 			)}

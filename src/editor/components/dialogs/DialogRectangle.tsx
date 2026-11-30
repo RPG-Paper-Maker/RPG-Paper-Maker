@@ -24,10 +24,20 @@ type Props = {
 	rectangle: Rectangle;
 	onChange?: () => void;
 	maxSize?: number;
+	maxWidth?: number;
+	maxHeight?: number;
 	keepSize?: boolean;
 };
 
-function DialogRectangle({ setIsOpen, rectangle, onChange, maxSize, keepSize = false }: Props) {
+function DialogRectangle({
+	setIsOpen,
+	rectangle,
+	onChange,
+	maxSize,
+	maxWidth = maxSize,
+	maxHeight = maxSize,
+	keepSize = false,
+}: Props) {
 	const { t } = useTranslation();
 
 	const [x, setX] = useStateNumber();
@@ -102,7 +112,7 @@ function DialogRectangle({ setIsOpen, rectangle, onChange, maxSize, keepSize = f
 							value={x}
 							onChange={handleChangeX}
 							min={0}
-							max={maxSize === undefined ? undefined : maxSize - 1}
+							max={maxWidth === undefined ? undefined : maxWidth - 1}
 						/>
 						px
 					</Flex>
@@ -114,7 +124,7 @@ function DialogRectangle({ setIsOpen, rectangle, onChange, maxSize, keepSize = f
 							value={y}
 							onChange={handleChangeY}
 							min={0}
-							max={maxSize === undefined ? undefined : maxSize - 1}
+							max={maxHeight === undefined ? undefined : maxHeight - 1}
 						/>
 						px
 					</Flex>
@@ -126,7 +136,7 @@ function DialogRectangle({ setIsOpen, rectangle, onChange, maxSize, keepSize = f
 							value={w}
 							onChange={handleChangeWidth}
 							min={1}
-							max={maxSize === undefined ? undefined : maxSize - x}
+							max={maxWidth === undefined ? undefined : maxWidth - x}
 						/>
 						px
 					</Flex>
@@ -138,7 +148,7 @@ function DialogRectangle({ setIsOpen, rectangle, onChange, maxSize, keepSize = f
 							value={h}
 							onChange={handleChangeHeight}
 							min={1}
-							max={maxSize === undefined ? undefined : maxSize - y}
+							max={maxHeight === undefined ? undefined : maxHeight - y}
 						/>
 						px
 					</Flex>
