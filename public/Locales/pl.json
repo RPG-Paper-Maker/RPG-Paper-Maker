@@ -1989,6 +1989,7 @@
 	"tooltip.stock.id.in.variable.id": "Zapisuje ID utworzonego obiektu w zmiennej, aby można było się do niego później odwołać (np. przenieść lub usunąć).",
 	"tooltip.use.dynamic": "Jeśli zaznaczone, pobiera kod skryptu ze zmiennej, parametru lub właściwości zamiast tekstu powyżej.",
 	"tooltip.picture.index": "Numer slotu obrazu (0-99). Można wyświetlać wiele obrazów jednocześnie używając różnych indeksów. Niższe indeksy pojawiają się za wyższymi.",
+	"tooltip.video.index": "Obrazy z indeksem niższym niż wideo są wyświetlane za nim, pozostałe na wierzchu. Wiadomości i menu są zawsze wyświetlane nad wideo.",
 	"tooltip.picture.origin": "Który punkt obrazu wyrównuje się ze współrzędnymi X/Y. Lewy-górny: lewy górny róg obrazu. Środek: środek obrazu.",
 	"tooltip.picture.offset": "Dodaje przesunięcie do normalnej pozycji X/Y. To przesunięcie używa mniejszej skali ekranu, dzięki czemu pozostaje proporcjonalne do rozmiaru nierozciągniętych obrazów i tekstu.",
 	"tooltip.battlers.limit": "Ogranicza używany obszar obrazu battlera. Ten obszar służy do wyrównania liczb obrażeń, animacji, statusów i innych nakładek walki.",

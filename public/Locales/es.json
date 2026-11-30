@@ -1989,6 +1989,7 @@
 	"tooltip.stock.id.in.variable.id": "Almacena el ID del objeto creado en una variable para poder referenciarlo después (ej: moverlo o eliminarlo).",
 	"tooltip.use.dynamic": "Si está marcado, obtiene el código del script de una variable, parámetro o propiedad en lugar del texto de arriba.",
 	"tooltip.picture.index": "Número de ranura de imagen (0-99). Se pueden mostrar varias imágenes a la vez usando diferentes índices. Los índices menores aparecen detrás de los mayores.",
+	"tooltip.video.index": "Las imágenes con un índice menor que el del vídeo se muestran detrás de él, las demás encima. Los mensajes y menús siempre se muestran encima del vídeo.",
 	"tooltip.picture.origin": "Qué punto de la imagen se alinea con las coordenadas X/Y. Superior-izquierda: esquina superior izquierda de la imagen. Centro: centro de la imagen.",
 	"tooltip.picture.offset": "Añade un desplazamiento a la posición X/Y normal. Este desplazamiento utiliza la menor escala de pantalla, por lo que se mantiene proporcional a los tamaños de imágenes y textos no estirados.",
 	"tooltip.battlers.limit": "Limita el área utilizable de la imagen del battler. Esta área se usa para alinear números de daño, animaciones, estados y otros efectos superpuestos de batalla.",

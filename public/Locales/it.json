@@ -1989,6 +1989,7 @@
 	"tooltip.stock.id.in.variable.id": "Memorizza l'ID dell'oggetto creato in una variabile per poterlo riferire in seguito (es: spostarlo o rimuoverlo).",
 	"tooltip.use.dynamic": "Se selezionato, ottiene il codice dello script da una variabile, parametro o proprietà invece del testo sopra.",
 	"tooltip.picture.index": "Numero dello slot immagine (0-99). Più immagini possono essere mostrate contemporaneamente usando indici diversi. Gli indici più bassi appaiono dietro quelli più alti.",
+	"tooltip.video.index": "Le immagini con un indice inferiore a quello del video vengono mostrate dietro di esso, le altre sopra. Messaggi e menu sono sempre mostrati sopra il video.",
 	"tooltip.picture.origin": "Quale punto dell'immagine si allinea con le coordinate X/Y. In alto a sinistra: angolo superiore sinistro dell'immagine. Centro: centro dell'immagine.",
 	"tooltip.picture.offset": "Aggiunge un offset alla normale posizione X/Y. Questo offset usa la scala dello schermo più piccola, rimanendo proporzionale alle dimensioni di immagini e testi non allungati.",
 	"tooltip.battlers.limit": "Limita l'area utilizzabile dell'immagine del battler. Quest'area viene usata per allineare numeri di danno, animazioni, stati e altri effetti sovrapposti in battaglia.",

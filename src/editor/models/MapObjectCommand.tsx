@@ -1919,6 +1919,22 @@ class MapObjectCommand extends Base {
 				if (Utils.initializeBoolCommand(this.command, iterator)) {
 					options.push(t('wait.end'));
 				}
+				if (iterator.i < this.command.length && Utils.initializeBoolCommand(this.command, iterator)) {
+					const skipKey = this.toStringDynamicValue(
+						iterator,
+						properties,
+						parameters,
+						Project.current!.keyboard.list,
+					);
+					let skip = `${t('allow.skip')}: ${skipKey}`;
+					if (Utils.initializeBoolCommand(this.command, iterator)) {
+						skip += ` ${t('maintain.key')} ${this.toStringDynamicValue(iterator, properties, parameters)} ${t('seconds')}`;
+					}
+					options.push(skip);
+				}
+				if (iterator.i < this.command.length) {
+					options.push(`${t('index')}: ${this.toStringDynamicValue(iterator, properties, parameters)}`);
+				}
 				if (options.length > 0) {
 					texts.push(`[${options.join(';')}]`);
 				}

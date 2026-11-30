@@ -25,6 +25,7 @@ import Flex from '../../Flex';
 import Groupbox from '../../Groupbox';
 import RadioButton from '../../RadioButton';
 import RadioGroup from '../../RadioGroup';
+import TooltipInformation from '../../TooltipInformation';
 import Dialog, { Z_INDEX_LEVEL } from '../Dialog';
 import FooterCancelOK from '../footers/FooterCancelOK';
 import { CommandProps } from '../models';
@@ -47,6 +48,7 @@ function DialogCommandPlayAVideo({ commandKind, setIsOpen, list, onAccept, onRej
 	const [skipKeyID] = useStateDynamicValue();
 	const [isMaintained, setIsMaintained] = useStateBool();
 	const [maintainDuration] = useStateDynamicValue();
+	const [index] = useStateDynamicValue();
 	const [, setTrigger] = useStateBool();
 
 	const disabled = selectionOperationType !== SELECTION_OPERATION_TYPE.START;
@@ -57,6 +59,7 @@ function DialogCommandPlayAVideo({ commandKind, setIsOpen, list, onAccept, onRej
 		start.updateToDefaultNumber(0, true);
 		skipKeyID.updateToDefaultDatabase(Project.current!.keyboard.list);
 		maintainDuration.updateToDefaultNumber(3, true);
+		index.updateToDefaultNumber(0);
 		if (list) {
 			const iterator = Utils.generateIterator();
 			const selection = list[iterator.i++] as SELECTION_OPERATION_TYPE;
@@ -80,6 +83,9 @@ function DialogCommandPlayAVideo({ commandKind, setIsOpen, list, onAccept, onRej
 							maintainDuration.updateCommand(list, iterator);
 						}
 					}
+				}
+				if (iterator.i < list.length) {
+					index.updateCommand(list, iterator);
 				}
 			} else {
 				setVideoID(-1);
@@ -118,6 +124,7 @@ function DialogCommandPlayAVideo({ commandKind, setIsOpen, list, onAccept, onRej
 					maintainDuration.getCommand(newList);
 				}
 			}
+			index.getCommand(newList);
 		}
 		onAccept(Model.MapObjectCommand.createCommand(commandKind, newList));
 	};
@@ -146,6 +153,15 @@ function DialogCommandPlayAVideo({ commandKind, setIsOpen, list, onAccept, onRej
 						selectionType={ASSET_SELECTOR_TYPE.VIDEOS}
 						selectedID={videoID}
 						onChange={setVideoID}
+						disabled={disabled}
+					/>
+				</Flex>
+				<Flex spaced centerV>
+					<div className={Utils.getClassName({ disabledLabel: disabled })}>{t('index')}:</div>
+					<TooltipInformation text={t('tooltip.video.index')} disabled={disabled} />
+					<DynamicValueSelector
+						value={index}
+						optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER}
 						disabled={disabled}
 					/>
 				</Flex>
