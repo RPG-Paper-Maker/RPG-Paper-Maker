@@ -2133,5 +2133,7 @@
 	"legacy.warning.bubble": "Гей! Тут треба полагодити старе! 🛠️",
 	"default.map.properties.values": "Типові значення властивостей карти",
 	"keep.values.other.maps": "Зберігати значення для інших карт",
-	"sync.both": "Синхронізувати обидва"
+	"sync.both": "Синхронізувати обидва",
+	"custom.frames": "Власна кількість кадрів",
+	"one.collision.frame": "Єдина колізія для всього кадру"
 }

@@ -22,6 +22,7 @@ import { showWarning } from '../../store';
 import Checkbox from '../Checkbox';
 import Flex from '../Flex';
 import Groupbox from '../Groupbox';
+import InputNumber from '../InputNumber';
 import PanelAssetsPreviewer from '../panels/PanelAssetsPreviewer';
 import Tab from '../Tab';
 import TextureCharacterSelector from '../TextureCharacterSelector';
@@ -82,6 +83,7 @@ function DialogPictures({
 	const [selectedRect, setSelectedRect] = useState(() => selectionRectangle?.clone() ?? new Rectangle());
 	const [isStopAnimation, setIsStopAnimation] = useState(false);
 	const [isClimbAnimation, setIsClimbAnimation] = useState(false);
+	const [frames, setFrames] = useState(0);
 	const [isSelectedLeftList, setIsSelectedLeftList] = useState(true);
 	const [newDynamicPictureID, setNewDynamicPictureID] = useState(dynamicPictureID);
 	const [selectedKind, setSelectedKind] = useState(kind ?? defaultKind);
@@ -187,9 +189,11 @@ function DialogPictures({
 		if (picture) {
 			setIsStopAnimation(picture.isStopAnimation);
 			setIsClimbAnimation(picture.isClimbAnimation);
+			setFrames(picture.frames ?? 0);
 		} else {
 			setIsStopAnimation(false);
 			setIsClimbAnimation(false);
+			setFrames(0);
 		}
 	};
 
@@ -205,7 +209,7 @@ function DialogPictures({
 		const picture = asset as Model.Picture;
 		const systems = Project.current!.systems;
 		const isCharacter = selectedKind === PICTURE_KIND.CHARACTERS;
-		const frameColumns = isCharacter ? systems.FRAMES : systems.battlersFrames;
+		const frameColumns = picture.getFrames();
 		const frameRows = isCharacter
 			? 4 + (picture.isStopAnimation ? 4 : 0) + (picture.isClimbAnimation ? 4 : 0)
 			: systems.battlersRows;
@@ -233,6 +237,26 @@ function DialogPictures({
 		setIsClimbAnimation(b);
 		if (selectedPicture) {
 			selectedPicture.isClimbAnimation = b;
+		}
+	};
+
+	const handleChangeCustomFrames = (b: boolean) => {
+		const value = b
+			? selectedKind === PICTURE_KIND.BATTLERS
+				? Project.current!.systems.battlersFrames
+				: Project.current!.systems.FRAMES
+			: 0;
+		setFrames(value);
+		if (selectedPicture) {
+			selectedPicture.frames = value;
+		}
+	};
+
+	const handleChangeFrames = (value: number) => {
+		const v = Math.max(1, value);
+		setFrames(v);
+		if (selectedPicture) {
+			selectedPicture.frames = v;
 		}
 	};
 
@@ -325,7 +349,7 @@ function DialogPictures({
 		}
 		const systems = Project.current!.systems;
 		const isCharacter = selectedKind === PICTURE_KIND.CHARACTERS;
-		const frameColumns = isCharacter ? systems.FRAMES : systems.battlersFrames;
+		const frameColumns = frames > 0 ? frames : isCharacter ? systems.FRAMES : systems.battlersFrames;
 		const frameRows = isCharacter
 			? 4 + (isStopAnimation ? 4 : 0) + (isClimbAnimation ? 4 : 0)
 			: systems.battlersRows;
@@ -393,6 +417,7 @@ function DialogPictures({
 							texture={path}
 							isStopAnimation={isStopAnimation}
 							isClimbAnimation={isClimbAnimation}
+							frames={frames}
 							defaultRectangle={selectedRect}
 							onUpdateRectangle={setSelectedRect}
 							adjustPositionSize={!selectionRectangle || selectedPicture.id !== pictureID}
@@ -404,7 +429,7 @@ function DialogPictures({
 						<TextureSquareSelector
 							texture={path}
 							canChangeSize={false}
-							columns={Project.current!.systems.battlersFrames}
+							columns={frames > 0 ? frames : Project.current!.systems.battlersFrames}
 							rows={Project.current!.systems.battlersRows}
 							defaultRectangle={selectedRect}
 							onUpdateRectangle={setSelectedRect}
@@ -463,6 +488,26 @@ function DialogPictures({
 		}
 	};
 
+	const getFramesOption = () => (
+		<Flex spaced centerV>
+			<Checkbox isChecked={frames > 0} onChange={handleChangeCustomFrames}>
+				{t('custom.frames')}
+			</Checkbox>
+			<InputNumber
+				value={
+					frames > 0
+						? frames
+						: selectedKind === PICTURE_KIND.BATTLERS
+							? Project.current!.systems.battlersFrames
+							: Project.current!.systems.FRAMES
+				}
+				onChange={handleChangeFrames}
+				min={1}
+				disabled={frames <= 0}
+			/>
+		</Flex>
+	);
+
 	const getPreviewerOptionsContent = () => {
 		if (selectedPicture && isSelectedLeftList && activeTabIndex === 0) {
 			switch (selectedKind) {
@@ -476,7 +521,14 @@ function DialogPictures({
 								<Checkbox isChecked={isClimbAnimation} onChange={handleChangeClimbAnimation}>
 									{t('climb.animation')}
 								</Checkbox>
+								{getFramesOption()}
 							</Flex>
+						</Groupbox>
+					);
+				case PICTURE_KIND.BATTLERS:
+					return selectedPicture.id <= 0 ? null : (
+						<Groupbox title={t('options')}>
+							<Flex spacedLarge>{getFramesOption()}</Flex>
 						</Groupbox>
 					);
 				default:

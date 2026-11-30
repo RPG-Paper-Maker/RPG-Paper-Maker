@@ -303,17 +303,17 @@ class DynamicValue extends Serializable {
 		);
 	}
 
-	getFixNumberValue(): number {
+	getFixNumberValue(fallback = 1): number {
 		if (this.isFixNumberValue()) {
-			return this.value as number;
+			return typeof this.value === 'number' && Number.isFinite(this.value) ? this.value : fallback;
 		}
 		if (this.kind === DYNAMIC_VALUE_KIND.VARIABLE) {
 			const variable = Project.current?.variables.getVariableByID(this.value as number) as
 				Model.Variable | null | undefined;
 			const value = variable?.defaultValue;
-			return typeof value === 'number' ? value : 1;
+			return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 		}
-		return 1;
+		return fallback;
 	}
 
 	getBaseString(base?: Model.Base | null): string {

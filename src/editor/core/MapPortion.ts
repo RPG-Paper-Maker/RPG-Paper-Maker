@@ -11,6 +11,7 @@
 
 import i18next from 'i18next';
 import * as THREE from 'three';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils';
 
 import {
 	ACTION_KIND,
@@ -1621,7 +1622,7 @@ class MapPortion {
 				) {
 					const shape = Project.current!.shapes.getByID(CUSTOM_SHAPE_KIND.GLTF, object3D.data.gltfID);
 					if (shape?.gltfScene) {
-						const clone = shape.gltfScene.clone();
+						const clone = SkeletonUtils.clone(shape.gltfScene) as THREE.Group;
 						const s = object3D.data.scale;
 						clone.scale.set(s * position.scaleX, s * position.scaleY, s * position.scaleZ);
 						const localPosition = object3D.getLocalPosition(position);
@@ -1896,11 +1897,11 @@ class MapPortion {
 			// Apply transforms from first state for sprite geometry
 			const state = object.getFirstState();
 			if (state) {
-				position.centerX = state.centerX.getFixNumberValue();
-				position.centerZ = state.centerZ.getFixNumberValue();
-				position.angleX = state.angleX.getFixNumberValue();
-				position.angleY = state.angleY.getFixNumberValue();
-				position.angleZ = state.angleZ.getFixNumberValue();
+				position.centerX = state.centerX.getFixNumberValue(50);
+				position.centerZ = state.centerZ.getFixNumberValue(50);
+				position.angleX = state.angleX.getFixNumberValue(0);
+				position.angleY = state.angleY.getFixNumberValue(0);
+				position.angleZ = state.angleZ.getFixNumberValue(0);
 				position.scaleX = state.scaleX.getFixNumberValue();
 				position.scaleY = state.scaleY.getFixNumberValue();
 				position.scaleZ = state.scaleZ.getFixNumberValue();
@@ -1924,7 +1925,7 @@ class MapPortion {
 								: this.map.texturesCharacters[state.graphicsID];
 						const { width, height } = Manager.GL.getMaterialTextureSize(material);
 						const picture = Project.current!.pictures.getByID(PICTURE_KIND.CHARACTERS, state.graphicsID);
-						const frames = Project.current!.systems.FRAMES;
+						const frames = picture ? picture.getFrames() : Project.current!.systems.FRAMES;
 						const column = state.stopAnimation
 							? state.graphicsIndexX -
 								(state.graphicsIndexX % frames) +
@@ -1988,9 +1989,9 @@ class MapPortion {
 							);
 							if (picture) {
 								const rows = picture.getRows();
-								const squareWidth = width / Project.SQUARE_SIZE / Project.current!.systems.FRAMES;
+								const squareWidth = width / Project.SQUARE_SIZE / picture.getFrames();
 								const squareHeight = height / Project.SQUARE_SIZE / rows;
-								const frames = Project.current!.systems.FRAMES;
+								const frames = picture.getFrames();
 								const column = state.stopAnimation
 									? state.graphicsIndexX -
 										(state.graphicsIndexX % frames) +
@@ -2064,7 +2065,7 @@ class MapPortion {
 						) {
 							const shape = Project.current!.shapes.getByID(CUSTOM_SHAPE_KIND.GLTF, objectData.gltfID);
 							if (shape?.gltfScene) {
-								const clone = shape.gltfScene.clone(true);
+								const clone = SkeletonUtils.clone(shape.gltfScene) as THREE.Group;
 								const scale = objectData.scale;
 								clone.scale.set(
 									scale * position.scaleX,
@@ -2214,9 +2215,9 @@ class MapPortion {
 		const lights = new THREE.Group();
 		lights.position.copy(position);
 		lights.rotation.set(
-			THREE.MathUtils.degToRad(state.angleX.getFixNumberValue()),
-			THREE.MathUtils.degToRad(state.angleY.getFixNumberValue()),
-			THREE.MathUtils.degToRad(state.angleZ.getFixNumberValue()),
+			THREE.MathUtils.degToRad(state.angleX.getFixNumberValue(0)),
+			THREE.MathUtils.degToRad(state.angleY.getFixNumberValue(0)),
+			THREE.MathUtils.degToRad(state.angleZ.getFixNumberValue(0)),
 		);
 		lights.scale.set(
 			state.scaleX.getFixNumberValue(),

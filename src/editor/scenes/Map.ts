@@ -152,7 +152,7 @@ class Map extends Base {
 		frames: Project.current!.systems.autotilesFrames,
 	});
 	public objectStopAnimationFrame = new Frame(150, {
-		frames: Project.current!.systems.FRAMES,
+		frames: Number.MAX_SAFE_INTEGER,
 	});
 	private lastMapOrientation = -1;
 	public selectedMesh!: THREE.Mesh;
@@ -2654,11 +2654,11 @@ class Map extends Base {
 						if (object) {
 							const state = object.getFirstState();
 							if (state) {
-								newPosition.centerX = state.centerX.getFixNumberValue();
-								newPosition.centerZ = state.centerZ.getFixNumberValue();
-								newPosition.angleX = state.angleX.getFixNumberValue();
-								newPosition.angleY = state.angleY.getFixNumberValue();
-								newPosition.angleZ = state.angleZ.getFixNumberValue();
+								newPosition.centerX = state.centerX.getFixNumberValue(50);
+								newPosition.centerZ = state.centerZ.getFixNumberValue(50);
+								newPosition.angleX = state.angleX.getFixNumberValue(0);
+								newPosition.angleY = state.angleY.getFixNumberValue(0);
+								newPosition.angleZ = state.angleZ.getFixNumberValue(0);
 								newPosition.scaleX = state.scaleX.getFixNumberValue();
 								newPosition.scaleY = state.scaleY.getFixNumberValue();
 								newPosition.scaleZ = state.scaleZ.getFixNumberValue();

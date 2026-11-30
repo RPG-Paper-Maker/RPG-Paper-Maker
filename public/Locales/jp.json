@@ -2133,5 +2133,7 @@
 	"legacy.warning.bubble": "ねえ！古いところを直す必要があるよ！🛠️",
 	"default.map.properties.values": "マップ設定のデフォルト値",
 	"keep.values.other.maps": "他のマップでも値を維持",
-	"sync.both": "両方を同期"
+	"sync.both": "両方を同期",
+	"custom.frames": "カスタムフレーム数",
+	"one.collision.frame": "フレーム全体で単一の当たり判定"
 }

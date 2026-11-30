@@ -2136,5 +2136,7 @@
 	"legacy.warning.bubble": "이봐요! 고쳐야 할 옛날 것들이 있어요! 🛠️",
 	"default.map.properties.values": "맵 속성 기본값",
 	"keep.values.other.maps": "다른 맵에서도 값 유지",
-	"sync.both": "둘 다 동기화"
+	"sync.both": "둘 다 동기화",
+	"custom.frames": "사용자 정의 프레임",
+	"one.collision.frame": "프레임 전체에 단일 충돌"
 }

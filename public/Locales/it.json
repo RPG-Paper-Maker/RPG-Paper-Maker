@@ -2133,5 +2133,7 @@
 	"legacy.warning.bubble": "Ehi! Ci sono vecchie cose da sistemare! 🛠️",
 	"default.map.properties.values": "Valori predefiniti delle proprietà della mappa",
 	"keep.values.other.maps": "Mantieni i valori per le altre mappe",
-	"sync.both": "Sincronizza entrambi"
+	"sync.both": "Sincronizza entrambi",
+	"custom.frames": "Frame personalizzati",
+	"one.collision.frame": "Collisione unica per tutto il frame"
 }

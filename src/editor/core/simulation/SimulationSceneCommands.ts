@@ -718,8 +718,11 @@ class CommandMoveObject extends CommandBase {
 					'scaleZ',
 					'opacity',
 				] as const;
+				const defaults = [50, 50, 0, 0, 0, 1, 1, 1, 1];
 				if (state.transformTime === undefined) {
-					state.transformStart = keys.map((key) => target.state[key].getFixNumberValue());
+					state.transformStart = keys.map((key, index) =>
+						target.state[key].getFixNumberValue(defaults[index]),
+					);
 					state.transformEnd = move.values
 						.slice(0, 9)
 						.map((value, index) =>
@@ -739,9 +742,14 @@ class CommandMoveObject extends CommandBase {
 				const progress = duration === 0 ? 1 : (state.transformElapsed as number) / duration;
 				const eased = Model.ProgressionTable.easing(move.equation, progress * 100, 1, 100, 0, true);
 				for (let i = 0; i < keys.length; i++) {
-					target.state[keys[i]].value =
+					if (!move.checked[i]) {
+						continue;
+					}
+					target.state[keys[i]] = DynamicValue.create(
+						DYNAMIC_VALUE_KIND.NUMBER_DECIMAL,
 						(state.transformStart as number[])[i] +
-						((state.transformEnd as number[])[i] - (state.transformStart as number[])[i]) * eased;
+							((state.transformEnd as number[])[i] - (state.transformStart as number[])[i]) * eased,
+					);
 				}
 				const positionStart = state.transformPositionStart as THREE.Vector3;
 				const positionEnd = state.transformPositionEnd as number[];

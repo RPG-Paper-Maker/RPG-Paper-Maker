@@ -30,6 +30,8 @@ class Picture extends Asset {
 	public height!: number;
 	public isStopAnimation!: boolean;
 	public isClimbAnimation!: boolean;
+	public frames!: number;
+	public isCollisionFrame!: boolean;
 	public limit!: Rectangle | null;
 
 	constructor(kind: PICTURE_KIND) {
@@ -42,6 +44,8 @@ class Picture extends Asset {
 		['terrainSounds', 'fts', [], BINDING.LIST, TerrainSound],
 		['isStopAnimation', 'isStopAnimation', false, BINDING.BOOLEAN],
 		['isClimbAnimation', 'ica', false, BINDING.BOOLEAN],
+		['frames', 'fr', 0, BINDING.NUMBER],
+		['isCollisionFrame', 'ocol', false, BINDING.BOOLEAN],
 	];
 
 	static getBindings(additionnalBinding: BindingType[]) {
@@ -113,6 +117,15 @@ class Picture extends Asset {
 		super.applyDefault(Picture.getBindings([]));
 		this.collisions = new Map();
 		this.limit = null;
+	}
+
+	getFrames(): number {
+		if (this.frames > 0) {
+			return this.frames;
+		}
+		return this.kind === PICTURE_KIND.BATTLERS
+			? Project.current!.systems.battlersFrames
+			: Project.current!.systems.FRAMES;
 	}
 
 	getRows(): number {

@@ -164,7 +164,7 @@ function GraphicsSelector({
 		selectionRectangle?: Rectangle,
 	) => {
 		const rows = picture.getRows();
-		const columns = Project.current!.systems.FRAMES;
+		const columns = picture.getFrames();
 		const srcRect = !isTileset && selectionRectangle ? selectionRectangle : rect;
 		const srcWidth = isTileset
 			? rect.width * Project.SQUARE_SIZE

@@ -2137,5 +2137,7 @@
 	"legacy.warning.bubble": "Hey! Some old stuff needs fixing! 🛠️",
 	"default.map.properties.values": "Default map properties values",
 	"keep.values.other.maps": "Keep values for other maps",
-	"sync.both": "Sync both"
+	"sync.both": "Sync both",
+	"custom.frames": "Custom frames",
+	"one.collision.frame": "Single collision for the whole frame"
 }

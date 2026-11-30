@@ -40,7 +40,7 @@ class Floor extends Land {
 	}
 
 	static getCharacterTexture(picture: Model.Picture, indexX: number, indexY: number, width: number, height: number) {
-		const frameWidth = width / Project.SQUARE_SIZE / Project.current!.systems.FRAMES;
+		const frameWidth = width / Project.SQUARE_SIZE / picture.getFrames();
 		const frameHeight = height / Project.SQUARE_SIZE / picture.getRows();
 		return new Rectangle(indexX * frameWidth, indexY * frameHeight, frameWidth, frameHeight);
 	}

@@ -10,6 +10,7 @@
 */
 
 import * as THREE from 'three';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils';
 import { CUSTOM_SHAPE_KIND, ELEMENT_MAP_KIND, MAP_OBJECT_LIGHT_KIND, PICTURE_KIND, SHAPE_KIND } from '../../common';
 import { Manager, MapElement, Model } from '../../Editor';
 import { getMapObjectLightIntensity } from '../../models/MapObjectLight';
@@ -115,7 +116,7 @@ class SimulationObject {
 		this.baseRow = Number.isFinite(this.state.graphicsIndexY)
 			? Math.floor(this.state.graphicsIndexY) - this.orientation
 			: 0;
-		this.frame = this.state.graphicsIndexX % Project.current!.systems.FRAMES;
+		this.frame = this.state.graphicsIndexX % this.getFrames();
 		this.frameTick = 0;
 		if (!preserveLightAnimation) {
 			this.lightsStartTime = performance.now();
@@ -225,8 +226,23 @@ class SimulationObject {
 		return currentTime;
 	}
 
+	getFrames(): number {
+		if (
+			this.state &&
+			this.state.graphicsID > 0 &&
+			this.state.graphicsKind !== ELEMENT_MAP_KIND.OBJECT3D &&
+			this.state.graphicsKind !== ELEMENT_MAP_KIND.NONE
+		) {
+			const picture = Project.current!.pictures.getByID(PICTURE_KIND.CHARACTERS, this.state.graphicsID);
+			if (picture) {
+				return picture.getFrames();
+			}
+		}
+		return Project.current!.systems.FRAMES;
+	}
+
 	getCurrentColumn(): number {
-		const frames = Project.current!.systems.FRAMES;
+		const frames = this.getFrames();
 		if ((this.moving && this.moveAnimation) || (!this.moving && this.stopAnimation)) {
 			return this.frame % frames;
 		}
@@ -284,11 +300,11 @@ class SimulationObject {
 				}
 				const position = this.basePosition.clone();
 				position.layer += state.layer.getFixNumberValue() - 1;
-				position.centerX = state.centerX.getFixNumberValue();
-				position.centerZ = state.centerZ.getFixNumberValue();
-				position.angleX = state.angleX.getFixNumberValue();
-				position.angleY = state.angleY.getFixNumberValue();
-				position.angleZ = state.angleZ.getFixNumberValue();
+				position.centerX = state.centerX.getFixNumberValue(50);
+				position.centerZ = state.centerZ.getFixNumberValue(50);
+				position.angleX = state.angleX.getFixNumberValue(0);
+				position.angleY = state.angleY.getFixNumberValue(0);
+				position.angleZ = state.angleZ.getFixNumberValue(0);
 				position.scaleX = state.scaleX.getFixNumberValue();
 				position.scaleY = state.scaleY.getFixNumberValue();
 				position.scaleZ = state.scaleZ.getFixNumberValue();
@@ -328,11 +344,11 @@ class SimulationObject {
 							);
 				const position = this.basePosition.clone();
 				position.layer += state.layer.getFixNumberValue() - 1;
-				position.centerX = state.centerX.getFixNumberValue();
-				position.centerZ = state.centerZ.getFixNumberValue();
-				position.angleX = state.angleX.getFixNumberValue();
-				position.angleY = state.angleY.getFixNumberValue();
-				position.angleZ = state.angleZ.getFixNumberValue();
+				position.centerX = state.centerX.getFixNumberValue(50);
+				position.centerZ = state.centerZ.getFixNumberValue(50);
+				position.angleX = state.angleX.getFixNumberValue(0);
+				position.angleY = state.angleY.getFixNumberValue(0);
+				position.angleZ = state.angleZ.getFixNumberValue(0);
 				position.scaleX = state.scaleX.getFixNumberValue();
 				position.scaleY = state.scaleY.getFixNumberValue();
 				position.scaleZ = state.scaleZ.getFixNumberValue();
@@ -358,13 +374,13 @@ class SimulationObject {
 					const picture = Project.current!.pictures.getByID(PICTURE_KIND.CHARACTERS, state.graphicsID);
 					if (picture) {
 						const rows = picture.getRows();
-						const squareWidth = width / Project.SQUARE_SIZE / Project.current!.systems.FRAMES;
+						const squareWidth = width / Project.SQUARE_SIZE / picture.getFrames();
 						const squareHeight = height / Project.SQUARE_SIZE / rows;
 						characterRect.x = this.getCurrentColumn() * squareWidth;
 						characterRect.y = this.getCurrentRow() * squareHeight;
 						characterRect.width = squareWidth;
 						characterRect.height = squareHeight;
-						const frames = Project.current!.systems.FRAMES;
+						const frames = picture.getFrames();
 						this.previewFrameBounds.set(
 							this.getCurrentColumn() / frames,
 							this.getCurrentRow() / rows,
@@ -374,11 +390,11 @@ class SimulationObject {
 					}
 				}
 				const position = this.basePosition.clone();
-				position.centerX = state.centerX.getFixNumberValue();
-				position.centerZ = state.centerZ.getFixNumberValue();
-				position.angleX = state.angleX.getFixNumberValue();
-				position.angleY = state.angleY.getFixNumberValue();
-				position.angleZ = state.angleZ.getFixNumberValue();
+				position.centerX = state.centerX.getFixNumberValue(50);
+				position.centerZ = state.centerZ.getFixNumberValue(50);
+				position.angleX = state.angleX.getFixNumberValue(0);
+				position.angleY = state.angleY.getFixNumberValue(0);
+				position.angleZ = state.angleZ.getFixNumberValue(0);
 				position.scaleX = state.scaleX.getFixNumberValue();
 				position.scaleY = state.scaleY.getFixNumberValue();
 				position.scaleZ = state.scaleZ.getFixNumberValue();
@@ -400,11 +416,11 @@ class SimulationObject {
 			case ELEMENT_MAP_KIND.OBJECT3D: {
 				const position = this.basePosition.clone();
 				position.layer += state.layer.getFixNumberValue() - 1;
-				position.centerX = state.centerX.getFixNumberValue();
-				position.centerZ = state.centerZ.getFixNumberValue();
-				position.angleX = state.angleX.getFixNumberValue();
-				position.angleY = state.angleY.getFixNumberValue();
-				position.angleZ = state.angleZ.getFixNumberValue();
+				position.centerX = state.centerX.getFixNumberValue(50);
+				position.centerZ = state.centerZ.getFixNumberValue(50);
+				position.angleX = state.angleX.getFixNumberValue(0);
+				position.angleY = state.angleY.getFixNumberValue(0);
+				position.angleZ = state.angleZ.getFixNumberValue(0);
 				position.scaleX = state.scaleX.getFixNumberValue();
 				position.scaleY = state.scaleY.getFixNumberValue();
 				position.scaleZ = state.scaleZ.getFixNumberValue();
@@ -414,7 +430,7 @@ class SimulationObject {
 						this.ensureObject3DTexture(state.graphicsID);
 						return;
 					}
-					const clone = shape.gltfScene.clone(true);
+					const clone = SkeletonUtils.clone(shape.gltfScene) as THREE.Group;
 					const scale = objectData.scale;
 					clone.scale.set(scale * position.scaleX, scale * position.scaleY, scale * position.scaleZ);
 					clone.position.copy(MapElement.Object3D.create(objectData).getLocalPosition(position));
@@ -502,13 +518,13 @@ class SimulationObject {
 		}
 		const lights = new THREE.Group();
 		const position = this.basePosition.clone();
-		position.centerX = this.state.centerX.getFixNumberValue();
-		position.centerZ = this.state.centerZ.getFixNumberValue();
+		position.centerX = this.state.centerX.getFixNumberValue(50);
+		position.centerZ = this.state.centerZ.getFixNumberValue(50);
 		lights.position.copy(position.toVector3());
 		lights.rotation.set(
-			THREE.MathUtils.degToRad(this.state.angleX.getFixNumberValue()),
-			THREE.MathUtils.degToRad(this.state.angleY.getFixNumberValue()),
-			THREE.MathUtils.degToRad(this.state.angleZ.getFixNumberValue()),
+			THREE.MathUtils.degToRad(this.state.angleX.getFixNumberValue(0)),
+			THREE.MathUtils.degToRad(this.state.angleY.getFixNumberValue(0)),
+			THREE.MathUtils.degToRad(this.state.angleZ.getFixNumberValue(0)),
 		);
 		lights.scale.set(
 			this.state.scaleX.getFixNumberValue(),
@@ -723,7 +739,7 @@ class SimulationObject {
 			this.frameTick += elapsedTime;
 			const frameDuration = Project.current!.systems.mapFrameDuration.getFixNumberValue() / this.speedValue;
 			if (this.frameTick >= frameDuration) {
-				this.frame = (this.frame + 1) % Project.current!.systems.FRAMES;
+				this.frame = (this.frame + 1) % this.getFrames();
 				this.frameTick = 0;
 				this.build();
 			}

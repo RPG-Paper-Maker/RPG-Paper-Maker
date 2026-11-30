@@ -113,7 +113,7 @@ class Battler {
 				new Rectangle(
 					0,
 					0,
-					width / Project.current!.systems.battlersFrames / Project.SQUARE_SIZE,
+					width / (picture?.getFrames() ?? Project.current!.systems.battlersFrames) / Project.SQUARE_SIZE,
 					height / Project.current!.systems.battlersRows / Project.SQUARE_SIZE,
 				),
 			);

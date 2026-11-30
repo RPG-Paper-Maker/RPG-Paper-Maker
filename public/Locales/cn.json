@@ -2134,5 +2134,7 @@
 	"legacy.warning.bubble": "嘿！有些旧东西需要修一修！🛠️",
 	"default.map.properties.values": "地图属性默认值",
 	"keep.values.other.maps": "在其他地图保留数值",
-	"sync.both": "同步两者"
+	"sync.both": "同步两者",
+	"custom.frames": "自定义帧数",
+	"one.collision.frame": "整帧使用单一碰撞"
 }

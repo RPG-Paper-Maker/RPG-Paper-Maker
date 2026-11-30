@@ -152,7 +152,7 @@ function PanelMapObjectsSelection() {
 			return '';
 		}
 		const rows = picture.getRows();
-		const columns = Project.current!.systems.FRAMES;
+		const columns = picture.getFrames();
 		const srcWidth = image.width / columns;
 		const srcHeight = image.height / rows;
 		const canvas = document.createElement('canvas');

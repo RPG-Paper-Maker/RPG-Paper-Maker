@@ -2133,5 +2133,7 @@
 	"legacy.warning.bubble": "Hej! Trzeba naprawić stare rzeczy! 🛠️",
 	"default.map.properties.values": "Domyślne wartości właściwości mapy",
 	"keep.values.other.maps": "Zachowaj wartości dla innych map",
-	"sync.both": "Synchronizuj oba"
+	"sync.both": "Synchronizuj oba",
+	"custom.frames": "Własna liczba klatek",
+	"one.collision.frame": "Jedna kolizja dla całej klatki"
 }

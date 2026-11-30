@@ -160,9 +160,9 @@ class SimulationScreenRenderer {
 			: isFaceset
 				? Project.current!.systems.facesetsSizeWidth
 				: isCharacter
-					? image.width / Project.current!.systems.FRAMES
+					? image.width / (selectedPicture?.getFrames() ?? Project.current!.systems.FRAMES)
 					: isBattler
-						? image.width / Project.current!.systems.battlersFrames
+						? image.width / (selectedPicture?.getFrames() ?? Project.current!.systems.battlersFrames)
 						: isTileset
 							? picture.indexWidth * Project.SQUARE_SIZE
 							: image.width;
