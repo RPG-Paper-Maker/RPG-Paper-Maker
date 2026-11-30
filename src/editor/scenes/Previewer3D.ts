@@ -10,6 +10,7 @@
 */
 
 import * as THREE from 'three';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls';
 import { Base } from '.';
 import {
@@ -331,7 +332,7 @@ class Previewer3D extends Base {
 	addGltfScene(gltfScene: THREE.Group, scale: number, animations: THREE.AnimationClip[] = []) {
 		this.clear();
 		this.gltfAnimations = animations;
-		const clone = gltfScene.clone(true);
+		const clone = SkeletonUtils.clone(gltfScene) as THREE.Group;
 		let s = scale;
 		clone.scale.set(s, s, s);
 		clone.rotation.y = this.currentRotation;
