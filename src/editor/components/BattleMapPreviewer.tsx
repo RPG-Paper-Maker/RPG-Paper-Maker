@@ -16,6 +16,7 @@ import { readJSON } from '../common/Platform';
 import { Battler } from '../core/Battler';
 import { Project } from '../core/Project';
 import { Manager, Model, Scene } from '../Editor';
+import { ShadowTint } from '../managers/ShadowTint';
 import Loader from './Loader';
 
 const WIDTH = 1280;
@@ -98,6 +99,11 @@ function BattleMapPreviewer({ monsters, triggerUpdate, disabled = false }: Props
 		overlayScene.add(vLine);
 		const previousScreenTone = Manager.GL.screenTone.clone();
 		Scene.Map.currentBattle!.updateScreenTone();
+		const renderer = Manager.GL.dialogContext?.renderer;
+		if (renderer) {
+			ShadowTint.applyQuality(Scene.Map.currentBattle!.sunLight);
+			ShadowTint.render(renderer, Scene.Map.currentBattle!.scene, Manager.GL.SHADOW_ALPHA_THRESHOLD);
+		}
 		setDataURL(
 			Manager.GL.renderToDataURL(
 				[
