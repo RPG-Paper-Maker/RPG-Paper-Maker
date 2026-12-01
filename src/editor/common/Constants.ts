@@ -36,7 +36,7 @@ class Constants {
 	public static USER_LOCALE = '';
 	public static readonly STATE_GROUP_KEYS: Record<STATE_OVERRIDE_GROUP, string[]> = {
 		[STATE_OVERRIDE_GROUP.GRAPHICS]: ['gk', 'gid', 'x', 'y', 'rt'],
-		[STATE_OVERRIDE_GROUP.MOVING]: ['omk', 'ecr', 's', 'f'],
+		[STATE_OVERRIDE_GROUP.MOVING]: ['omk', 'ecr', 's', 'asp', 'f'],
 		[STATE_OVERRIDE_GROUP.OPTIONS]: ['move', 'stop', 'climb', 'dir', 'through', 'cam', 'pix', 'pos'],
 		[STATE_OVERRIDE_GROUP.TRANSFORM]: ['layer', 'cx', 'cz', 'ax', 'ay', 'az', 'sx', 'sy', 'sz', 'o'],
 		[STATE_OVERRIDE_GROUP.LIGHTS]: ['l'],

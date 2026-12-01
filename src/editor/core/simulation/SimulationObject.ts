@@ -50,6 +50,7 @@ class SimulationObject {
 	public frame = 0;
 	public moving = false;
 	public speedValue = 1;
+	public animationSpeedValue: number | null = null;
 	public moveAnimation!: boolean;
 	public stopAnimation!: boolean;
 	public directionFix!: boolean;
@@ -131,6 +132,11 @@ class SimulationObject {
 		this.keepPosition = this.state.keepPosition;
 		const speed = Model.Base.getByID(Project.current!.systems.speeds, this.state.speedID) as Model.Speed | null;
 		this.speedValue = speed ? speed.value.getFixNumberValue() : 1;
+		const animationSpeed =
+			this.state.animationSpeedID === Model.Speed.SAME_AS_MOVE_SPEED_ID
+				? null
+				: (Model.Base.getByID(Project.current!.systems.speeds, this.state.animationSpeedID) as Model.Speed | null);
+		this.animationSpeedValue = animationSpeed ? animationSpeed.value.getFixNumberValue() : null;
 		const frequency = Model.Base.getByID(
 			Project.current!.systems.frequencies,
 			this.state.frequencyID,
@@ -737,7 +743,9 @@ class SimulationObject {
 		}
 		if ((this.moving && this.moveAnimation) || (!this.moving && this.stopAnimation)) {
 			this.frameTick += elapsedTime;
-			const frameDuration = Project.current!.systems.mapFrameDuration.getFixNumberValue() / this.speedValue;
+			const frameDuration =
+				Project.current!.systems.mapFrameDuration.getFixNumberValue() /
+				(this.animationSpeedValue ?? this.speedValue);
 			if (this.frameTick >= frameDuration) {
 				this.frame = (this.frame + 1) % this.getFrames();
 				this.frameTick = 0;

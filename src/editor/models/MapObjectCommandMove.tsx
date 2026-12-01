@@ -11,13 +11,14 @@
 
 import i18next from 'i18next';
 import { ReactNode } from 'react';
-import { BINDING, COMMAND_MOVE_KIND, EVENT_COMMAND_KIND, ITERATOR, JSONType, Utils } from '../common';
+import { BINDING, COMMAND_MOVE_KIND, DYNAMIC_VALUE_KIND, EVENT_COMMAND_KIND, ITERATOR, JSONType, Utils } from '../common';
 import DialogMapObjectCommandMove from '../components/dialogs/models/DialogMapObjectCommandMove';
 import { DynamicValue } from '../core/DynamicValue';
 import { Project } from '../core/Project';
 import { BindingType } from '../core/Serializable';
 import { Base, DIALOG_OPTIONS } from './Base';
 import { MapObjectCommand, MapObjectCommandType } from './MapObjectCommand';
+import { Speed } from './Speed';
 
 const { t } = i18next;
 class MapObjectCommandMove extends Base {
@@ -109,6 +110,7 @@ class MapObjectCommandMove extends Base {
 				j = 0;
 				break;
 			case COMMAND_MOVE_KIND.CHANGE_SPEED:
+			case COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED:
 			case COMMAND_MOVE_KIND.CHANGE_FREQUENCY:
 				j = 3;
 				break;
@@ -284,6 +286,7 @@ class MapObjectCommandMove extends Base {
 				str += t('look.at.hero.opposite');
 				break;
 			case COMMAND_MOVE_KIND.CHANGE_SPEED:
+			case COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED:
 			case COMMAND_MOVE_KIND.CHANGE_FREQUENCY: {
 				let permanent = '';
 				if (Utils.initializeBoolCommand(this.command, iterator)) {
@@ -295,11 +298,20 @@ class MapObjectCommandMove extends Base {
 					case COMMAND_MOVE_KIND.CHANGE_SPEED:
 						str += t('change.speed');
 						break;
+					case COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED:
+						str += t('change.animation.speed');
+						break;
 					case COMMAND_MOVE_KIND.CHANGE_FREQUENCY:
 						str += t('change.frequency');
 						break;
 				}
-				str += `: ${value.toString()} ${permanent}`;
+				str += `: ${
+					kind === COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED &&
+					value.kind === DYNAMIC_VALUE_KIND.DATABASE &&
+					value.value === Speed.SAME_AS_MOVE_SPEED_ID
+						? t('same.as.move.speed')
+						: value.toString()
+				} ${permanent}`;
 				break;
 			}
 			case COMMAND_MOVE_KIND.MOVE_ANIMATION:

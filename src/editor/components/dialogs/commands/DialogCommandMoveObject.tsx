@@ -43,6 +43,7 @@ function DialogCommandMoveObject({ commandKind, setIsOpen, list, onAccept, onRej
 
 	const [isDialogJumpOpen, setIsDialogJumpOpen] = useState(false);
 	const [isDialogChangeSpeedOpen, setIsDialogChangeSpeedOpen] = useState(false);
+	const [isDialogChangeAnimationSpeedOpen, setIsDialogChangeAnimationSpeedOpen] = useState(false);
 	const [isDialogChangeFrequencyOpen, setIsDialogChangeFrequencyOpen] = useState(false);
 	const [isDialogChangeGraphicsOpen, setIsDialogChangeGraphicsOpen] = useState(false);
 	const [isDialogWaitOpen, setIsDialogWaitOpen] = useState(false);
@@ -64,6 +65,9 @@ function DialogCommandMoveObject({ commandKind, setIsOpen, list, onAccept, onRej
 	);
 	const [speed, setSpeed] = useState<Model.MapObjectCommandMove>(
 		Model.MapObjectCommandMove.createMove(COMMAND_MOVE_KIND.CHANGE_SPEED),
+	);
+	const [animationSpeed, setAnimationSpeed] = useState<Model.MapObjectCommandMove>(
+		Model.MapObjectCommandMove.createMove(COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED),
 	);
 	const [frequency, setFrequency] = useState<Model.MapObjectCommandMove>(
 		Model.MapObjectCommandMove.createMove(COMMAND_MOVE_KIND.CHANGE_FREQUENCY),
@@ -159,6 +163,16 @@ function DialogCommandMoveObject({ commandKind, setIsOpen, list, onAccept, onRej
 		ArrayUtils.insertAt(speed.command, 1, Utils.boolToNum(isPermanent));
 		addCommand(speed);
 		setSpeed(Model.MapObjectCommandMove.createMove(COMMAND_MOVE_KIND.CHANGE_SPEED));
+	};
+
+	const handleClickChangeAnimationSpeed = () => {
+		setIsDialogChangeAnimationSpeedOpen(true);
+	};
+
+	const handleAcceptChangeAnimationSpeed = () => {
+		ArrayUtils.insertAt(animationSpeed.command, 1, Utils.boolToNum(isPermanent));
+		addCommand(animationSpeed);
+		setAnimationSpeed(Model.MapObjectCommandMove.createMove(COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED));
 	};
 
 	const handleClickChangeFrequency = () => {
@@ -425,6 +439,9 @@ function DialogCommandMoveObject({ commandKind, setIsOpen, list, onAccept, onRej
 										</Checkbox>
 									</Flex>
 									<Button onClick={handleClickChangeSpeed}>{t('change.speed')}...</Button>
+									<Button onClick={handleClickChangeAnimationSpeed}>
+										{t('change.animation.speed')}...
+									</Button>
 									<Button onClick={handleClickChangeFrequency}>{t('change.frequency')}...</Button>
 									<Button onClick={() => addMoveOnOffPermanent(COMMAND_MOVE_KIND.MOVE_ANIMATION)}>
 										{t('move.animation')}
@@ -476,6 +493,14 @@ function DialogCommandMoveObject({ commandKind, setIsOpen, list, onAccept, onRej
 					setIsOpen={setIsDialogChangeSpeedOpen}
 					model={speed}
 					onAccept={handleAcceptChangeSpeed}
+					isNew
+				/>
+			)}
+			{isDialogChangeAnimationSpeedOpen && (
+				<DialogCommandMoveObjectChangeSpeedFrequency
+					setIsOpen={setIsDialogChangeAnimationSpeedOpen}
+					model={animationSpeed}
+					onAccept={handleAcceptChangeAnimationSpeed}
 					isNew
 				/>
 			)}

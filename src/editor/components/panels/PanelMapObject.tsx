@@ -112,6 +112,7 @@ const PanelMapObject = forwardRef(
 		const [objectMovingKind, setObjectMovingKind] = useStateNumber();
 		const [eventCommandRoute, setEventCommandRoute] = useState<Model.MapObjectCommand | null>(null);
 		const [speedID, setSpeedID] = useStateNumber();
+		const [animationSpeedID, setAnimationSpeedID] = useStateNumber();
 		const [frequencyID, setFrequencyID] = useStateNumber();
 		const [moveAnimation, setMoveAnimation] = useStateBool();
 		const [stopAnimation, setStopAnimation] = useStateBool();
@@ -672,6 +673,7 @@ const PanelMapObject = forwardRef(
 				setObjectMovingKind(state.objectMovingKind);
 				setEventCommandRoute(state.eventCommandRoute);
 				setSpeedID(state.speedID);
+				setAnimationSpeedID(state.animationSpeedID);
 				setFrequencyID(state.frequencyID);
 				setMoveAnimation(state.moveAnimation);
 				setStopAnimation(state.stopAnimation);
@@ -747,6 +749,13 @@ const PanelMapObject = forwardRef(
 		const handleChangeSpeedID = (speedID: number) => {
 			setSpeedID(speedID);
 			selectedState!.speedID = speedID;
+			markTouched(STATE_OVERRIDE_GROUP.MOVING);
+			handleUpdateStates();
+		};
+
+		const handleChangeAnimationSpeedID = (animationSpeedID: number) => {
+			setAnimationSpeedID(animationSpeedID);
+			selectedState!.animationSpeedID = animationSpeedID;
 			markTouched(STATE_OVERRIDE_GROUP.MOVING);
 			handleUpdateStates();
 		};
@@ -1158,6 +1167,15 @@ const PanelMapObject = forwardRef(
 															selectedID={speedID}
 															onChange={handleChangeSpeedID}
 															options={Project.current!.systems.speeds}
+															fillWidth
+														/>
+													</Value>
+													<Label>{t('animation.speed')}</Label>
+													<Value>
+														<Dropdown
+															selectedID={animationSpeedID}
+															onChange={handleChangeAnimationSpeedID}
+															options={Model.Speed.getAnimationSpeedOptions()}
 															fillWidth
 														/>
 													</Value>

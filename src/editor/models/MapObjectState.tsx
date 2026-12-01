@@ -39,6 +39,7 @@ class MapObjectState extends Base {
 	public objectMovingKind!: OBJECT_MOVING_KIND;
 	public eventCommandRoute!: MapObjectCommand | null;
 	public speedID!: number;
+	public animationSpeedID!: number;
 	public frequencyID!: number;
 	public moveAnimation!: boolean;
 	public stopAnimation!: boolean;
@@ -71,6 +72,7 @@ class MapObjectState extends Base {
 		['objectMovingKind', 'omk', OBJECT_MOVING_KIND.FIX, BINDING.NUMBER],
 		['eventCommandRoute', 'ecr', null, BINDING.OBJECT, MapObjectCommand],
 		['speedID', 's', 1, BINDING.NUMBER],
+		['animationSpeedID', 'asp', -1, BINDING.NUMBER],
 		['frequencyID', 'f', 1, BINDING.NUMBER],
 		['moveAnimation', 'move', undefined, BINDING.BOOLEAN],
 		['stopAnimation', 'stop', undefined, BINDING.BOOLEAN],

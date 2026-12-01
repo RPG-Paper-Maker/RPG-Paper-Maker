@@ -9,10 +9,12 @@
         http://rpg-paper-maker.com/index.php/eula.
 */
 
+import i18next from 'i18next';
 import { ReactNode } from 'react';
 import { BINDING, DYNAMIC_VALUE_KIND, JSONType } from '../common';
 import DialogSpeed from '../components/dialogs/models/DialogSpeed';
 import { DynamicValue } from '../core/DynamicValue';
+import { Project } from '../core/Project';
 import { BindingType } from '../core/Serializable';
 import { Base, DIALOG_OPTIONS } from './Base';
 
@@ -23,6 +25,12 @@ class Speed extends Base {
 	public static bindings: BindingType[] = [
 		['value', 'v', DynamicValue.create(DYNAMIC_VALUE_KIND.NUMBER_DECIMAL, 1), BINDING.DYNAMIC_VALUE, DynamicValue],
 	];
+
+	static readonly SAME_AS_MOVE_SPEED_ID = -1;
+
+	static getAnimationSpeedOptions(): Base[] {
+		return [Base.create(Speed.SAME_AS_MOVE_SPEED_ID, i18next.t('same.as.move.speed')), ...Project.current!.systems.speeds];
+	}
 
 	static getBindings(additionnalBinding: BindingType[]) {
 		return [...this.bindings, ...additionnalBinding];

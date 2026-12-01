@@ -39,10 +39,18 @@ function DialogCommandMoveObjectChangeSpeedFrequency({ setIsOpen, model, isNew, 
 	const [, setTrigger] = useStateBool();
 
 	const isSpeed = command.getKind() === COMMAND_MOVE_KIND.CHANGE_SPEED;
+	const isAnimationSpeed = command.getKind() === COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED;
+	const databaseOptions = isAnimationSpeed
+		? Model.Speed.getAnimationSpeedOptions()
+		: isSpeed
+			? Project.current!.systems.speeds
+			: Project.current!.systems.frequencies;
+	const title = isAnimationSpeed ? 'change.animation.speed' : isSpeed ? 'change.speed' : 'change.frequency';
+	const label = isAnimationSpeed ? 'animation.speed' : isSpeed ? 'speed' : 'frequency';
 
 	const initialize = () => {
 		if (isNew) {
-			value.updateToDefaultDatabase(isSpeed ? Project.current!.systems.speeds : Project.current!.systems.frequencies);
+			value.updateToDefaultDatabase(databaseOptions);
 		} else {
 			const iterator = Utils.generateIterator();
 			iterator.i += 2;
@@ -73,18 +81,18 @@ function DialogCommandMoveObjectChangeSpeedFrequency({ setIsOpen, model, isNew, 
 
 	return (
 		<Dialog
-			title={`${t(isSpeed ? 'change.speed' : 'change.frequency')}...`}
+			title={`${t(title)}...`}
 			isOpen
 			footer={<FooterCancelOK onCancel={handleReject} onOK={handleAccept} />}
 			onClose={handleReject}
 			zIndex={Z_INDEX_LEVEL.LAYER_TWO}
 		>
 			<Flex spaced centerV>
-				<div>{t(isSpeed ? 'speed' : 'frequency')}:</div>
+				<div>{t(label)}:</div>
 				<DynamicValueSelector
 					value={value}
 					optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.DATABASE}
-					databaseOptions={isSpeed ? Project.current!.systems.speeds : Project.current!.systems.frequencies}
+					databaseOptions={databaseOptions}
 				/>
 			</Flex>
 		</Dialog>

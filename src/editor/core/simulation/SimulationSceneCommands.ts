@@ -78,6 +78,7 @@ enum SUB_MOVE_KIND {
 	LOOK_AT_HERO,
 	CHANGE_GRAPHICS,
 	CHANGE_SPEED,
+	CHANGE_ANIMATION_SPEED,
 	CHANGE_FREQUENCY,
 	JUMP,
 	PLAY_SOUND,
@@ -144,6 +145,7 @@ type SubMove =
 			changeOrientation: boolean;
 	  }
 	| { kind: SUB_MOVE_KIND.CHANGE_SPEED; value: DynamicValue }
+	| { kind: SUB_MOVE_KIND.CHANGE_ANIMATION_SPEED; value: DynamicValue }
 	| { kind: SUB_MOVE_KIND.CHANGE_FREQUENCY; value: DynamicValue }
 	| {
 			kind: SUB_MOVE_KIND.JUMP;
@@ -397,11 +399,17 @@ class CommandMoveObject extends CommandBase {
 					default:
 						break;
 				}
-			} else if (kind === COMMAND_MOVE_KIND.CHANGE_SPEED || kind === COMMAND_MOVE_KIND.CHANGE_FREQUENCY) {
+			} else if (
+				kind === COMMAND_MOVE_KIND.CHANGE_SPEED ||
+				kind === COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED ||
+				kind === COMMAND_MOVE_KIND.CHANGE_FREQUENCY
+			) {
 				iterator.i++;
 				const value = DynamicValue.createCommand(command, iterator);
 				if (kind === COMMAND_MOVE_KIND.CHANGE_SPEED) {
 					this.subMoves.push({ kind: SUB_MOVE_KIND.CHANGE_SPEED, value });
+				} else if (kind === COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED) {
+					this.subMoves.push({ kind: SUB_MOVE_KIND.CHANGE_ANIMATION_SPEED, value });
 				} else {
 					this.subMoves.push({ kind: SUB_MOVE_KIND.CHANGE_FREQUENCY, value });
 				}
@@ -691,6 +699,16 @@ class CommandMoveObject extends CommandBase {
 				const id = ctx.game.resolveNumber(move.value);
 				const speed = Model.Base.getByID(Project.current!.systems.speeds, id) as Model.Speed | null;
 				target.speedValue = speed ? speed.value.getFixNumberValue() : id;
+				return true;
+			}
+			case SUB_MOVE_KIND.CHANGE_ANIMATION_SPEED: {
+				const id = ctx.game.resolveNumber(move.value);
+				if (id === Model.Speed.SAME_AS_MOVE_SPEED_ID) {
+					target.animationSpeedValue = null;
+				} else {
+					const speed = Model.Base.getByID(Project.current!.systems.speeds, id) as Model.Speed | null;
+					target.animationSpeedValue = speed ? speed.value.getFixNumberValue() : id;
+				}
 				return true;
 			}
 			case SUB_MOVE_KIND.TOGGLE:

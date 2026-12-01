@@ -43,6 +43,7 @@ function DialogMapObjectCommandMove({ setIsOpen, model, isNew, onAccept, onRejec
 			case COMMAND_MOVE_KIND.JUMP:
 				return <DialogCommandMoveObjectJump {...options} />;
 			case COMMAND_MOVE_KIND.CHANGE_SPEED:
+			case COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED:
 			case COMMAND_MOVE_KIND.CHANGE_FREQUENCY:
 				return <DialogCommandMoveObjectChangeSpeedFrequency {...options} />;
 			case COMMAND_MOVE_KIND.CHANGE_GRAPHICS:
@@ -76,6 +77,7 @@ function DialogMapObjectCommandMove({ setIsOpen, model, isNew, onAccept, onRejec
 			![
 				COMMAND_MOVE_KIND.JUMP,
 				COMMAND_MOVE_KIND.CHANGE_SPEED,
+				COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED,
 				COMMAND_MOVE_KIND.CHANGE_FREQUENCY,
 				COMMAND_MOVE_KIND.CHANGE_GRAPHICS,
 				COMMAND_MOVE_KIND.UPDATE_TRANSFORMATIONS,
