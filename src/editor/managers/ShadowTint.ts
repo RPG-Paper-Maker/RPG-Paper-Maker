@@ -139,6 +139,13 @@ class ShadowTint {
 	#if ( NUM_DIR_LIGHT_SHADOWS + NUM_SPOT_LIGHT_SHADOWS + NUM_POINT_LIGHT_SHADOWS ) <= ${maxOverlap}
 		#define TINT_OVERLAP_ENABLED
 	#endif
+	vec2 tintTapOffset( int k, float texel ) {
+		if ( k == 1 ) return vec2( texel, 0.0 );
+		if ( k == 2 ) return vec2( -texel, 0.0 );
+		if ( k == 3 ) return vec2( 0.0, texel );
+		if ( k == 4 ) return vec2( 0.0, -texel );
+		return vec2( 0.0 );
+	}
 #endif
 
 #if defined( TINT_ENABLED ) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -160,11 +167,9 @@ class ShadowTint {
 		shadowCoord.xyz /= shadowCoord.w;
 		if ( shadowCoord.x < 0.0 || shadowCoord.x > 1.0 || shadowCoord.y < 0.0 || shadowCoord.y > 1.0 || shadowCoord.z > 1.0 ) return vec3( 1.0 );
 		// 5-tap average so the edges of the tinted shadow are smooth
-		vec2 o = vec2( texel );
-		vec2 offsets[ 5 ] = vec2[ 5 ]( vec2( 0.0 ), vec2( o.x, 0.0 ), vec2( -o.x, 0.0 ), vec2( 0.0, o.y ), vec2( 0.0, -o.y ) );
 		vec3 sum = vec3( 0.0 );
 		for ( int k = 0; k < 5; k ++ ) {
-			vec2 uv = shadowCoord.xy + offsets[ k ];
+			vec2 uv = shadowCoord.xy + tintTapOffset( k, texel );
 			vec3 t = vec3( 1.0 );
 			if ( shadowCoord.z - bias > textureLod( tintDepth, uv, 0.0 ).r ) {
 				t = textureLod( tintMap, uv, 0.0 ).rgb;
@@ -201,11 +206,9 @@ class ShadowTint {
 		if ( shadowCoord.x < 0.0 || shadowCoord.x > 1.0 || shadowCoord.y < 0.0 || shadowCoord.y > 1.0 || shadowCoord.z > 1.0 ) return vec3( 1.0 );
 		// Perspective depth is not linear: convert the world tolerance at this distance
 		float bias = tintBiasWorld * range.x * range.y / ( viewZ * viewZ * ( range.y - range.x ) );
-		vec2 o = vec2( texel );
-		vec2 offsets[ 5 ] = vec2[ 5 ]( vec2( 0.0 ), vec2( o.x, 0.0 ), vec2( -o.x, 0.0 ), vec2( 0.0, o.y ), vec2( 0.0, -o.y ) );
 		vec3 sum = vec3( 0.0 );
 		for ( int k = 0; k < 5; k ++ ) {
-			vec2 uv = shadowCoord.xy + offsets[ k ];
+			vec2 uv = shadowCoord.xy + tintTapOffset( k, texel );
 			vec3 t = vec3( 1.0 );
 			if ( shadowCoord.z - bias > textureLod( tintDepth, uv, 0.0 ).r ) {
 				t = textureLod( tintMap, uv, 0.0 ).rgb;
