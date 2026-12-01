@@ -222,8 +222,8 @@ function PanelNoProject() {
 	}, [youtubeShortId]);
 
 	return (
-		<Flex column one className='paddingLarge'>
-			<Flex one spacedLarge className='mobileColumn'>
+		<Flex column one className='paddingLarge panelNoProject'>
+			<Flex one spacedLarge className='mobileColumn panelNoProjectContent'>
 				<Flex column two>
 					<h2 className='mobileHidden'>{t('recent.projects')}</h2>
 					<div className='scrollableFlexOne'>{renderProjectsList()}</div>

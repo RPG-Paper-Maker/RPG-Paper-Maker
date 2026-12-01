@@ -160,3 +160,28 @@
 	transform: translate(-50%, -50%) scale(1.15);
 	color: #fff;
 }
+
+@media (max-width: 1000px) {
+	.panelNoProject {
+		align-self: flex-start;
+		min-width: 0;
+	}
+
+	.panelNoProject .panelNoProjectContent,
+	.panelNoProject .panelNoProjectContent > * {
+		flex: none;
+	}
+
+	.panelNoProject .scrollableFlexOne,
+	.panelNoProject .changelogPreview {
+		flex: none;
+		height: auto;
+		min-height: 0;
+		overflow: visible;
+	}
+
+	.panelNoProject .changelogPreview {
+		min-width: 0;
+		order: 1;
+	}
+}
