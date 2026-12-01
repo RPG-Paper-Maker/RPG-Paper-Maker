@@ -2132,6 +2132,8 @@
 	"tooltip.screen.tone.legacy": "Deprecated, kept only for projects created before version 3.2.30 and will be removed in a future version. Applies the tone like before: very bright object lights still show through a dark tone. Uncheck it and use Change sunlight / ambient light to darken a place while keeping lights visible.",
 	"move.camera.legacy": "Legacy mode (deprecated)",
 	"tooltip.move.camera.legacy": "Deprecated, kept only for projects created before version 3.2.30 and will be removed in a future version. Uses the old X/Y/Z behavior: Equals places the camera at a map position, and the move is ignored when the angles also change. Uncheck it to use the new behavior: X/Y/Z is relative to the target and the camera keeps looking at it.",
+	"tooltip.move.camera.target.offset.move": "Checked: X/Y/Z move the point the camera looks at (with Equals, relative to the target object) and the camera follows it. Unchecked: X/Y/Z move the camera itself, which keeps looking at the target. Check it if the camera distance is 0.",
+	"tooltip.move.camera.target.offset.rotation": "Checked: the camera turns in place and the point it looks at moves. Unchecked: the camera turns around the target.",
 	"legacy.to.check": "Legacy features to check",
 	"legacy.description": "Some features work differently since version 3.2.30 (Move camera X/Y/Z, screen tone with lights). These commands and maps still use the old behavior. Open each one, uncheck Legacy mode and check the result in game.",
 	"legacy.none": "Everything is up to date.",

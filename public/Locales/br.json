@@ -2128,6 +2128,8 @@
 	"tooltip.screen.tone.legacy": "Obsoleto, mantido apenas para projetos criados antes da versão 3.2.30 e será removido em uma versão futura. Aplica o tom como antes: luzes de objetos muito fortes continuam visíveis através de um tom escuro. Desmarque e use Alterar luz do sol / ambiente para escurecer um lugar mantendo as luzes visíveis.",
 	"move.camera.legacy": "Modo legado (obsoleto)",
 	"tooltip.move.camera.legacy": "Obsoleto, mantido apenas para projetos criados antes da versão 3.2.30 e será removido em uma versão futura. Usa o comportamento antigo de X/Y/Z: Igual coloca a câmera em uma posição do mapa, e o movimento é ignorado quando os ângulos também mudam. Desmarque para usar o novo comportamento: X/Y/Z é relativo ao alvo e a câmera continua olhando para ele.",
+	"tooltip.move.camera.target.offset.move": "Marcado: X/Y/Z movem o ponto para onde a câmera olha (com Igual, relativo ao objeto alvo) e a câmera o acompanha. Desmarcado: X/Y/Z movem a própria câmera, que continua olhando para o alvo. Marque se a distância da câmera for 0.",
+	"tooltip.move.camera.target.offset.rotation": "Marcado: a câmera gira no lugar e o ponto para onde ela olha se move. Desmarcado: a câmera gira ao redor do alvo.",
 	"legacy.to.check": "Recursos legados a verificar",
 	"legacy.description": "Alguns recursos funcionam de forma diferente desde a versão 3.2.30 (X/Y/Z de Mover câmera, tom de tela com luzes). Estes comandos e mapas ainda usam o comportamento antigo. Abra cada um, desmarque Modo legado e verifique o resultado no jogo.",
 	"legacy.none": "Tudo está atualizado.",

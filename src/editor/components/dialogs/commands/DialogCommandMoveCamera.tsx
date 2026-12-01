@@ -184,13 +184,11 @@ function DialogCommandMoveCamera({ commandKind, setIsOpen, list, onAccept, onRej
 				<PanelOperation selectionType={selectionOperationType} setSelectionType={setSelectionOperationType} />
 				<Groupbox title={t('move')}>
 					<Flex column spaced>
-						<Flex spaced>
+						<Flex spaced centerV>
 							<Checkbox isChecked={isTargetOffsetMove} onChange={setIsTargetOffsetMove}>
 								{t('target.offset')}
 							</Checkbox>
-							<Checkbox isChecked={false} disabled>
-								{t('take.account.camera.orientation')}
-							</Checkbox>
+							<TooltipInformation text={t('tooltip.move.camera.target.offset.move')} />
 						</Flex>
 						<Form>
 							<Label>X</Label>
@@ -234,9 +232,12 @@ function DialogCommandMoveCamera({ commandKind, setIsOpen, list, onAccept, onRej
 				</Groupbox>
 				<Groupbox title={t('rotation')}>
 					<Flex column spaced>
-						<Checkbox isChecked={isTargetOffsetRotation} onChange={setIsTargetOffsetRotation}>
-							{t('target.offset')}
-						</Checkbox>
+						<Flex spaced centerV>
+							<Checkbox isChecked={isTargetOffsetRotation} onChange={setIsTargetOffsetRotation}>
+								{t('target.offset')}
+							</Checkbox>
+							<TooltipInformation text={t('tooltip.move.camera.target.offset.rotation')} />
+						</Flex>
 						<Form>
 							<Label>{t('horizontal')}</Label>
 							<Value>

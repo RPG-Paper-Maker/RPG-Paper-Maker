@@ -2128,6 +2128,8 @@
 	"tooltip.screen.tone.legacy": "Przestarzały, zachowany tylko dla projektów sprzed wersji 3.2.30 i zostanie usunięty w przyszłej wersji. Stosuje ton jak wcześniej: bardzo jasne światła obiektów przenikają przez ciemny ton. Odznacz go i użyj Zmień światło słoneczne / otoczenia, aby przyciemnić miejsce, zachowując widoczne światła.",
 	"move.camera.legacy": "Tryb starszy (przestarzały)",
 	"tooltip.move.camera.legacy": "Przestarzały, zachowany tylko dla projektów utworzonych przed wersją 3.2.30 i zostanie usunięty w przyszłej wersji. Używa starego działania X/Y/Z: Równa się umieszcza kamerę w pozycji na mapie, a ruch jest ignorowany, gdy zmieniają się też kąty. Odznacz, aby użyć nowego działania: X/Y/Z jest względne wobec celu, a kamera nadal na niego patrzy.",
+	"tooltip.move.camera.target.offset.move": "Zaznaczone: X/Y/Z przesuwają punkt, na który patrzy kamera (przy Równa się względem obiektu celu), a kamera podąża za nim. Odznaczone: X/Y/Z przesuwają samą kamerę, która nadal patrzy na cel. Zaznacz, jeśli odległość kamery wynosi 0.",
+	"tooltip.move.camera.target.offset.rotation": "Zaznaczone: kamera obraca się w miejscu, a punkt, na który patrzy, się przesuwa. Odznaczone: kamera obraca się wokół celu.",
 	"legacy.to.check": "Starsze funkcje do sprawdzenia",
 	"legacy.description": "Niektóre funkcje działają inaczej od wersji 3.2.30 (X/Y/Z w Ruszaj kamerą, ton ekranu ze światłami). Te polecenia i mapy nadal używają starego działania. Otwórz każde z nich, odznacz Tryb starszy i sprawdź wynik w grze.",
 	"legacy.none": "Wszystko jest aktualne.",
