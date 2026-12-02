@@ -2124,6 +2124,7 @@
 	"typewriter.effect": "Effetto macchina da scrivere",
 	"interval.ms": "Intervallo (ms)",
 	"typewriter.interval": "Intervallo macchina da scrivere (ms)",
+	"typewriter.skip.at.end.of.text": "Salta alla fine del testo",
 	"typewriter.sound": "Suono macchina da scrivere",
 	"typewriter.volume": "Volume macchina da scrivere",
 	"change.sunlight.ambient.light": "Cambia luce solare / ambientale",

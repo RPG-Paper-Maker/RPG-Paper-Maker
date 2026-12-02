@@ -103,6 +103,8 @@ function DialogCommandSetDialogBoxOptions({
 	const [typewriterSound] = useStateDynamicValue();
 	const [isTypewriterVolume, setIsTypewriterVolume] = useStateBool();
 	const [typewriterVolume] = useStateDynamicValue();
+	const [isTypewriterSkip, setIsTypewriterSkip] = useStateBool();
+	const [typewriterSkipIndex, setTypewriterSkipIndex] = useStateNumber();
 
 	const [, setTrigger] = useStateBool();
 
@@ -193,6 +195,7 @@ function DialogCommandSetDialogBoxOptions({
 		setIsTypewriterInterval(true);
 		setIsTypewriterSound(true);
 		setIsTypewriterVolume(true);
+		setIsTypewriterSkip(true);
 	};
 
 	const initialize = () => {
@@ -287,6 +290,13 @@ function DialogCommandSetDialogBoxOptions({
 				typewriterSound.updateToDefaultNumber(10);
 			}
 			initializeCheck(list, iterator, setIsTypewriterVolume, typewriterVolume, DYNAMIC_VALUE_KIND.NUMBER, 100);
+			checked = Utils.initializeBoolCommand(list, iterator);
+			setIsTypewriterSkip(checked);
+			if (checked) {
+				setTypewriterSkipIndex(list[iterator.i++] as number);
+			} else {
+				setTypewriterSkipIndex(1);
+			}
 		} else {
 			setIsWindowSkinID(false);
 			windowSkinID.updateToDefaultDatabase(Project.current!.systems.windowSkins);
@@ -341,6 +351,8 @@ function DialogCommandSetDialogBoxOptions({
 			typewriterSound.updateToDefaultNumber(10);
 			setIsTypewriterVolume(false);
 			typewriterVolume.updateToDefaultNumber(100);
+			setIsTypewriterSkip(false);
+			setTypewriterSkipIndex(1);
 		}
 		forceSystemDefaultChecks();
 		setTrigger((v) => !v);
@@ -405,6 +417,10 @@ function DialogCommandSetDialogBoxOptions({
 			typewriterSound.getCommand(newList, true);
 		}
 		getCommandCheck(newList, isTypewriterVolume, typewriterVolume);
+		newList.push(Utils.boolToNum(isTypewriterSkip));
+		if (isTypewriterSkip) {
+			newList.push(typewriterSkipIndex);
+		}
 		onAccept(Model.MapObjectCommand.createCommand(commandKind, newList));
 	};
 
@@ -705,6 +721,23 @@ function DialogCommandSetDialogBoxOptions({
 										value={typewriterVolume}
 										optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER}
 										disabled={isTypewriterOff || !isTypewriterVolume}
+									/>
+								</Value>
+								<Label>
+									{getCheckbox(
+										isTypewriterSkip,
+										setIsTypewriterSkip,
+										t('typewriter.skip.at.end.of.text'),
+										isTypewriterOff,
+									)}
+								</Label>
+								<Value>
+									<Dropdown
+										selectedID={typewriterSkipIndex}
+										onChange={setTypewriterSkipIndex}
+										options={Model.Base.YES_NO_OPTIONS}
+										disabled={isTypewriterOff || !isTypewriterSkip}
+										translateOptions
 									/>
 								</Value>
 							</Form>

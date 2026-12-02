@@ -2124,6 +2124,7 @@
 	"typewriter.effect": "Schreibmaschineneffekt",
 	"interval.ms": "Intervall (ms)",
 	"typewriter.interval": "Schreibmaschinen-Intervall (ms)",
+	"typewriter.skip.at.end.of.text": "Am Textende überspringen",
 	"typewriter.sound": "Schreibmaschinen-Sound",
 	"typewriter.volume": "Schreibmaschinen-Lautstärke",
 	"change.sunlight.ambient.light": "Sonnenlicht / Umgebungslicht ändern",

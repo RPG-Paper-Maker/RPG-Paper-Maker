@@ -1258,6 +1258,10 @@ class MapObjectCommand extends Base {
 			);
 		}
 		this.toStringSetDialogBoxOptionsSimple(texts, t('typewriter.volume'), iterator, properties, parameters);
+		checked = Utils.initializeBoolCommand(this.command, iterator);
+		if (checked) {
+			texts.push(`${t('typewriter.skip.at.end.of.text')}: ${t(this.command[iterator.i++] === 0 ? 'yes' : 'no')}`);
+		}
 		return texts;
 	}
 

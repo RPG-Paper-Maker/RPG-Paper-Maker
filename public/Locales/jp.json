@@ -2124,6 +2124,7 @@
 	"typewriter.effect": "タイプライター効果",
 	"interval.ms": "間隔 (ms)",
 	"typewriter.interval": "タイプライター間隔 (ms)",
+	"typewriter.skip.at.end.of.text": "テキストの最後でスキップ",
 	"typewriter.sound": "タイプライター効果音",
 	"typewriter.volume": "タイプライター音量",
 	"change.sunlight.ambient.light": "太陽光 / 環境光を変更",

@@ -2127,6 +2127,7 @@
 	"typewriter.effect": "타자기 효과",
 	"interval.ms": "간격 (ms)",
 	"typewriter.interval": "타자기 간격 (ms)",
+	"typewriter.skip.at.end.of.text": "텍스트 끝에서 건너뛰기",
 	"typewriter.sound": "타자기 효과음",
 	"typewriter.volume": "타자기 볼륨",
 	"change.sunlight.ambient.light": "햇빛 / 주변광 변경",

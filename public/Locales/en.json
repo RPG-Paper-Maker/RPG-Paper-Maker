@@ -2128,6 +2128,7 @@
 	"typewriter.effect": "Typewriter effect",
 	"interval.ms": "Interval (ms)",
 	"typewriter.interval": "Typewriter interval (ms)",
+	"typewriter.skip.at.end.of.text": "Skip at the end of text",
 	"typewriter.sound": "Typewriter sound",
 	"typewriter.volume": "Typewriter volume",
 	"change.sunlight.ambient.light": "Change sunlight / ambient light",

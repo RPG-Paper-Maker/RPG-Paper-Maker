@@ -2125,6 +2125,7 @@
 	"typewriter.effect": "打字机效果",
 	"interval.ms": "间隔 (毫秒)",
 	"typewriter.interval": "打字机间隔 (毫秒)",
+	"typewriter.skip.at.end.of.text": "文本结束时跳过",
 	"typewriter.sound": "打字机音效",
 	"typewriter.volume": "打字机音量",
 	"change.sunlight.ambient.light": "更改阳光 / 环境光",

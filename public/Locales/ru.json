@@ -2124,6 +2124,7 @@
 	"typewriter.effect": "Эффект печатной машинки",
 	"interval.ms": "Интервал (мс)",
 	"typewriter.interval": "Интервал печатной машинки (мс)",
+	"typewriter.skip.at.end.of.text": "Пропуск в конце текста",
 	"typewriter.sound": "Звук печатной машинки",
 	"typewriter.volume": "Громкость печатной машинки",
 	"change.sunlight.ambient.light": "Изменить солнечный / окружающий свет",
