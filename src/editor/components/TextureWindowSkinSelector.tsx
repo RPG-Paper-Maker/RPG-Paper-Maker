@@ -103,8 +103,8 @@ function TextureWindowSkinSelector({
 					ctx.strokeRect(
 						selectedRectangle.x * zoomFactor + 0.5,
 						selectedRectangle.y * zoomFactor + 0.5,
-						selectedRectangle.width * zoomFactor,
-						selectedRectangle.height * zoomFactor,
+						Math.max(0, selectedRectangle.width * zoomFactor - 1),
+						Math.max(0, selectedRectangle.height * zoomFactor - 1),
 					);
 				}
 			}
@@ -113,12 +113,12 @@ function TextureWindowSkinSelector({
 
 	useEffect(() => {
 		const getOffset = (e: MouseEvent | Touch) => {
-			if (e instanceof MouseEvent) {
-				return { x: e.offsetX, y: e.offsetY };
-			}
 			const canvas = refCanvas.current!;
 			const rect = canvas.getBoundingClientRect();
-			return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+			return {
+				x: Math.max(0, Math.min(e.clientX - rect.left, rect.width)),
+				y: Math.max(0, Math.min(e.clientY - rect.top, rect.height)),
+			};
 		};
 		const handleDown = (x: number, y: number) => {
 			if (!selectedRectangle) {
@@ -166,15 +166,15 @@ function TextureWindowSkinSelector({
 			const canvas = refCanvas.current;
 			if (canvas) {
 				canvas.addEventListener('mousedown', handleMouseDown);
-				canvas.addEventListener('mousemove', handleMouseMove);
-				canvas.addEventListener('mouseup', handleUp);
+				window.addEventListener('mousemove', handleMouseMove);
+				window.addEventListener('mouseup', handleUp);
 				canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
 				canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
 				canvas.addEventListener('touchend', handleTouchEnd);
 				return () => {
 					canvas.removeEventListener('mousedown', handleMouseDown);
-					canvas.removeEventListener('mousemove', handleMouseMove);
-					canvas.removeEventListener('mouseup', handleUp);
+					window.removeEventListener('mousemove', handleMouseMove);
+					window.removeEventListener('mouseup', handleUp);
 					canvas.removeEventListener('touchstart', handleTouchStart);
 					canvas.removeEventListener('touchmove', handleTouchMove);
 					canvas.removeEventListener('touchend', handleTouchEnd);

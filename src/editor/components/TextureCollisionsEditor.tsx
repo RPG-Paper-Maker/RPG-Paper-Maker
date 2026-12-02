@@ -859,8 +859,9 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 		if (canvas) {
 			const handleMouseMove = (e: MouseEvent) => {
 				const rect = canvas.getBoundingClientRect();
-				currentState.mouseX = Math.max(0, e.clientX - rect.left);
-				currentState.mouseY = Math.max(0, e.clientY - rect.top);
+				const margin = currentState.isResizing ? 0 : 1;
+				currentState.mouseX = Math.max(0, Math.min(e.clientX - rect.left, rect.width - margin));
+				currentState.mouseY = Math.max(0, Math.min(e.clientY - rect.top, rect.height - margin));
 				const x = Math.floor(currentState.mouseX / zoomFactor / Project.SQUARE_SIZE);
 				const y = Math.floor(currentState.mouseY / zoomFactor / Project.SQUARE_SIZE);
 				currentState.hoveredPoint = new Point(x, y).toKey();
@@ -1126,6 +1127,11 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 			const handleMouseUp = () => {
 				currentState.isResizing = false;
 			};
+			const handleWindowMouseMove = (e: MouseEvent) => {
+				if (currentState.isResizing && e.target !== canvas) {
+					handleMouseMove(e);
+				}
+			};
 			const handleWheel = (event: WheelEvent) => {
 				if (event.ctrlKey) {
 					event.preventDefault();
@@ -1161,6 +1167,7 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 			canvas.addEventListener('dblclick', handleDoubleClick);
 			canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
 			canvas.addEventListener('touchstart', handleTouchStart);
+			window.addEventListener('mousemove', handleWindowMouseMove);
 			window.addEventListener('mouseup', handleMouseUp);
 			window.addEventListener('touchend', handleTouchEnd);
 			window.addEventListener('wheel', handleWheel, { passive: false });
@@ -1170,6 +1177,7 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 				canvas.removeEventListener('dblclick', handleDoubleClick);
 				canvas.removeEventListener('touchmove', handleTouchMove, { passive: false } as AddEventListenerOptions);
 				canvas.removeEventListener('touchstart', handleTouchStart);
+				window.removeEventListener('mousemove', handleWindowMouseMove);
 				window.removeEventListener('mouseup', handleMouseUp);
 				window.removeEventListener('touchend', handleTouchEnd);
 				window.removeEventListener('wheel', handleWheel, { passive: false } as AddEventListenerOptions);

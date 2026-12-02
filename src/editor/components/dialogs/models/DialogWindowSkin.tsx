@@ -162,7 +162,7 @@ function DialogWindowSkin({ setIsOpen, model, onAccept, onReject }: Props) {
 				isOpen
 				footer={<FooterCancelOK onCancel={handleReject} onOK={handleAccept} />}
 				onClose={handleReject}
-				initialWidth='750px'
+				initialWidth='800px'
 				initialHeight='400px'
 			>
 				<Flex columnMobile spacedLarge fillWidth>
