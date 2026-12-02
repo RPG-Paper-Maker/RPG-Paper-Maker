@@ -27,6 +27,7 @@ class SimulationFastForward {
 		for (let node: SimNode | null = target; node !== null && node.parent !== null; node = node.parent) {
 			path.add(node);
 		}
+		const labelJumpCounts = new Map<SimNode, number>();
 		let levelParent = tree.root;
 		let guard = 0;
 		while (guard++ < SimulationFastForward.STEP_CAP) {
@@ -40,7 +41,7 @@ class SimulationFastForward {
 			if (onPath === null) {
 				break;
 			}
-			SimulationFastForward.walkLevel(ctx, tree, levelParent.firstChild!, onPath);
+			SimulationFastForward.walkLevel(ctx, tree, levelParent.firstChild!, onPath, labelJumpCounts);
 			if (onPath === target) {
 				break;
 			}
@@ -49,7 +50,13 @@ class SimulationFastForward {
 		return target;
 	}
 
-	static walkLevel(ctx: SimulationContext, tree: SimTree, start: SimNode, stop: SimNode) {
+	static walkLevel(
+		ctx: SimulationContext,
+		tree: SimTree,
+		start: SimNode,
+		stop: SimNode,
+		labelJumpCounts: Map<SimNode, number>,
+	) {
 		let node: SimNode | null = start;
 		let guard = 0;
 		while (node !== null && node !== stop && guard++ < SimulationFastForward.STEP_CAP) {
@@ -65,7 +72,7 @@ class SimulationFastForward {
 				node = node.next;
 				continue;
 			}
-			const next = SimulationFastForward.executeWhole(ctx, tree, node);
+			const next = SimulationFastForward.executeWhole(ctx, tree, node, labelJumpCounts);
 			if (next !== null && next !== stop && next.parent !== start.parent) {
 				break;
 			}
@@ -103,8 +110,14 @@ class SimulationFastForward {
 		return false;
 	}
 
-	static executeWhole(ctx: SimulationContext, tree: SimTree, node: SimNode): SimNode | null {
+	static executeWhole(
+		ctx: SimulationContext,
+		tree: SimTree,
+		node: SimNode,
+		labelJumpCounts: Map<SimNode, number>,
+	): SimNode | null {
 		const interpreter = new SimulationInterpreter(ctx, tree, node, true);
+		interpreter.labelJumpCounts = labelJumpCounts;
 		let guard = 0;
 		while (guard++ < SimulationFastForward.STEP_CAP) {
 			const current = interpreter.currentCommand;

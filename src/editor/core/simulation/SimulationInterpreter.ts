@@ -179,7 +179,7 @@ export class SimTree {
 class SimulationInterpreter {
 	public currentCommand: SimNode | null;
 	public currentState: CommandState;
-	private labelJumpCounts = new Map<SimNode, number>();
+	public labelJumpCounts = new Map<SimNode, number>();
 
 	constructor(
 		public ctx: SimulationContext,
