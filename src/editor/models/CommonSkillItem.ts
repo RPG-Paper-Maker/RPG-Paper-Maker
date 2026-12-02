@@ -93,6 +93,7 @@ class CommonSkillItem extends Icon {
 		super.applyDefault(CommonSkillItem.getBindings(additionnalBinding));
 		this.description = Localization.create(-1, '');
 		this.battleMessage = Localization.create(-1, '');
+		this.availableKind = AVAILABLE_KIND.BATTLE;
 	}
 
 	setNameDescription(name: string, description: string): void {
