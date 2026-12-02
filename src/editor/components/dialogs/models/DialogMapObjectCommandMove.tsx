@@ -13,10 +13,29 @@ import { useEffect } from 'react';
 import { COMMAND_MOVE_KIND, EVENT_COMMAND_KIND } from '../../../common';
 import { Model } from '../../../Editor';
 import { MapObjectCommandMove } from '../../../models';
+
+const STEP_SQUARE_KINDS = [
+	COMMAND_MOVE_KIND.MOVE_NORTH,
+	COMMAND_MOVE_KIND.MOVE_SOUTH,
+	COMMAND_MOVE_KIND.MOVE_WEST,
+	COMMAND_MOVE_KIND.MOVE_EAST,
+	COMMAND_MOVE_KIND.MOVE_NORTH_WEST,
+	COMMAND_MOVE_KIND.MOVE_NORTH_EAST,
+	COMMAND_MOVE_KIND.MOVE_SOUTH_WEST,
+	COMMAND_MOVE_KIND.MOVE_SOUTH_EAST,
+	COMMAND_MOVE_KIND.MOVE_RANDOM,
+	COMMAND_MOVE_KIND.MOVE_HERO,
+	COMMAND_MOVE_KIND.MOVE_OPPOSITE_HERO,
+	COMMAND_MOVE_KIND.MOVE_FRONT,
+	COMMAND_MOVE_KIND.MOVE_BACK,
+];
 import DialogCommandMoveObjectChangeGraphics from '../commands/DialogCommandMoveObjectChangeGraphics';
 import DialogCommandMoveObjectChangeSpeedFrequency from '../commands/DialogCommandMoveObjectChangeSpeedFrequency';
 import DialogCommandMoveObjectJump from '../commands/DialogCommandMoveObjectJump';
+import DialogCommandMoveObjectStepSquare from '../commands/DialogCommandMoveObjectStepSquare';
 import DialogCommandMoveObjectUpdateTransformations from '../commands/DialogCommandMoveObjectUpdateTransformations';
+import DialogCommandPlaySong from '../commands/DialogCommandPlaySong';
+import DialogCommandScript from '../commands/DialogCommandScript';
 import DialogCommandWait from '../commands/DialogCommandWait';
 
 type Props = {
@@ -39,6 +58,9 @@ function DialogMapObjectCommandMove({ setIsOpen, model, isNew, onAccept, onRejec
 			onAccept,
 			onReject,
 		};
+		if (command.command && STEP_SQUARE_KINDS.includes(command.getKind())) {
+			return <DialogCommandMoveObjectStepSquare {...options} />;
+		}
 		switch (command.command && command.getKind()) {
 			case COMMAND_MOVE_KIND.JUMP:
 				return <DialogCommandMoveObjectJump {...options} />;
@@ -50,21 +72,29 @@ function DialogMapObjectCommandMove({ setIsOpen, model, isNew, onAccept, onRejec
 				return <DialogCommandMoveObjectChangeGraphics {...options} />;
 			case COMMAND_MOVE_KIND.UPDATE_TRANSFORMATIONS:
 				return <DialogCommandMoveObjectUpdateTransformations {...options} onLiveChange={onModelLivePreview} />;
-			case COMMAND_MOVE_KIND.WAIT: {
+			case COMMAND_MOVE_KIND.WAIT:
+			case COMMAND_MOVE_KIND.PLAY_SOUND:
+			case COMMAND_MOVE_KIND.SCRIPT: {
+				const kind = command.getKind();
 				const list = command.command.slice(1);
-				const handleAcceptWait = (c: Model.MapObjectCommand) => {
-					command.command = [COMMAND_MOVE_KIND.WAIT, ...(c.command as string[])];
+				const handleAcceptCommand = (c: Model.MapObjectCommand) => {
+					command.command = [kind, ...(c.command as string[])];
 					onAccept();
 				};
-				return (
-					<DialogCommandWait
-						commandKind={EVENT_COMMAND_KIND.WAIT}
-						setIsOpen={setIsOpen}
-						list={isNew ? undefined : list}
-						onAccept={handleAcceptWait}
-						onReject={onReject}
-					/>
-				);
+				const commandOptions = {
+					setIsOpen,
+					list: isNew ? undefined : list,
+					onAccept: handleAcceptCommand,
+					onReject,
+				};
+				switch (kind) {
+					case COMMAND_MOVE_KIND.PLAY_SOUND:
+						return <DialogCommandPlaySong commandKind={EVENT_COMMAND_KIND.PLAY_SOUND} {...commandOptions} />;
+					case COMMAND_MOVE_KIND.SCRIPT:
+						return <DialogCommandScript commandKind={EVENT_COMMAND_KIND.SCRIPT} {...commandOptions} />;
+					default:
+						return <DialogCommandWait commandKind={EVENT_COMMAND_KIND.WAIT} {...commandOptions} />;
+				}
 			}
 			default:
 				return null;
@@ -75,6 +105,7 @@ function DialogMapObjectCommandMove({ setIsOpen, model, isNew, onAccept, onRejec
 		if (
 			!command.command ||
 			![
+				...STEP_SQUARE_KINDS,
 				COMMAND_MOVE_KIND.JUMP,
 				COMMAND_MOVE_KIND.CHANGE_SPEED,
 				COMMAND_MOVE_KIND.CHANGE_ANIMATION_SPEED,
@@ -82,6 +113,8 @@ function DialogMapObjectCommandMove({ setIsOpen, model, isNew, onAccept, onRejec
 				COMMAND_MOVE_KIND.CHANGE_GRAPHICS,
 				COMMAND_MOVE_KIND.UPDATE_TRANSFORMATIONS,
 				COMMAND_MOVE_KIND.WAIT,
+				COMMAND_MOVE_KIND.PLAY_SOUND,
+				COMMAND_MOVE_KIND.SCRIPT,
 			].includes(command.getKind())
 		) {
 			onReject();

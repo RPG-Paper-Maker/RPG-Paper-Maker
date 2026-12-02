@@ -129,7 +129,7 @@ class MapObjectCommandMove extends Base {
 				j = 12;
 				break;
 			case COMMAND_MOVE_KIND.SCRIPT:
-				j = Utils.numToBool(Number(list[1])) ? 3 : 2;
+				j = Utils.numToBool(Number(list[iterator.i])) ? 3 : 2;
 				break;
 		}
 		for (let k = 0; k < j; k++) {
