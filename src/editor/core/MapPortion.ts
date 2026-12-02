@@ -1000,11 +1000,22 @@ class MapPortion {
 		this.updatePreviewBoxes();
 	}
 
-	updateLayerGeometries() {
-		this.map.scene.remove(this.map.hoveredMesh);
-		this.updateLandsGeometries();
-		this.updateSpritesGeometry();
-		this.updatePreviewBoxes();
+	updateLayerGeometries(depth: number) {
+		for (let i = 0; i < 2; i++) {
+			for (const mesh of this.spritesFixMeshes[i]) {
+				if (mesh) {
+					(mesh.geometry as CustomGeometry).setLayerDepth(depth);
+				}
+			}
+		}
+		for (const mesh of this.spritesFaceMeshes) {
+			if (mesh) {
+				(mesh.geometry as CustomGeometry).setLayerDepth(depth);
+			}
+		}
+		if (this.previewBoxes.length > 0) {
+			this.updatePreviewBoxes();
+		}
 	}
 
 	getDisplayPosition(positionKey: string): Position | null {
@@ -2378,7 +2389,7 @@ class MapPortion {
 				if (list) {
 					for (const autotiles of list) {
 						const meshes = autotiles.meshes[i];
-						for (let j = 0, l = autotiles.meshes.length; j < l; j++) {
+						for (let j = 0, l = meshes.length; j < l; j++) {
 							const mesh = meshes[j];
 							if (mesh) {
 								MapPortion.offsetMeshPositionLayer(this.map, mesh, i, j);

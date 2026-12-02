@@ -11,7 +11,7 @@
 
 import i18next from 'i18next';
 import * as THREE from 'three';
-import { BINDING, ELEMENT_MAP_KIND, JSONType, PICTURE_KIND } from '../common';
+import { BINDING, ELEMENT_MAP_KIND, JSONType, Mathf, PICTURE_KIND } from '../common';
 import { CustomGeometry } from '../core/CustomGeometry';
 import { CustomGeometryFace } from '../core/CustomGeometryFace';
 import { Position } from '../core/Position';
@@ -130,6 +130,10 @@ class Sprite extends Base {
 		return `${type} ${this.texture.toString()}`;
 	}
 
+	getLayerSign(): number {
+		return this.kind !== ELEMENT_MAP_KIND.SPRITE_FACE && !this.front ? -1 : 1;
+	}
+
 	getVectors(
 		map: Scene.Map,
 		vecA: THREE.Vector3,
@@ -141,10 +145,7 @@ class Sprite extends Base {
 		size: THREE.Vector3,
 	) {
 		// Apply an offset according to layer position
-		let zPlus = position.layer * map.camera.getYOffsetDepth();
-		if (this.kind !== ELEMENT_MAP_KIND.SPRITE_FACE && !this.front) {
-			zPlus *= -1;
-		}
+		const zPlus = this.getLayerSign() * position.layer * map.camera.getYOffsetDepth();
 		pos.setX(this.xOffset);
 		pos.setY(this.yOffset);
 		pos.setZ(this.zOffset + zPlus);
@@ -156,6 +157,23 @@ class Sprite extends Base {
 		vecB.add(pos);
 		vecC.add(pos);
 		vecD.add(pos);
+	}
+
+	pushLayerDir(
+		geometry: CustomGeometry,
+		layerDir: THREE.Vector3,
+		angleY: number,
+		position: Position,
+		layerDepth: number,
+	) {
+		if (position.layer === 0) {
+			return;
+		}
+		const dir = layerDir.clone();
+		if (angleY !== 0) {
+			dir.applyAxisAngle(Sprite.Y_AXIS, Mathf.degreesToRadians(angleY));
+		}
+		geometry.pushLayerDir(dir.applyEuler(position.toRotationEuler()), 4, layerDepth);
 	}
 
 	updateGeometry(
@@ -182,6 +200,8 @@ class Sprite extends Base {
 
 		// For static sprites
 		this.getVectors(map, vecA, vecB, vecC, vecD, pos, position, size);
+		const layerDepth = map.camera.getYOffsetDepth();
+		const layerDir = new THREE.Vector3(0, 0, this.getLayerSign() * position.layer);
 		if (localPosition !== null) {
 			vecA.add(localPosition);
 			vecB.add(localPosition);
@@ -222,6 +242,9 @@ class Sprite extends Base {
 			rotation.y = 0;
 			Base.rotateQuadEuler(vecFaceA, vecFaceB, vecFaceC, vecFaceD, c, rotation);
 			geometry.pushQuadVerticesFace(vecFaceA, vecFaceB, vecFaceC, vecFaceD, c);
+			if (position.layer !== 0) {
+				geometry.pushLayerDir(layerDir.clone().applyEuler(rotation), 4, layerDepth);
+			}
 			geometry.pushQuadIndices(count, position);
 			geometry.pushQuadUVs(texA, texB, texC, texD);
 			count = count + 4;
@@ -247,6 +270,7 @@ class Sprite extends Base {
 				count,
 				position,
 			);
+			this.pushLayerDir(geometry, layerDir, 0, position, layerDepth);
 		}
 
 		// Double sprite
@@ -270,6 +294,7 @@ class Sprite extends Base {
 				count,
 				position,
 			);
+			this.pushLayerDir(geometry, layerDir, 90, position, layerDepth);
 
 			// Quadra sprite
 			if (this.kind === ELEMENT_MAP_KIND.SPRITE_QUADRA) {
@@ -312,6 +337,7 @@ class Sprite extends Base {
 					count,
 					position,
 				);
+				this.pushLayerDir(geometry, layerDir, 45, position, layerDepth);
 				count = Sprite.addStaticSpriteToGeometry(
 					geometry,
 					vecQuadra2A,
@@ -325,6 +351,7 @@ class Sprite extends Base {
 					count,
 					position,
 				);
+				this.pushLayerDir(geometry, layerDir, -45, position, layerDepth);
 			}
 		}
 		return count;

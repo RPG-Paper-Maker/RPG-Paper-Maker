@@ -62,10 +62,20 @@ class CustomGeometryFace extends CustomGeometry {
 		}
 		this.setAttribute('position', new THREE.Float32BufferAttribute(this._vertices, 3));
 		this._vertices = [];
+		const dirs = this.layerDirs;
+		if (dirs) {
+			for (let i = 0, l = dirs.length; i < l; i += 3) {
+				vertex.set(dirs[i], dirs[i + 1], dirs[i + 2]).applyAxisAngle(axis, a);
+				dirs[i] = vertex.x;
+				dirs[i + 1] = vertex.y;
+				dirs[i + 2] = vertex.z;
+			}
+		}
 		this.computeVertexNormals();
 	}
 
 	updateAttributes() {
+		this.flushLayerDirs();
 		this.setAttribute('position', new THREE.Float32BufferAttribute(this._vertices, 3));
 		this._vertices = [];
 		this.setIndex(this._indices);

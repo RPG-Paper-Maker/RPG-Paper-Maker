@@ -18,6 +18,9 @@ class CustomGeometry extends THREE.BufferGeometry {
 	public _indices: number[] = [];
 	public _uvs: number[] = [];
 	public facePositions: string[] = [];
+	public _layerDirs: number[] = [];
+	public layerDirs: Float32Array | null = null;
+	public layerDepth = 0;
 
 	static uvsQuadToTex(
 		texA: THREE.Vector2,
@@ -135,12 +138,54 @@ class CustomGeometry extends THREE.BufferGeometry {
 		this._uvs.push(texD.x, texD.y);
 	}
 
+	pushLayerDir(dir: THREE.Vector3, vertexCount: number, depth: number) {
+		const start = this._vertices.length - vertexCount * 3;
+		for (let i = this._layerDirs.length; i < start; i++) {
+			this._layerDirs.push(0);
+		}
+		for (let i = 0; i < vertexCount; i++) {
+			this._layerDirs.push(dir.x, dir.y, dir.z);
+		}
+		this.layerDepth = depth;
+	}
+
+	flushLayerDirs() {
+		if (this._layerDirs.length > 0) {
+			for (let i = this._layerDirs.length, l = this._vertices.length; i < l; i++) {
+				this._layerDirs.push(0);
+			}
+			this.layerDirs = new Float32Array(this._layerDirs);
+		} else {
+			this.layerDirs = null;
+		}
+		this._layerDirs = [];
+	}
+
+	setLayerDepth(depth: number): boolean {
+		const delta = depth - this.layerDepth;
+		this.layerDepth = depth;
+		const dirs = this.layerDirs;
+		const attribute = this.getAttribute('position');
+		if (delta === 0 || !dirs || !attribute) {
+			return false;
+		}
+		const array = attribute.array;
+		for (let i = 0, l = Math.min(array.length, dirs.length); i < l; i++) {
+			array[i] += delta * dirs[i];
+		}
+		attribute.needsUpdate = true;
+		this.boundingBox = null;
+		this.boundingSphere = null;
+		return true;
+	}
+
 	updateUVs() {
 		this.setAttribute('uv', new THREE.Float32BufferAttribute(this._uvs, 2));
 		this._uvs = [];
 	}
 
 	updateAttributes() {
+		this.flushLayerDirs();
 		this.setAttribute('position', new THREE.Float32BufferAttribute(this._vertices, 3));
 		this._vertices = [];
 		this.setIndex(this._indices);

@@ -115,6 +115,13 @@ class Land extends Base {
 
 		// Vertices
 		geometry.pushQuadVertices(vecA, vecB, vecC, vecD);
+		if (forceOffset && position.layer !== 0) {
+			geometry.pushLayerDir(
+				new THREE.Vector3(0, this.up ? position.layer : -position.layer, 0),
+				4,
+				map.camera.getYOffsetDepth(),
+			);
+		}
 
 		// Indices
 		geometry.pushQuadIndices(count * 4, position);

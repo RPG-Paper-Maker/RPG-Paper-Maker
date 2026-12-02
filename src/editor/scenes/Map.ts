@@ -1942,8 +1942,12 @@ class Map extends Base {
 		this.previousLayerOffset = offset;
 		this.forEachMapPortions((mapPortion) => {
 			mapPortion.updatePositionLayers();
-			mapPortion.updateLayerGeometries();
+			mapPortion.updateLayerGeometries(offset);
 		});
+		const hoveredGeometry = this.hoveredMesh?.geometry;
+		if (hoveredGeometry instanceof CustomGeometry) {
+			hoveredGeometry.setLayerDepth(offset);
+		}
 	}
 
 	getFaceSpriteAngle() {
