@@ -302,7 +302,9 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 		const rows = currentState.pictureModel!.getRows();
 		const c = Math.floor(x / width);
 		const r = Math.floor(y / height);
-		return c < 0 || c >= columns || r < 0 || r >= rows ? -1 : c + r * columns;
+		return Number.isFinite(c) && Number.isFinite(r) && c >= 0 && c < columns && r >= 0 && r < rows
+			? c + r * columns
+			: -1;
 	};
 
 	const getCellOrigin = (cell: number) => {
@@ -335,6 +337,9 @@ function TextureCollisionsEditor({ pictureID, pictureKind, isAnimated = false, d
 				}
 				const origin = getCellOrigin(cell);
 				const b = bounds[cell];
+				if (!b) {
+					continue;
+				}
 				b.left = Math.min(b.left, x - origin.x);
 				b.top = Math.min(b.top, y - origin.y);
 				b.right = Math.max(b.right, x - origin.x + percentToPixels(collision.rect.width));
