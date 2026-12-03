@@ -1059,6 +1059,19 @@ ipcMain.handle('create-file', async (event, filePath, content) => {
 	);
 });
 
+ipcMain.handle('create-files', async (event, folderPath, fileNames, content) => {
+	const onRetry = (attempt) => notifyDelayedFileOperation(event, attempt);
+	await retryOnPermError(() => fs.mkdir(folderPath, { recursive: true }), ['ENOENT'], 40, folderPath, onRetry);
+	let index = 0;
+	const worker = async () => {
+		while (index < fileNames.length) {
+			const filePath = path.join(folderPath, fileNames[index++]);
+			await retryOnPermError(() => fs.writeFile(filePath, content), ['ENOENT'], 40, filePath, onRetry);
+		}
+	};
+	await Promise.all(Array.from({ length: Math.min(32, fileNames.length) }, worker));
+});
+
 ipcMain.handle('remove-file', async (event, path, content) => {
 	await retryOnPermError(
 		() => fs.unlink(path, content),

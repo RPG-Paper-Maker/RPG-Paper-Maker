@@ -13,6 +13,7 @@ import { BINDING, Constants, DYNAMIC_VALUE_KIND, JSONType, Paths, SONG_KIND, Uti
 import {
 	copyPublicFile,
 	createFile,
+	createFiles,
 	createFolder,
 	readJSON,
 	removeFile,
@@ -281,13 +282,15 @@ class Map extends Localization {
 
 		// Portions
 		const [lx, ld, lh, lz] = this.getPortionsMax();
+		const fileNames: string[] = [];
 		for (let i = 0; i <= lx; i++) {
 			for (let j = -ld; j <= lh; j++) {
 				for (let k = 0; k <= lz; k++) {
-					await writeJSON(Paths.join(folderMap, Portion.getFileName(i, j, k)), {});
+					fileNames.push(Portion.getFileName(i, j, k));
 				}
 			}
 		}
+		await createFiles(folderMap, fileNames, '{}');
 
 		// Temp empty folders
 		await createFolder(Paths.join(folderMap, Paths.TEMP));
@@ -308,9 +311,12 @@ class Map extends Localization {
 		);
 	}
 
-	async writeEmptyMapPortion(globalPortion: Portion) {
-		const json = {};
-		await writeJSON(this.getMapPortionPath(globalPortion), json);
+	async writeEmptyMapPortions(fileNames: Iterable<string>) {
+		await createFiles(
+			Paths.join(Project.current!.getPathMaps(), Model.Map.generateMapName(this.id)),
+			[...new Set(fileNames)],
+			'{}',
+		);
 	}
 
 	async deleteCompleteMapPortion(globalPortion: Portion) {
@@ -328,35 +334,36 @@ class Map extends Localization {
 		const [portionMaxX, portionMaxD, portionMaxH, portionMaxZ] = previousMap.getPortionsMax();
 		const [newPortionMaxX, newPortionMaxD, newPortionMaxH, newPortionMaxZ] = this.getPortionsMax();
 
-		// Write empty portions
+		const emptyPortions: string[] = [];
 		for (let i = portionMaxX + 1; i <= newPortionMaxX; i++) {
 			for (let j = -newPortionMaxD; j <= newPortionMaxH; j++) {
 				for (let k = 0; k <= newPortionMaxZ; k++) {
-					await this.writeEmptyMapPortion(new Portion(i, j, k));
+					emptyPortions.push(Portion.getFileName(i, j, k));
 				}
 			}
 		}
 		for (let j = portionMaxD + 1; j <= newPortionMaxD; j++) {
 			for (let i = 0; i <= newPortionMaxX; i++) {
 				for (let k = 0; k <= newPortionMaxZ; k++) {
-					await this.writeEmptyMapPortion(new Portion(i, -j, k));
+					emptyPortions.push(Portion.getFileName(i, -j, k));
 				}
 			}
 		}
 		for (let j = portionMaxH + 1; j <= newPortionMaxH; j++) {
 			for (let i = 0; i <= newPortionMaxX; i++) {
 				for (let k = 0; k <= newPortionMaxZ; k++) {
-					await this.writeEmptyMapPortion(new Portion(i, j, k));
+					emptyPortions.push(Portion.getFileName(i, j, k));
 				}
 			}
 		}
 		for (let k = portionMaxZ + 1; k <= newPortionMaxZ; k++) {
 			for (let i = 0; i <= newPortionMaxX; i++) {
 				for (let j = -newPortionMaxD; j <= newPortionMaxH; j++) {
-					await this.writeEmptyMapPortion(new Portion(i, j, k));
+					emptyPortions.push(Portion.getFileName(i, j, k));
 				}
 			}
 		}
+		await this.writeEmptyMapPortions(emptyPortions);
 
 		const difLength = previousMap.length - this.length;
 		const difWidth = previousMap.width - this.width;
@@ -465,16 +472,23 @@ class Map extends Localization {
 			}
 		}
 
+		const emptyPortions: string[] = [];
 		for (let i = 0; i <= newPortionMaxX; i++) {
 			for (let j = -newPortionMaxD; j <= newPortionMaxH; j++) {
 				for (let k = 0; k <= newPortionMaxZ; k++) {
 					const portion = new Portion(i, j, k);
-					const json: JSONType = {};
-					newPortions.get(portion.getFileName())?.write(json);
-					await writeJSON(this.getMapPortionPath(portion), json);
+					const mapPortion = newPortions.get(portion.getFileName());
+					if (mapPortion) {
+						const json: JSONType = {};
+						mapPortion.write(json);
+						await writeJSON(this.getMapPortionPath(portion), json);
+					} else {
+						emptyPortions.push(portion.getFileName());
+					}
 				}
 			}
 		}
+		await this.writeEmptyMapPortions(emptyPortions);
 
 		for (let i = 0; i <= portionMaxX; i++) {
 			for (let j = -portionMaxD; j <= portionMaxH; j++) {

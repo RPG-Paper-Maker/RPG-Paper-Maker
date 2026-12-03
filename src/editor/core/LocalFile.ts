@@ -183,6 +183,42 @@ class LocalFile extends Serializable {
 		}
 	}
 
+	static async createFiles(folderPath: string, fileNames: string[], content = '') {
+		const release = await this.getLock(folderPath).acquire();
+		try {
+			const parentJson: JSONType | null = await localforage.getItem(folderPath);
+			if (parentJson) {
+				const parent = new LocalFile(false);
+				parent.read(parentJson);
+				const existing = new Set(parent.fileNames);
+				const added = fileNames.filter((name) => !existing.has(name));
+				if (added.length > 0) {
+					parent.fileNames.push(...new Set(added));
+					parent.write(parentJson);
+					await localforage.setItem(folderPath, parentJson);
+				}
+			}
+		} finally {
+			release();
+		}
+		await Promise.all(
+			fileNames.map(async (name) => {
+				const path = Paths.join(folderPath, name);
+				const previous = await localforage.getItem<JSONType>(path);
+				const file = new LocalFile();
+				file.content = content;
+				const fileJson = {};
+				file.write(fileJson);
+				await localforage.setItem(path, fileJson);
+				if (previous) {
+					const previousFile = new LocalFile();
+					previousFile.read(previous);
+					await LocalFile.removeChunks(path, previousFile.chunkCount);
+				}
+			}),
+		);
+	}
+
 	static async removeFolder(path: string, editParent: boolean = true) {
 		const dirs = path.split('/');
 		// Edit parent folder names

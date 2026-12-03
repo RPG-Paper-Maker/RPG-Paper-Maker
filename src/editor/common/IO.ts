@@ -153,6 +153,10 @@ class IO {
 		await this.invoke('create-file', path, content);
 	}
 
+	static async createFiles(folderPath: string, fileNames: string[], content: string) {
+		await this.invoke('create-files', folderPath, fileNames, content);
+	}
+
 	static async removeFile(path: string) {
 		await this.invoke('remove-file', path);
 	}

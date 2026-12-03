@@ -148,6 +148,17 @@ export const createFile = async (path: string, content: string) => {
 	}
 };
 
+export const createFiles = async (folderPath: string, fileNames: string[], content: string) => {
+	if (fileNames.length === 0) {
+		return;
+	}
+	if (Constants.IS_DESKTOP) {
+		await IO.createFiles(folderPath, fileNames, content);
+	} else {
+		await LocalFile.createFiles(folderPath, fileNames, content);
+	}
+};
+
 export const removeFile = async (path: string) => {
 	if (Constants.IS_DESKTOP) {
 		await IO.removeFile(path);
