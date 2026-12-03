@@ -9,8 +9,8 @@
         http://rpg-paper-maker.com/index.php/eula.
 */
 
-import { ReactElement, useEffect } from 'react';
-import { MenuItemType, SPECIAL_KEY } from '../common';
+import { ReactElement, RefObject, useEffect } from 'react';
+import { MenuItemType, SPECIAL_KEY, Utils } from '../common';
 import Checkbox from './Checkbox';
 import Menu from './Menu';
 import MenuItem from './MenuItem';
@@ -23,6 +23,7 @@ type Props = {
 	activeIndex?: number;
 	setActiveIndex?: (v: number) => void;
 	allowKeyboard?: boolean;
+	keyboardScopeRef?: RefObject<HTMLElement | null>;
 };
 
 function MenuCustom({
@@ -32,6 +33,7 @@ function MenuCustom({
 	activeIndex = 0,
 	setActiveIndex,
 	allowKeyboard = true,
+	keyboardScopeRef,
 }: Props) {
 	const getMenu = (list: MenuItemType[]) =>
 		list.map((item, index: number) => {
@@ -116,7 +118,7 @@ function MenuCustom({
 	};
 
 	const handleKeyDown = async (event: KeyboardEvent) => {
-		if (allowKeyboard) {
+		if (allowKeyboard && (!keyboardScopeRef || Utils.isInTopViewport(keyboardScopeRef.current))) {
 			const statesSpecialKeys: Map<string, boolean> = new Map();
 			statesSpecialKeys.set(SPECIAL_KEY.CTRL.toUpperCase(), event.ctrlKey);
 			statesSpecialKeys.set(SPECIAL_KEY.ALT.toUpperCase(), event.altKey);

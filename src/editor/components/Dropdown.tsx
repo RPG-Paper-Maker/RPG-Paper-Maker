@@ -193,6 +193,9 @@ function Dropdown({
 
 		if (isOpen && options.length > 0) {
 			const handleKeyDown = (e: KeyboardEvent) => {
+				if (!Utils.isInTopViewport(containerRef.current)) {
+					return;
+				}
 				const index = options.findIndex((option) => option.id === preSelectedID);
 				switch (e.key) {
 					case KEY.ARROW_DOWN:

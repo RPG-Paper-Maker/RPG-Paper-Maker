@@ -101,6 +101,7 @@ function DialogSongs({
 	const [isStopped, setIsStopped] = useStateBool();
 	const [selectedKind, setSelectedKind] = useState(kind);
 	const lastPreviewPosition = useRef(0);
+	const contentRef = useRef<HTMLDivElement>(null);
 
 	const dispatch = useDispatch();
 
@@ -336,6 +337,9 @@ function DialogSongs({
 
 	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
+			if (!Utils.isInTopViewport(contentRef.current) || Utils.isEditableTarget(event.target)) {
+				return;
+			}
 			if (event.key === KEY.ENTER || event.key === KEY.SPACE) {
 				handlePlay();
 			}
@@ -445,7 +449,7 @@ function DialogSongs({
 			onClose={handleReject}
 			zIndex={Z_INDEX_LEVEL.LAYER_TWO}
 		>
-			<Flex columnMobile spacedLarge fillWidth>
+			<Flex ref={contentRef} columnMobile spacedLarge fillWidth>
 				{kind === undefined && (
 					<Flex>
 						<Tree

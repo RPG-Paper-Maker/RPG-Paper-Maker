@@ -991,7 +991,7 @@ function Tree({
 
 	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
-			if (isFocused) {
+			if (isFocused && Utils.isInTopViewport(listRef.current)) {
 				if (multipleSelection && !disabled && event.ctrlKey && event.key.toUpperCase() === 'A') {
 					event.preventDefault();
 					const nodes = getAllNodes(list).filter((node) => node.content.id > 0);
@@ -1034,7 +1034,7 @@ function Tree({
 			return true;
 		};
 		const handleKeyUp = (event: KeyboardEvent) => {
-			if (isFocused) {
+			if (isFocused && Utils.isInTopViewport(listRef.current)) {
 				switch (event.key.toUpperCase()) {
 					case 'ARROWUP':
 					case 'ARROWDOWN':

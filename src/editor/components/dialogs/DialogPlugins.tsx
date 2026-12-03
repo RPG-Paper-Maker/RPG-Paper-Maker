@@ -15,7 +15,7 @@ import CodeMirror from '@uiw/react-codemirror';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AiOutlinePlus } from 'react-icons/ai';
-import { Constants, INPUT_TYPE_WIDTH, IO, ITERATOR, JSONType, Paths, PLUGIN_TYPE_KIND } from '../../common';
+import { Constants, INPUT_TYPE_WIDTH, IO, ITERATOR, JSONType, Paths, PLUGIN_TYPE_KIND, Utils } from '../../common';
 import {
 	checkFileExists,
 	copyFolder,
@@ -399,7 +399,11 @@ function DialogPlugins({ setIsOpen }: Props) {
 				),
 			]);
 		}
+		const viewport = Utils.getViewport();
 		const handleSaveShortcut = async (event: KeyboardEvent) => {
+			if (Utils.getViewport() !== viewport) {
+				return;
+			}
 			if ((event.ctrlKey || event.metaKey) && event.key === 's') {
 				event.preventDefault();
 				await handleSave();

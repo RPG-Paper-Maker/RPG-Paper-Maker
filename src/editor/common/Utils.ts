@@ -129,6 +129,17 @@ class Utils {
 		return dialogs.length === 0 ? document.body : dialogs[dialogs.length - 1];
 	}
 
+	static isInTopViewport(element: Element | null | undefined) {
+		return !!element && Utils.getViewport().contains(element);
+	}
+
+	static isEditableTarget(target: EventTarget | null) {
+		return (
+			target instanceof HTMLElement &&
+			(target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+		);
+	}
+
 	static getViewportLeft() {
 		return Utils.getViewport().getBoundingClientRect().x;
 	}

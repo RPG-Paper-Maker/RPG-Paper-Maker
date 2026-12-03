@@ -146,7 +146,7 @@ function ContextMenu({ children, items = [], isFocused, setIsFocused, column = t
 		>
 			{children}
 			<div ref={refMenu} className={Utils.getClassName({ hidden: !isOpen }, 'fixed hightZIndex')}>
-				<MenuCustom horizontal={false} items={items} allowKeyboard={isFocused} />
+				<MenuCustom horizontal={false} items={items} allowKeyboard={isFocused} keyboardScopeRef={refComplete} />
 			</div>
 		</Flex>
 	);
