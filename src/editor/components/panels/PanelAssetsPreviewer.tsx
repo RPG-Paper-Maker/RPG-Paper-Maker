@@ -181,6 +181,7 @@ function PanelAssetsPreviewer({
 		if (!getFolder || !callBackCreateAsset || !setItemsAvailable) {
 			return;
 		}
+		Model.Picture.invalidateCache();
 		const files = await getAllFilesFromFolder(getFolder(true, ''));
 		const customNames = await getFiles(getFolder(false, ''));
 		const dlcNames: [string, string][] = [];

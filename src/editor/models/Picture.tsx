@@ -21,6 +21,8 @@ import { Asset } from './Asset';
 import { TerrainSound } from './TerrainSound';
 
 class Picture extends Asset {
+	private static cacheVersion = 0;
+
 	public kind!: PICTURE_KIND;
 	public collisionsRepeat!: boolean;
 	public collisions!: Map<string, CollisionSquare>;
@@ -141,8 +143,20 @@ class Picture extends Asset {
 				);
 	}
 
+	static invalidateCache() {
+		this.cacheVersion++;
+	}
+
+	getPathNoCache(): string {
+		const path = this.getPath();
+		return path && Constants.IS_DESKTOP && !this.isBR && !this.dlc ? `${path}?v=${Picture.cacheVersion}` : path;
+	}
+
 	async getPathOrBase64(): Promise<string> {
-		return this.isBR || Constants.IS_DESKTOP ? this.getPath() : ((await LocalFile.readFile(this.getPath())) ?? '');
+		if (this.isBR) {
+			return this.getPath();
+		}
+		return Constants.IS_DESKTOP ? this.getPathNoCache() : ((await LocalFile.readFile(this.getPath())) ?? '');
 	}
 
 	async loadPicture() {

@@ -355,7 +355,7 @@ function DialogPictures({
 			: systems.battlersRows;
 		return (
 			<TextureLimitSelector
-				texture={selectedPicture.getPath()}
+				texture={selectedPicture.getPathNoCache()}
 				frameColumns={frameColumns}
 				frameRows={frameRows}
 				limit={selectedPicture.limit}
@@ -381,7 +381,7 @@ function DialogPictures({
 
 	const getPreviewerContent = () => {
 		if (selectedPicture) {
-			const path = selectedPicture.getPath();
+			const path = selectedPicture.getPathNoCache();
 			if (!isSelectionMode) {
 				switch (selectedKind) {
 					case PICTURE_KIND.CHARACTERS:
@@ -403,7 +403,7 @@ function DialogPictures({
 								texture={Project.current!.pictures.getByID(
 									PICTURE_KIND.TILESETS,
 									Scene.Map.current!.model.getTileset().pictureID,
-								).getPath()}
+								).getPathNoCache()}
 								defaultRectangle={selectedRectTileset}
 								onUpdateRectangle={setSelectedRectTileset}
 								base64={!selectedPicture.isBR}
@@ -413,7 +413,7 @@ function DialogPictures({
 					}
 					return wrapWithLimitTabs(
 						<TextureCharacterSelector
-							key={path}
+							key={selectedPicture.getPath()}
 							texture={path}
 							isStopAnimation={isStopAnimation}
 							isClimbAnimation={isClimbAnimation}

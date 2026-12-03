@@ -291,6 +291,7 @@ class Map extends Base {
 	}
 
 	async load() {
+		Model.Picture.invalidateCache();
 		if (!this.isDetection) {
 			// Load map model
 			this.model.id = this.id;
@@ -457,6 +458,7 @@ class Map extends Base {
 	}
 
 	async reloadTextures(kind?: PICTURE_KIND) {
+		Model.Picture.invalidateCache();
 		if (kind === undefined || kind === PICTURE_KIND.AUTOTILES) {
 			for (const bundles of this.texturesAutotiles) {
 				if (bundles) {
