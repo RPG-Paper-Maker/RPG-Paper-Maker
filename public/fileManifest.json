@@ -846,6 +846,7 @@
           "GL.ts",
           "index.ts",
           "Plugins.ts",
+          "Profiler.ts",
           "ShadowTint.ts",
           "Songs.ts",
           "Stack.ts",
