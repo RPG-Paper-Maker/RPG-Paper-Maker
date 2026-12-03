@@ -160,8 +160,12 @@ function MapEditor() {
 		}
 	};
 
-	const loop = () => {
+	const loop = (time: number) => {
 		if (document.visibilityState === 'hidden' || (!document.hasFocus() && Manager.GL.isGameTestOpen)) {
+			Scene.Map.animationFrameID = requestAnimationFrame(loop);
+			return;
+		}
+		if (!Manager.GL.shouldRenderFrame(time)) {
 			Scene.Map.animationFrameID = requestAnimationFrame(loop);
 			return;
 		}
@@ -572,7 +576,7 @@ function MapEditor() {
 			observer.observe(container);
 			resize();
 			const removeInputs = Inputs.initialize(canvas);
-			loop();
+			loop(performance.now());
 			const glDomElement = Manager.GL.mainContext.renderer?.domElement;
 			const handleContextRestored = () => {
 				clearMap();

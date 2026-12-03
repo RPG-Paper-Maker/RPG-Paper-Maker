@@ -29,6 +29,13 @@ type TintEntry = {
 
 type TintVariant = 'nearest' | 'product' | 'far';
 
+type SceneCache = {
+	dirty: boolean;
+	lastFullRefresh: number;
+	meshes: THREE.Mesh[];
+	lights: TintLight[];
+};
+
 /**
  * Colored translucent shadows ("stained glass") for directional, spot and
  * point lights.
@@ -104,6 +111,8 @@ class ShadowTint {
 	private static translucency = new WeakMap<THREE.Texture, { version: number; value: boolean }>();
 	private static glassMaterials = new WeakMap<THREE.Material, THREE.Material>();
 	private static noop = () => {};
+	private static readonly FULL_REFRESH_DELAY = 250;
+	private static sceneCaches = new WeakMap<THREE.Scene, SceneCache>();
 	private static readonly CUBE_DIRECTIONS = [
 		new THREE.Vector3(1, 0, 0),
 		new THREE.Vector3(-1, 0, 0),
@@ -512,24 +521,6 @@ class ShadowTint {
 		return material;
 	}
 
-	/** Shadow casting lights in the order three.js numbers them (per type, by scene order). */
-	private static collectLights(object: THREE.Object3D, lights: TintLight[]) {
-		if (!object.visible) {
-			return;
-		}
-		if (
-			(object instanceof THREE.DirectionalLight ||
-				object instanceof THREE.SpotLight ||
-				object instanceof THREE.PointLight) &&
-			object.castShadow
-		) {
-			lights.push(object);
-		}
-		for (const child of object.children) {
-			this.collectLights(child, lights);
-		}
-	}
-
 	/** Shadow map size of the shadow casting spot and point lights of the objects (same as their tint map). */
 	static getLightShadowMapSize(light: THREE.SpotLight | THREE.PointLight): number {
 		return this.TINT_SIZES[light instanceof THREE.PointLight ? 'point' : 'spot'][this.advanced ? 1 : 0];
@@ -654,20 +645,74 @@ class ShadowTint {
 	 * depth, after everything else (GLASS_RENDER_ORDER), so they blend over whatever is behind them. Meshes that are
 	 * entirely semitransparent (opacity below 1 or no depth writing) are only drawn later.
 	 */
-	private static updateGlassDepthWrite(scene: THREE.Scene, threshold: number) {
+	private static getSceneCache(scene: THREE.Scene): SceneCache {
+		let cache = this.sceneCaches.get(scene);
+		if (!cache) {
+			const created: SceneCache = { dirty: true, lastFullRefresh: 0, meshes: [], lights: [] };
+			const markDirty = () => {
+				created.dirty = true;
+			};
+			scene.addEventListener('childadded', markDirty);
+			scene.addEventListener('childremoved', markDirty);
+			this.sceneCaches.set(scene, created);
+			cache = created;
+		}
+		return cache;
+	}
+
+	private static refreshSceneCache(scene: THREE.Scene, cache: SceneCache) {
+		const meshes: THREE.Mesh[] = [];
+		const lights: TintLight[] = [];
 		scene.traverse((object) => {
-			if (!(object instanceof THREE.Mesh) || object.userData.rpmGlassPart) {
-				return;
+			if (
+				object instanceof THREE.DirectionalLight ||
+				object instanceof THREE.SpotLight ||
+				object instanceof THREE.PointLight
+			) {
+				lights.push(object);
+			} else if (object instanceof THREE.Mesh && !object.userData.rpmGlassPart) {
+				meshes.push(object);
+			}
+		});
+		cache.meshes = meshes;
+		cache.lights = lights;
+		cache.dirty = false;
+		cache.lastFullRefresh = performance.now();
+	}
+
+	private static updateGlassDepthWrite(scene: THREE.Scene, threshold: number) {
+		const cache = this.getSceneCache(scene);
+		const full = cache.dirty || performance.now() - cache.lastFullRefresh >= this.FULL_REFRESH_DELAY;
+		if (full) {
+			this.refreshSceneCache(scene, cache);
+		}
+		for (const object of cache.meshes) {
+			if (!full && !object.userData.rpmGlassSplit) {
+				continue;
 			}
 			const materials = Array.isArray(object.material) ? object.material : [object.material];
 			if (materials.length === 0 || !materials.every((material) => this.isEngineMaterial(material))) {
-				return;
+				continue;
 			}
 			if (!object.userData.rpmGlassChecked) {
 				this.installGlassSplit(object, threshold);
 			}
 			this.updateGlass(object, materials, threshold);
-		});
+		}
+	}
+
+	private static isVisibleInScene(object: THREE.Object3D, scene: THREE.Scene): boolean {
+		let current: THREE.Object3D | null = object;
+		while (current) {
+			if (!current.visible) {
+				return false;
+			}
+			if (current === scene) {
+				return true;
+			}
+			current = current.parent;
+		}
+		return false;
 	}
 
 	private static isEngineMaterial(material: THREE.Material | undefined): boolean {
@@ -827,8 +872,9 @@ class ShadowTint {
 		this.patchShaderChunks();
 		this.updateGlassDepthWrite(scene, threshold);
 
-		const lights: TintLight[] = [];
-		this.collectLights(scene, lights);
+		const lights = this.getSceneCache(scene).lights.filter(
+			(light) => light.castShadow && this.isVisibleInScene(light, scene),
+		);
 		for (const light of lights) {
 			if (light instanceof THREE.PointLight || light instanceof THREE.SpotLight) {
 				const size = this.getLightShadowMapSize(light);

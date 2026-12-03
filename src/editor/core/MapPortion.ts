@@ -774,6 +774,9 @@ class MapPortion {
 		position: Position,
 	) {
 		geometry.updateAttributes();
+		if (this.map.selectedMesh.geometry !== geometry) {
+			this.map.selectedMesh.geometry.dispose();
+		}
 		this.map.selectedMesh.geometry = geometry;
 		this.map.selectedMesh.material = material;
 		if (!this.map.transformControls.dragging) {
@@ -1179,7 +1182,7 @@ class MapPortion {
 		const floorCounts: [number[], number[]] = [[], []];
 		for (let i = 0; i < 2; i++) {
 			for (const mesh of this.floorsMeshes[i]) {
-				this.map.scene.remove(mesh);
+				this.disposeMesh(mesh);
 			}
 		}
 		this.floorsMeshes = [[], []];
@@ -1189,7 +1192,7 @@ class MapPortion {
 					for (let i = 0; i < 2; i++) {
 						const meshes = autotiles.meshes[i];
 						for (const mesh of meshes) {
-							this.map.scene.remove(mesh);
+							this.disposeMesh(mesh);
 						}
 					}
 				}
@@ -1347,11 +1350,11 @@ class MapPortion {
 		// Clear
 		for (let i = 0; i < 2; i++) {
 			for (const mesh of this.spritesFixMeshes[i]) {
-				this.map.scene.remove(mesh);
+				this.disposeMesh(mesh);
 			}
 		}
 		for (const mesh of this.spritesFaceMeshes) {
-			this.map.scene.remove(mesh);
+			this.disposeMesh(mesh);
 		}
 		this.spritesFixMeshes = [[], []];
 		this.spritesFaceMeshes = [];
@@ -1511,7 +1514,7 @@ class MapPortion {
 
 	updateWallsGeometry() {
 		for (const mesh of this.wallsMeshes) {
-			this.map.scene.remove(mesh);
+			this.disposeMesh(mesh);
 		}
 		this.wallsMeshes = [];
 		const hash = new Map<number, GeometryMaterialType>();
@@ -1565,9 +1568,7 @@ class MapPortion {
 
 	updateMountainsGeometry() {
 		for (const [, mountains] of this.mountainsList) {
-			if (mountains.mesh) {
-				this.map.scene.remove(mountains.mesh);
-			}
+			this.disposeMesh(mountains.mesh);
 		}
 		this.mountainsList = new Map();
 		for (const [positionKey, mountain] of this.model.mountains) {
@@ -2336,6 +2337,13 @@ class MapPortion {
 		}
 	}
 
+	private disposeMesh(mesh: THREE.Object3D | null | undefined) {
+		if (mesh) {
+			this.map.scene.remove(mesh);
+			(mesh as THREE.Mesh).geometry?.dispose();
+		}
+	}
+
 	updateLights() {
 		const lightsElapsedTime = performance.now() - this.lightsStartTime;
 		for (const { light, settings } of this.animatedLights) {
@@ -2409,31 +2417,24 @@ class MapPortion {
 		this.removePreviewBoxesMesh();
 		for (let i = 0; i < 2; i++) {
 			for (const mesh of this.floorsMeshes[i]) {
-				if (mesh) {
-					this.map.scene.remove(mesh);
-				}
+				this.disposeMesh(mesh);
 			}
 			for (const mesh of this.spritesFixMeshes[i]) {
-				if (mesh) {
-					this.map.scene.remove(mesh);
-				}
+				this.disposeMesh(mesh);
 			}
 		}
 		this.floorsMeshes = [[], []];
 		this.spritesFixMeshes = [[], []];
 		for (const mesh of this.spritesFaceMeshes) {
-			if (mesh) {
-				this.map.scene.remove(mesh);
-			}
+			this.disposeMesh(mesh);
 		}
 		this.spritesFaceMeshes = [];
 		for (const list of this.autotilesList) {
 			if (list) {
 				for (const autotiles of list) {
 					for (let i = 0; i < 2; i++) {
-						const meshes = autotiles.meshes[i];
-						for (const mesh of meshes) {
-							this.map.scene.remove(mesh);
+						for (const mesh of autotiles.meshes[i]) {
+							this.disposeMesh(mesh);
 						}
 					}
 				}
@@ -2441,17 +2442,15 @@ class MapPortion {
 		}
 		this.autotilesList = [];
 		for (const walls of this.wallsMeshes) {
-			this.map.scene.remove(walls);
+			this.disposeMesh(walls);
 		}
 		this.wallsMeshes = [];
 		for (const [, mountains] of this.mountainsList) {
-			if (mountains.mesh) {
-				this.map.scene.remove(mountains.mesh);
-			}
+			this.disposeMesh(mountains.mesh);
 		}
 		this.mountainsList = new Map();
 		for (const objects of this.objects3DMeshes) {
-			this.map.scene.remove(objects);
+			this.disposeMesh(objects);
 		}
 		this.objects3DMeshes = [];
 		if (this.objectsMesh !== null) {

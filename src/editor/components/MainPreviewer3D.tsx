@@ -102,7 +102,7 @@ function MainPreviewer3D({ id, onPreviewModeChange, onTransformVersionChange }: 
 			scene.onTransformChange = () => onTransformVersionChange?.();
 			await update();
 			resize();
-			loop();
+			loop(performance.now());
 		}
 	};
 
@@ -182,11 +182,15 @@ function MainPreviewer3D({ id, onPreviewModeChange, onTransformVersionChange }: 
 		}
 	};
 
-	const loop = () => {
+	const loop = (time: number) => {
 		const scene = Scene.Previewer3D.mainPreviewerScene;
 		if (scene) {
 			requestAnimationFrame(loop);
-			if (document.visibilityState === 'hidden' || (!document.hasFocus() && Manager.GL.isGameTestOpen)) {
+			if (
+				document.visibilityState === 'hidden' ||
+				(!document.hasFocus() && Manager.GL.isGameTestOpen) ||
+				!Manager.GL.shouldRenderFrame(time)
+			) {
 				return;
 			}
 			scene.update();

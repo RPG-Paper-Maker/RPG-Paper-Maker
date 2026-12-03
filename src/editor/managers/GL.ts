@@ -27,6 +27,25 @@ class GL {
 	public static mainContext: GL;
 	public static dialogContext: GL;
 	public static isGameTestOpen = false;
+	public static readonly FRAME_INTERVAL_FOCUSED = 1000 / 60;
+	public static readonly FRAME_INTERVAL_UNFOCUSED = 1000 / 15;
+	private static lastFrameTime = 0;
+	private static lastFrameRequest = -1;
+	private static lastFrameDecision = true;
+
+	static shouldRenderFrame(time: number): boolean {
+		if (time === this.lastFrameRequest) {
+			return this.lastFrameDecision;
+		}
+		this.lastFrameRequest = time;
+		const interval = document.hasFocus() ? this.FRAME_INTERVAL_FOCUSED : this.FRAME_INTERVAL_UNFOCUSED;
+		const elapsed = time - this.lastFrameTime;
+		this.lastFrameDecision = elapsed >= interval - 1;
+		if (this.lastFrameDecision) {
+			this.lastFrameTime = elapsed >= interval * 2 ? time : time - Math.max(0, elapsed - interval);
+		}
+		return this.lastFrameDecision;
+	}
 	public static MATERIAL_EMPTY = this.loadTextureEmpty();
 	public static screenTone = new THREE.Vector4(0, 0, 0, 1);
 	/** @deprecated Screen tone legacy mode (pre-3.2.30 projects), to remove. */
