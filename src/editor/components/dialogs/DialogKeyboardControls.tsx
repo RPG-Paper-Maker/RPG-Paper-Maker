@@ -38,6 +38,8 @@ function DialogKeyboardControls({ setIsOpen }: Props) {
 	const [keyDown, setKeyDown] = useState(Project.current!.keyboard.keyDown);
 	const [keyLeft, setKeyLeft] = useState(Project.current!.keyboard.keyLeft);
 	const [keyRight, setKeyRight] = useState(Project.current!.keyboard.keyRight);
+	const [keyScrollUp, setKeyScrollUp] = useState(Project.current!.keyboard.keyScrollUp);
+	const [keyScrollDown, setKeyScrollDown] = useState(Project.current!.keyboard.keyScrollDown);
 
 	const handleUpdateGameControls = () => {
 		Project.current!.keyboard.list = Node.createListFromNodes(gameControls);
@@ -50,6 +52,8 @@ function DialogKeyboardControls({ setIsOpen }: Props) {
 		Project.current!.keyboard.keyDown = keyDown;
 		Project.current!.keyboard.keyLeft = keyLeft;
 		Project.current!.keyboard.keyRight = keyRight;
+		Project.current!.keyboard.keyScrollUp = keyScrollUp;
+		Project.current!.keyboard.keyScrollDown = keyScrollDown;
 		await Project.current!.keyboard.save();
 		await EngineSettings.current!.save();
 		setIsOpen(false);
@@ -148,6 +152,24 @@ function DialogKeyboardControls({ setIsOpen }: Props) {
 										<Dropdown
 											selectedID={keyRight}
 											onChange={setKeyRight}
+											options={Project.current!.keyboard.list}
+											displayIDs
+										/>
+									</Value>
+									<Label>{t('scroll.menu.up')}</Label>
+									<Value>
+										<Dropdown
+											selectedID={keyScrollUp}
+											onChange={setKeyScrollUp}
+											options={Project.current!.keyboard.list}
+											displayIDs
+										/>
+									</Value>
+									<Label>{t('scroll.menu.down')}</Label>
+									<Value>
+										<Dropdown
+											selectedID={keyScrollDown}
+											onChange={setKeyScrollDown}
 											options={Project.current!.keyboard.list}
 											displayIDs
 										/>

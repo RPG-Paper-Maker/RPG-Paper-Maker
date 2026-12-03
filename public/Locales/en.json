@@ -792,6 +792,8 @@
 	"move.menu.down": "Move menu down",
 	"move.menu.left": "Move menu left",
 	"move.menu.right": "Move menu right",
+	"scroll.menu.up": "Scroll menu up",
+	"scroll.menu.down": "Scroll menu down",
 	"move.camera.left": "Move camera left",
 	"move.camera.right": "Move camera right",
 	"open.close.main.menu": "Open / Close main menu",

@@ -788,6 +788,8 @@
 	"move.menu.down": "Mover menú abajo",
 	"move.menu.left": "Mover menú izquierda",
 	"move.menu.right": "Mover menú derecha",
+	"scroll.menu.up": "Desplazar el menú hacia arriba",
+	"scroll.menu.down": "Desplazar el menú hacia abajo",
 	"move.camera.left": "Mover cámara izquierda",
 	"move.camera.right": "Mover cámara derecha",
 	"open.close.main.menu": "Abrir / Cerrar menú principal",

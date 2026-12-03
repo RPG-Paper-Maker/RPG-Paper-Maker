@@ -788,6 +788,8 @@
 	"move.menu.down": "Переместить меню вниз",
 	"move.menu.left": "Переместить меню влево",
 	"move.menu.right": "Переместить меню вправо",
+	"scroll.menu.up": "Прокрутить меню вверх",
+	"scroll.menu.down": "Прокрутить меню вниз",
 	"move.camera.left": "Сдвинуть камеру влево",
 	"move.camera.right": "Переместить камеру вправо",
 	"open.close.main.menu": "Открыть / закрыть главное меню",

@@ -788,6 +788,8 @@
 	"move.menu.down": "Ruch menu: dół",
 	"move.menu.left": "Ruch menu: lewo",
 	"move.menu.right": "Ruch menu: prawo",
+	"scroll.menu.up": "Przewiń menu w górę",
+	"scroll.menu.down": "Przewiń menu w dół",
 	"move.camera.left": "Ruch kamerą: lewo",
 	"move.camera.right": "Ruch kamerą: prawo",
 	"open.close.main.menu": "Otwórz / Zamknij menu główne",

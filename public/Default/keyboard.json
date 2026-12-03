@@ -81,8 +81,22 @@
 			"id": 13,
 			"names": { "1": "Open / Close main menu" },
 			"sc": [["Escape"]]
+		},
+		{
+			"abr": "ScrollUpMenu",
+			"id": 14,
+			"names": { "1": "Scroll menu up" },
+			"sc": [["PageUp"]]
+		},
+		{
+			"abr": "ScrollDownMenu",
+			"id": 15,
+			"names": { "1": "Scroll menu down" },
+			"sc": [["PageDown"]]
 		}
 	],
 	"r": 8,
+	"sd": 15,
+	"su": 14,
 	"u": 5
 }

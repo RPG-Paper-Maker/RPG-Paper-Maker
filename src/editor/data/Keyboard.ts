@@ -26,6 +26,8 @@ class Keyboard extends Serializable {
 	public keyDown!: number;
 	public keyLeft!: number;
 	public keyRight!: number;
+	public keyScrollUp!: number;
+	public keyScrollDown!: number;
 
 	public static readonly bindings: BindingType[] = [
 		['list', 'list', undefined, BINDING.LIST, Model.Keyboard],
@@ -35,6 +37,8 @@ class Keyboard extends Serializable {
 		['keyDown', 'd', undefined, BINDING.NUMBER],
 		['keyLeft', 'l', undefined, BINDING.NUMBER],
 		['keyRight', 'r', undefined, BINDING.NUMBER],
+		['keyScrollUp', 'su', undefined, BINDING.NUMBER],
+		['keyScrollDown', 'sd', undefined, BINDING.NUMBER],
 	];
 
 	static getBindings(additionnalBinding: BindingType[]) {
@@ -83,6 +87,8 @@ class Keyboard extends Serializable {
 		this.list[10].updateMainName(t('action'));
 		this.list[11].updateMainName(t('cancel'));
 		this.list[12].updateMainName(t('open.close.main.menu'));
+		this.list[13].updateMainName(t('scroll.menu.up'));
+		this.list[14].updateMainName(t('scroll.menu.down'));
 	}
 
 	read(json: JSONType, additionnalBinding: BindingType[] = []) {

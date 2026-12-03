@@ -788,6 +788,8 @@
 	"move.menu.down": "メニューで下移動",
 	"move.menu.left": "メニューで左移動",
 	"move.menu.right": "メニューで右移動",
+	"scroll.menu.up": "メニューを上にスクロール",
+	"scroll.menu.down": "メニューを下にスクロール",
 	"move.camera.left": "カメラを左に回転",
 	"move.camera.right": "カメラを右に回転",
 	"open.close.main.menu": "メニューを開く/閉じる",

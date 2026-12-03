@@ -789,6 +789,8 @@
 	"move.menu.down": "메뉴 아래로 이동",
 	"move.menu.left": "메뉴 왼쪽으로 이동",
 	"move.menu.right": "메뉴 오른쪽으로 이동",
+	"scroll.menu.up": "메뉴 위로 스크롤",
+	"scroll.menu.down": "메뉴 아래로 스크롤",
 	"move.camera.left": "카메라 왼쪽으로 이동",
 	"move.camera.right": "카메라 오른쪽으로 이동",
 	"open.close.main.menu": "메인 메뉴 열기 / 닫기",

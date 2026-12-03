@@ -789,6 +789,8 @@
 	"move.menu.down": "菜单向下移动",
 	"move.menu.left": "菜单向左移动",
 	"move.menu.right": "菜单向右移动",
+	"scroll.menu.up": "向上滚动菜单",
+	"scroll.menu.down": "向下滚动菜单",
 	"move.camera.left": "摄像机向左移动",
 	"move.camera.right": "摄像机向右移动",
 	"open.close.main.menu": "打开 / 关闭主菜单",
