@@ -1154,20 +1154,15 @@ class Map extends Base {
 		const offsetZ = this.currentPortion.z - this.previousPortion.z;
 		const limit = Project.current!.systems.PORTIONS_RAY;
 		if (!update) {
+			const toLoad: [number, number, number][] = [];
 			for (let i = -limit; i <= limit; i++) {
 				for (let j = -limit; j <= limit; j++) {
 					for (let k = -limit; k <= limit; k++) {
-						await this.loadPortion(
-							this.currentPortion.x + i,
-							this.currentPortion.y + j,
-							this.currentPortion.z + k,
-							i,
-							j,
-							k,
-						);
+						toLoad.push([i, j, k]);
 					}
 				}
 			}
+			await this.loadPortionsBatch(toLoad, false);
 			return;
 		}
 
@@ -1207,45 +1202,48 @@ class Map extends Base {
 				}
 			}
 		}
-		// Synchronous sweep: after remove+move (before any await), recalculate tileIDs for border
-		// autotiles that lost or gained neighbors so portionsToUpdate is correct this frame
-		this.forEachMapPortions((mapPortion) => {
-			let changed = false;
-			for (const [key, land] of mapPortion.model.lands) {
-				if (land instanceof MapElement.Autotile && !land.isPreview) {
-					if (land.update(this, Position.fromKey(key))) {
-						changed = true;
-					}
-				}
-			}
-			if (changed) {
-				this.portionsToUpdate.add(mapPortion);
-			}
-		});
-		// Load (async)
+		const toLoad: [number, number, number][] = [];
 		for (let i = -limit; i <= limit; i++) {
 			for (let j = -limit; j <= limit; j++) {
 				for (let k = -limit; k <= limit; k++) {
-					const x = this.currentPortion.x + i;
-					const y = this.currentPortion.y + j;
-					const z = this.currentPortion.z + k;
 					const oi = i + offsetX;
 					const oj = j + offsetY;
 					const ok = k + offsetZ;
-					// If with positive offset, out of ray boundaries, load
 					if (oi < -limit || oi > limit || oj < -limit || oj > limit || ok < -limit || ok > limit) {
-						await this.loadPortion(x, y, z, i, j, k, true);
+						this.mapPortions[this.getPortionIndex(i, j, k)] = null;
+						toLoad.push([i, j, k]);
 					}
 				}
 			}
 		}
+		this.updateShiftBorderAutotiles(offsetX, offsetY, offsetZ, limit);
+		await this.loadPortionsBatch(toLoad, true);
 		if (Map.currentSelectedMapElementKind === ELEMENT_MAP_KIND.OBJECT) {
 			this.needsUpdateComponent = true;
 		}
-		this.loading = false;
-		// After all portions are loaded, recalculate autotile borders that may be stale
-		// due to an active preview in a neighboring portion
+		this.updateShiftBorderAutotiles(offsetX, offsetY, offsetZ, limit);
+	}
+
+	updateShiftBorderAutotiles(offsetX: number, offsetY: number, offsetZ: number, limit: number) {
+		const inRay = (x: number, y: number, z: number) =>
+			x >= -limit && x <= limit && y >= -limit && y <= limit && z >= -limit && z <= limit;
 		this.forEachMapPortions((mapPortion) => {
+			const globalPortion = mapPortion.model.globalPortion;
+			const x = globalPortion.x - this.currentPortion.x;
+			const y = globalPortion.y - this.currentPortion.y;
+			const z = globalPortion.z - this.currentPortion.z;
+			let isBorder = false;
+			for (let i = -1; i <= 1 && !isBorder; i++) {
+				for (let j = -1; j <= 1 && !isBorder; j++) {
+					for (let k = -1; k <= 1 && !isBorder; k++) {
+						isBorder =
+							inRay(x + i, y + j, z + k) !== inRay(x + i + offsetX, y + j + offsetY, z + k + offsetZ);
+					}
+				}
+			}
+			if (!isBorder) {
+				return;
+			}
 			let changed = false;
 			for (const [key, land] of mapPortion.model.lands) {
 				if (land instanceof MapElement.Autotile && !land.isPreview) {
@@ -1258,6 +1256,52 @@ class Map extends Base {
 				this.portionsToUpdate.add(mapPortion);
 			}
 		});
+	}
+
+	isPortionInMap(realX: number, realY: number, realZ: number): boolean {
+		const lx = Math.ceil(this.model.length / Constants.PORTION_SIZE);
+		const lz = Math.ceil(this.model.width / Constants.PORTION_SIZE);
+		const ld = Math.ceil(this.model.depth / Constants.PORTION_SIZE);
+		const lh = Math.ceil(this.model.height / Constants.PORTION_SIZE);
+		return realX >= 0 && realX < lx && realY >= -ld && realY < lh && realZ >= 0 && realZ < lz;
+	}
+
+	async readPortionJSON(portion: Portion): Promise<Awaited<ReturnType<typeof readJSON>>> {
+		const modelMapPortion = new Model.MapPortion(portion);
+		const json = await readJSON(modelMapPortion.getPath(true));
+		return json === null ? await readJSON(modelMapPortion.getPath(false)) : json;
+	}
+
+	async loadPortionsBatch(positions: [number, number, number][], move: boolean) {
+		const center = this.currentPortion;
+		positions.sort(([ai, aj, ak], [bi, bj, bk]) => ai * ai + aj * aj + ak * ak - (bi * bi + bj * bj + bk * bk));
+		const reads = positions.map(([i, j, k]) => {
+			const portion = new Portion(center.x + i, center.y + j, center.z + k);
+			return this.isPortionInMap(portion.x, portion.y, portion.z)
+				? this.readPortionJSON(portion).then((json) => ({ portion, json }))
+				: null;
+		});
+		let frameStart = performance.now();
+		for (let index = 0; index < positions.length; index++) {
+			if (move && performance.now() - frameStart > 6) {
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				frameStart = performance.now();
+			}
+			const [i, j, k] = positions[index];
+			const read = reads[index];
+			if (read === null) {
+				this.setMapPortion(i, j, k, null, move);
+				continue;
+			}
+			const { portion, json } = await read;
+			const mapPortion = new MapPortion();
+			mapPortion.initialize(portion, this);
+			this.setMapPortion(i, j, k, mapPortion, move);
+			if (json?.['lands']) {
+				mapPortion.model.read(json);
+				await mapPortion.loadTexturesAndUpdateGeometries(false);
+			}
+		}
 	}
 
 	async loadPortion(
@@ -3244,7 +3288,6 @@ class Map extends Base {
 
 			if (!this.isLoadingPortions && this.updateCurrentPortion()) {
 				this.loadPortions(true).catch(console.error);
-				this.loading = true;
 			}
 
 			// Update portions
