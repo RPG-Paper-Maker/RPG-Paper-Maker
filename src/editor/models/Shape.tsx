@@ -59,8 +59,8 @@ class Shape extends Asset {
 		const vertices = [];
 		const normals = [];
 		const uvs = [];
-		const v = [];
-		const t = [];
+		const v: THREE.Vector3[] = [];
+		const t: THREE.Vector2[] = [];
 		let minVertex = new THREE.Vector3();
 		let maxVertex = new THREE.Vector3();
 		let firstVertex = true;
@@ -129,18 +129,27 @@ class Shape extends Asset {
 			result = facePattern.exec(line);
 			if (result !== null) {
 				// ["f 1/1/1 2/2/2 3/3/3", " 1/1/1", "1", "1", "1", " 2/2/2", "2", "2", "2", " 3/3/3", "3", "3", "3", undefined, undefined, undefined, undefined]
-				const lineList = line.split(' ');
-				const n = lineList.length - 1;
-				const arg1 = lineList[1].split('/');
-				for (let j = 1; j < n - 1; j++) {
-					const arg2 = lineList[1 + j].split('/');
-					const arg3 = lineList[2 + j].split('/');
-					vertices.push(v[Number(arg1[0]) - 1]);
-					uvs.push(t[Number(arg1[1]) - 1]);
-					vertices.push(v[Number(arg2[0]) - 1]);
-					uvs.push(t[Number(arg2[1]) - 1]);
-					vertices.push(v[Number(arg3[0]) - 1]);
-					uvs.push(t[Number(arg3[1]) - 1]);
+				const lineList = line.split(/\s+/);
+				const resolve = <T,>(list: T[], value: string | undefined): T | undefined => {
+					const index = parseInt(value ?? '');
+					if (isNaN(index)) {
+						return undefined;
+					}
+					return list[index < 0 ? list.length + index : index - 1];
+				};
+				const corners = lineList.slice(1).map((arg) => {
+					const parts = arg.split('/');
+					return { vertex: resolve(v, parts[0]), uv: resolve(t, parts[1]) };
+				});
+				for (let j = 1; j < corners.length - 1; j++) {
+					const triangle = [corners[0], corners[j], corners[j + 1]];
+					if (triangle.some((corner) => !corner.vertex)) {
+						continue;
+					}
+					for (const corner of triangle) {
+						vertices.push(corner.vertex!);
+						uvs.push(corner.uv ?? new THREE.Vector2(0, 0));
+					}
 				}
 			}
 		}
