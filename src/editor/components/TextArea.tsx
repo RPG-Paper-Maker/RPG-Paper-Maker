@@ -109,6 +109,7 @@ function TextArea({
 			value={text}
 			onChange={handleChange}
 			onBlur={handleBlur}
+			onSelect={saveSelection}
 			onKeyUp={saveSelection}
 			onMouseUp={saveSelection}
 			spellCheck='false'
