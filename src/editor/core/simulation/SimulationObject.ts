@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils';
-import { CUSTOM_SHAPE_KIND, ELEMENT_MAP_KIND, MAP_OBJECT_LIGHT_KIND, PICTURE_KIND, SHAPE_KIND } from '../../common';
+import { CUSTOM_SHAPE_KIND, ELEMENT_MAP_KIND, PICTURE_KIND, SHAPE_KIND } from '../../common';
 import { Manager, MapElement, Model } from '../../Editor';
 import { getMapObjectLightIntensity } from '../../models/MapObjectLight';
 import type { Map as SceneMap } from '../../scenes/Map';
@@ -289,9 +289,6 @@ class SimulationObject {
 		this.lastBuildKey = buildKey;
 		this.removeMesh();
 		const state = this.state;
-		const hasPointLight = state.lights?.some(
-			(light) => light.kind.getFixNumberValue() === MAP_OBJECT_LIGHT_KIND.POINT,
-		);
 		let mesh: THREE.Mesh | null = null;
 		switch (state.graphicsKind) {
 			case ELEMENT_MAP_KIND.AUTOTILE: {
@@ -463,7 +460,7 @@ class SimulationObject {
 								child.customDistanceMaterial = shadows.distance;
 							}
 							child.receiveShadow = true;
-							child.castShadow = !hasPointLight;
+							child.castShadow = true;
 						}
 					});
 					const group = new THREE.Group();
@@ -505,7 +502,7 @@ class SimulationObject {
 				Manager.GL.applyShadowMaterials(mesh, mesh.material as THREE.Material);
 			}
 			mesh.receiveShadow = true;
-			mesh.castShadow = !hasPointLight;
+			mesh.castShadow = true;
 			mesh.renderOrder = 4;
 			this.map.scene.add(mesh);
 			this.mesh = mesh;

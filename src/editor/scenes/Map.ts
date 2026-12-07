@@ -593,7 +593,6 @@ class Map extends Base {
 					(time > 0 && offset !== 0 ? (1 - Math.cos((Math.PI * performance.now()) / time)) / 2 : 0)
 			);
 		};
-		const mapLight = new THREE.Color(0, 0, 0);
 		const currentLight = new THREE.Color(0, 0, 0);
 		const lights: [THREE.Light | null, boolean, Model.MapObjectLight][] = [
 			[this.sunLight, true, this.model.sunlightLight],
@@ -603,14 +602,12 @@ class Map extends Base {
 			if (!light) {
 				continue;
 			}
-			const map = this.getMapLight(isSun);
 			const current = this.getCurrentLight(isSun);
 			light.intensity = Math.max(0, current.intensity * getFactor(model));
 			light.color.copy(current.color);
-			mapLight.add(map.color.multiplyScalar(map.intensity));
 			currentLight.add(current.color.multiplyScalar(current.intensity));
 		}
-		Manager.GL.updateLightingSky(mapLight, currentLight);
+		Manager.GL.updateLightingSky(currentLight, this.model.isSunlight, this.model.skyIgnoreLights);
 	}
 
 	removeLights() {

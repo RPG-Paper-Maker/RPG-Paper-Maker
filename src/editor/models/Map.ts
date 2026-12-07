@@ -88,6 +88,7 @@ class Map extends Localization {
 	public isSkyImage = false;
 	public skyImageID = -1;
 	public skyboxID = DynamicValue.create(DYNAMIC_VALUE_KIND.DATABASE, 1);
+	public skyIgnoreLights = false;
 	public startupObject = new CommonObject();
 	public randomBattleMapID!: DynamicValue;
 	public randomBattles!: RandomBattle[];
@@ -165,6 +166,7 @@ class Map extends Localization {
 		['screenToneLegacy', 'stl', false, BINDING.BOOLEAN],
 		['isSkyColor', 'isky', undefined, BINDING.BOOLEAN],
 		['isSkyImage', 'isi', undefined, BINDING.BOOLEAN],
+		['skyIgnoreLights', 'sil', false, BINDING.BOOLEAN],
 		['startupObject', 'so', undefined, BINDING.OBJECT, CommonObject],
 		['startupObject', 'so', undefined, BINDING.OBJECT, CommonObject],
 		[

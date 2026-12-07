@@ -187,12 +187,12 @@ class GL {
 		this.lightingSky.setRGB(1, 1, 1);
 	}
 
-	static updateLightingSky(mapLight: THREE.Color, currentLight: THREE.Color) {
-		this.lightingSky.setRGB(
-			mapLight.r > 0 ? currentLight.r / mapLight.r : 1,
-			mapLight.g > 0 ? currentLight.g / mapLight.g : 1,
-			mapLight.b > 0 ? currentLight.b / mapLight.b : 1,
-		);
+	static updateLightingSky(currentLight: THREE.Color, isSunLight: boolean, ignoreLights: boolean) {
+		if (ignoreLights) {
+			this.lightingSky.setRGB(1, 1, 1);
+		} else {
+			this.lightingSky.copy(currentLight).multiplyScalar(1 / (isSunLight ? 2 + Math.PI - 14 / 9 : Math.PI));
+		}
 	}
 
 	static updateSkyTint(materials: THREE.Material | THREE.Material[]) {

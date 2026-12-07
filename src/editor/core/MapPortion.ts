@@ -17,7 +17,6 @@ import {
 	ACTION_KIND,
 	CUSTOM_SHAPE_KIND,
 	ELEMENT_MAP_KIND,
-	MAP_OBJECT_LIGHT_KIND,
 	Mathf,
 	PICTURE_KIND,
 	RAYCASTING_LAYER,
@@ -1921,9 +1920,6 @@ class MapPortion {
 			}
 
 			if (state) {
-				const hasPointLight = state.lights?.some(
-					(light) => light.kind.getFixNumberValue() === MAP_OBJECT_LIGHT_KIND.POINT,
-				);
 				let mesh: THREE.Mesh | null = null;
 				let pixelOffset = 0;
 				switch (state.graphicsKind) {
@@ -2116,7 +2112,7 @@ class MapPortion {
 											child.customDistanceMaterial = shadows.distance;
 										}
 										child.receiveShadow = true;
-										child.castShadow = !hasPointLight;
+										child.castShadow = true;
 										child.renderOrder = 4;
 									}
 								});
@@ -2154,7 +2150,7 @@ class MapPortion {
 				if (mesh) {
 					Manager.GL.applyShadowMaterials(mesh, mesh.material as THREE.Material);
 					mesh.receiveShadow = true;
-					mesh.castShadow = !hasPointLight;
+					mesh.castShadow = true;
 					mesh.renderOrder = 4;
 					this.addObjectLights(mesh, state, position.toVector3());
 					mesh.onBeforeRender = () => this.updateLights();

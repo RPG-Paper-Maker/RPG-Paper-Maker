@@ -178,6 +178,7 @@
 	"keep.current": "Keep current",
 	"keep.current.description": "Keep playing the last played music before entering the map",
 	"sky": "Sky",
+	"sky.ignore.lights": "Ignore sun and ambient lights",
 	"color": "Color",
 	"skybox.id": "Skybox ID",
 	"map.startup.reactions": "Map startup reactions",

@@ -167,6 +167,7 @@ function DialogMapProperties({
 	const [skyColorID] = useStateDynamicValue();
 	const [skyImageID, setSkyImageID] = useStateNumber();
 	const [skyboxID] = useStateDynamicValue();
+	const [skyIgnoreLights, setSkyIgnoreLights] = useStateBool();
 	const [startupObject] = useState(new Model.CommonObject());
 	const [randomBattleMapID] = useStateDynamicValue();
 	const [randomBattles, setRandomBattles] = useState<Node[]>([]);
@@ -254,6 +255,15 @@ function DialogMapProperties({
 		scene.model.ambientLight.copy(ambientLight);
 		scene.initializeSunLight();
 		scene.camera.update(scene);
+	};
+
+	const previewSkyIgnoreLights = (value: boolean) => {
+		const scene = getPreviewScene();
+		if (!scene || !readyRef.current) {
+			return;
+		}
+		previewedRef.current = true;
+		scene.model.skyIgnoreLights = value;
 	};
 
 	const previewObjectLightsShadows = (value: boolean) => {
@@ -377,6 +387,7 @@ function DialogMapProperties({
 		skyColorID.copy(model.skyColorID);
 		setSkyImageID(model.skyImageID);
 		skyboxID.copy(model.skyboxID);
+		setSkyIgnoreLights(model.skyIgnoreLights);
 		startupObject.copy(model.startupObject);
 		randomBattleMapID.copy(model.randomBattleMapID);
 		randomBattleNumberStep.copy(model.randomBattleNumberStep);
@@ -452,6 +463,7 @@ function DialogMapProperties({
 		} else {
 			model.skyboxID.updateToDefaultDatabase(Project.current!.systems.skyboxes);
 		}
+		model.skyIgnoreLights = skyIgnoreLights;
 		panelMapObjectRef.current?.accept();
 		model.startupObject.copy(startupObject);
 		const detectionCommandPath = findStartupDetectionCommand(model.startupObject);
@@ -950,57 +962,68 @@ function DialogMapProperties({
 				)}
 			</Groupbox>
 			<Groupbox title={t('sky')}>
-				<RadioGroup
-					selected={skySelection}
-					onChange={(value: number) => {
-						setSkySelection(value);
-						previewSky(value, skyImageID);
-					}}
-				>
-					<Form>
-						<Label>
-							<RadioButton value={SELECTION_SKY_TYPE.COLOR}>{t('color.id')}</RadioButton>
-						</Label>
-						<Value>
-							<DynamicValueSelector
-								value={skyColorID}
-								optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.DATABASE}
-								databaseOptions={Project.current!.systems.colors}
-								disabled={skySelection !== SELECTION_SKY_TYPE.COLOR}
-								onChangeKind={() => previewSky(skySelection, skyImageID)}
-								onChangeValue={() => previewSky(skySelection, skyImageID)}
-							/>
-						</Value>
-						<Label>
-							<RadioButton value={SELECTION_SKY_TYPE.IMAGE}>{t('picture')}</RadioButton>
-						</Label>
-						<Value>
-							<AssetSelector
-								selectionType={ASSET_SELECTOR_TYPE.PICTURES}
-								kind={PICTURE_KIND.PICTURES}
-								selectedID={skyImageID}
-								onChange={(value: number) => {
-									setSkyImageID(value);
-									previewSky(skySelection, value);
-								}}
-								disabled={skySelection !== SELECTION_SKY_TYPE.IMAGE}
-							/>
-						</Value>
-						<Label>
-							<RadioButton value={SELECTION_SKY_TYPE.SKYBOX}>{t('skybox.id')}</RadioButton>
-						</Label>
-						<Value>
-							<DynamicValueSelector
-								value={skyboxID}
-								optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.DATABASE}
-								databaseOptions={Project.current!.systems.skyboxes}
-								disabled={skySelection !== SELECTION_SKY_TYPE.SKYBOX}
-								onChangeKind={() => previewSky(skySelection, skyImageID)}
-								onChangeValue={() => previewSky(skySelection, skyImageID)}
-							/>
-						</Value>
-					</Form>
-				</RadioGroup>
+				<Flex column spaced fillWidth>
+					<RadioGroup
+						selected={skySelection}
+						onChange={(value: number) => {
+							setSkySelection(value);
+							previewSky(value, skyImageID);
+						}}
+					>
+						<Form>
+							<Label>
+								<RadioButton value={SELECTION_SKY_TYPE.COLOR}>{t('color.id')}</RadioButton>
+							</Label>
+							<Value>
+								<DynamicValueSelector
+									value={skyColorID}
+									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.DATABASE}
+									databaseOptions={Project.current!.systems.colors}
+									disabled={skySelection !== SELECTION_SKY_TYPE.COLOR}
+									onChangeKind={() => previewSky(skySelection, skyImageID)}
+									onChangeValue={() => previewSky(skySelection, skyImageID)}
+								/>
+							</Value>
+							<Label>
+								<RadioButton value={SELECTION_SKY_TYPE.IMAGE}>{t('picture')}</RadioButton>
+							</Label>
+							<Value>
+								<AssetSelector
+									selectionType={ASSET_SELECTOR_TYPE.PICTURES}
+									kind={PICTURE_KIND.PICTURES}
+									selectedID={skyImageID}
+									onChange={(value: number) => {
+										setSkyImageID(value);
+										previewSky(skySelection, value);
+									}}
+									disabled={skySelection !== SELECTION_SKY_TYPE.IMAGE}
+								/>
+							</Value>
+							<Label>
+								<RadioButton value={SELECTION_SKY_TYPE.SKYBOX}>{t('skybox.id')}</RadioButton>
+							</Label>
+							<Value>
+								<DynamicValueSelector
+									value={skyboxID}
+									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.DATABASE}
+									databaseOptions={Project.current!.systems.skyboxes}
+									disabled={skySelection !== SELECTION_SKY_TYPE.SKYBOX}
+									onChangeKind={() => previewSky(skySelection, skyImageID)}
+									onChangeValue={() => previewSky(skySelection, skyImageID)}
+								/>
+							</Value>
+						</Form>
+					</RadioGroup>
+					<Checkbox
+						isChecked={skyIgnoreLights}
+						onChange={(value: boolean) => {
+							setSkyIgnoreLights(value);
+							previewSkyIgnoreLights(value);
+						}}
+					>
+						{t('sky.ignore.lights')}
+					</Checkbox>
+				</Flex>
 			</Groupbox>
 		</Flex>
 	);
