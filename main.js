@@ -111,6 +111,12 @@ const runRPMEngine = async () => {
 		frame: isMac,
 		hasShadow: !isMac,
 	});
+	const editorWindow = window;
+	editorWindow.on('closed', () => {
+		if (window === editorWindow) {
+			window = null;
+		}
+	});
 	window.removeMenu();
 	if (!isMac) {
 		window.maximize();
@@ -318,6 +324,8 @@ let gameProcess;
 let gameLaunchPromise = Promise.resolve();
 let updater;
 let splash;
+
+const isEditorSender = (event) => !!window && !window.isDestroyed() && event.sender === window.webContents;
 let isReadyToClose = false;
 
 const openUpdater = (manual = false, isEngineDownloaded = true) => {
@@ -822,7 +830,7 @@ ipcMain.handle('get-system-information', () => {
 });
 
 ipcMain.handle('get-startup-project', async (event) => {
-	if (!window || event.sender !== window.webContents || !initialEditorProjectPath) {
+	if (!isEditorSender(event) || !initialEditorProjectPath) {
 		return null;
 	}
 	const projectPath = initialEditorProjectPath;
@@ -841,6 +849,9 @@ ipcMain.handle('get-startup-project', async (event) => {
 		}
 		return folderPath;
 	} catch (error) {
+		if (!isEditorSender(event)) {
+			return null;
+		}
 		await dialog.showMessageBox(window, {
 			type: 'error',
 			title: 'Unable to open project',
@@ -852,7 +863,7 @@ ipcMain.handle('get-startup-project', async (event) => {
 });
 
 ipcMain.handle('open-file-dialog', async (event, options) => {
-	const result = await dialog.showOpenDialog(window, {
+	const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
 		filters: options.extensions.map((extension) => {
 			let name;
 			switch (extension) {
@@ -876,7 +887,7 @@ ipcMain.handle('open-file-dialog', async (event, options) => {
 });
 
 ipcMain.handle('open-folder-dialog', async (event, defaultPath) => {
-	const result = await dialog.showOpenDialog(window, {
+	const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
 		defaultPath,
 		properties: ['openDirectory'],
 	});
@@ -1223,7 +1234,7 @@ ipcMain.handle('close', () => {
 });
 
 ipcMain.handle('open-version-updater', async (event) => {
-	if (!window || event.sender !== window.webContents || updater) return;
+	if (!isEditorSender(event) || updater) return;
 	const result = await dialog.showMessageBox(window, {
 		type: 'question',
 		buttons: ['Close editor and choose version', 'Cancel'],
@@ -1249,7 +1260,9 @@ ipcMain.handle('ready-to-close', async () => {
 		game = null;
 	}
 	isReadyToClose = true;
-	window.close();
+	if (window && !window.isDestroyed()) {
+		window.close();
+	}
 });
 
 ipcMain.handle('open-website', (event, url) => {
