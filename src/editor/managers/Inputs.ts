@@ -27,6 +27,7 @@ class Inputs {
 	public static pointerY: number = -1;
 	public static isALT: boolean = false;
 	public static isCTRL: boolean = false;
+	public static isCTRLUsedByShortcut: boolean = false;
 	public static isSHIFT: boolean = false;
 	public static keys: string[] = [];
 	public static previousTouchDistance = 0;
@@ -46,6 +47,14 @@ class Inputs {
 			return !isEditable;
 		}
 		return false;
+	}
+
+	static isCTRLForMap(e: MouseEvent): boolean {
+		const isCTRL = e.getModifierState('Control');
+		if (!isCTRL) {
+			Inputs.isCTRLUsedByShortcut = false;
+		}
+		return isCTRL && !Inputs.isCTRLUsedByShortcut;
 	}
 
 	static getPositionX() {
@@ -163,6 +172,9 @@ class Inputs {
 		} else {
 			// Key down
 			const handleKeyDown = (e: globalThis.KeyboardEvent) => {
+				if (e.ctrlKey && e.key !== 'Control') {
+					Inputs.isCTRLUsedByShortcut = true;
+				}
 				if (
 					!Inputs.isMapKeyboardAllowed(e) ||
 					(e.ctrlKey && e.key === 's') ||
@@ -183,6 +195,9 @@ class Inputs {
 			// Key up
 			const handleKeyUp = (e: globalThis.KeyboardEvent) => {
 				ArrayUtils.removeElement(Inputs.keys, e.key);
+				if (e.key === 'Control') {
+					Inputs.isCTRLUsedByShortcut = false;
+				}
 				if (!Inputs.isMapKeyboardAllowed(e) || !Scene.Map.current) {
 					return;
 				}
@@ -203,7 +218,7 @@ class Inputs {
 					return;
 				}
 				Inputs.isALT = e.getModifierState('Alt');
-				Inputs.isCTRL = e.getModifierState('Control');
+				Inputs.isCTRL = Inputs.isCTRLForMap(e);
 				Inputs.isSHIFT = e.getModifierState('Shift');
 				switch (e.button) {
 					case 0:
@@ -244,7 +259,7 @@ class Inputs {
 					return;
 				}
 				Inputs.isALT = e.getModifierState('Alt');
-				Inputs.isCTRL = e.getModifierState('Control');
+				Inputs.isCTRL = Inputs.isCTRLForMap(e);
 				Inputs.isSHIFT = e.getModifierState('Shift');
 				if (Inputs.isPointerPressed && (e.buttons & 1) === 0) {
 					Inputs.isPointerPressed = false;
@@ -343,6 +358,7 @@ class Inputs {
 				Inputs.isMouseWheelPressed = false;
 				Inputs.isALT = false;
 				Inputs.isCTRL = false;
+				Inputs.isCTRLUsedByShortcut = false;
 				Inputs.isSHIFT = false;
 				Inputs.keys.length = 0;
 				if (map && !map.loading) {

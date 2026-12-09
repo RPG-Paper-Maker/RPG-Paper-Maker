@@ -2880,6 +2880,9 @@ class Map extends Base {
 		} else if (
 			!Inputs.isMouseWheelPressed &&
 			(Inputs.isCTRL || (!this.canEdit && !this.isDetection)) &&
+			!this.cursorWall.isMouseDown &&
+			!this.isRectangleAdding &&
+			!(Inputs.isPointerPressed && Inputs.isMouseRightPressed) &&
 			this.lastPosition &&
 			this.lastPosition.isInMap(this.model)
 		) {

@@ -108,7 +108,7 @@ class Cursor {
 	}
 
 	onKeyDownImmediate() {
-		if (Inputs.isCTRL || Inputs.isALT || Inputs.isSHIFT) {
+		if (Inputs.isCTRL || Inputs.isCTRLUsedByShortcut || Inputs.isALT || Inputs.isSHIFT) {
 			return;
 		}
 		if (this.frameMove.update()) {
