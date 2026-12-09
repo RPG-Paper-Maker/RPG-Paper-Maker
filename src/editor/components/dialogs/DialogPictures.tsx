@@ -217,7 +217,7 @@ function DialogPictures({
 	};
 
 	const handleChangeSelectedPicture = (node: Node | null) => {
-		const picture = (node?.content ?? null) as Model.Picture | null;
+		const picture = node?.content instanceof Model.Picture ? node.content : null;
 		if (selectedKind === PICTURE_KIND.CHARACTERS && picture?.id !== selectedPicture?.id) {
 			setSelectedRect(
 				picture?.id === pictureID && selectionRectangle ? selectionRectangle.clone() : new Rectangle(),

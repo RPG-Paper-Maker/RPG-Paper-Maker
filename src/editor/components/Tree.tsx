@@ -1082,7 +1082,7 @@ function Tree({
 		for (const [index, node] of nodes.entries()) {
 			if (firstNavNode === null) firstNavNode = node;
 			const nbSelectionNextIndex = node.content.getSelectionNextIndexes();
-			const nextNode = nodes[index + 1] ?? emptyNode;
+			const nextNode = nodes[index + 1] ?? (canAddEmptyNode ? emptyNode : null);
 			node.next = nextNode;
 			if (nextNode && !nextNode.previous) {
 				nextNode.previous = node;
