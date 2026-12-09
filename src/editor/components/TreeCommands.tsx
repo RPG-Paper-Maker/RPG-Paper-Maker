@@ -9,7 +9,7 @@
         http://rpg-paper-maker.com/index.php/eula.
 */
 
-import { isValidElement, ReactNode, useLayoutEffect, useState } from 'react';
+import { isValidElement, ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaPlay, FaSlidersH } from 'react-icons/fa';
 import { ArrayUtils, EVENT_COMMAND_KIND } from '../common';
@@ -88,6 +88,7 @@ function TreeCommands({ list, onListUpdated, disabled, onPlayCommand, onSelectCo
 			: text.slice(1).join('\n').trim().replace(/^:\s*/, '');
 	};
 	const [updatedList, setUpdatedList] = useState<Node[] | null>(null);
+	const isDeletingRef = useRef(false);
 
 	const handleAcceptCommand = (node: Node, isNew: boolean) => {
 		const command = node.content as Model.MapObjectCommand;
@@ -205,9 +206,18 @@ function TreeCommands({ list, onListUpdated, disabled, onPlayCommand, onSelectCo
 			onSelectedItem={
 				onSelectCommand
 					? (node: Node | null, isClick: boolean) => {
-							if (isClick) {
+							const isAfterDelete = isDeletingRef.current;
+							isDeletingRef.current = false;
+							if (isClick || isAfterDelete) {
 								onSelectCommand(node && canPlayCommand(node) ? node : null);
 							}
+						}
+					: undefined
+			}
+			onDeleteItem={
+				onSelectCommand
+					? () => {
+							isDeletingRef.current = true;
 						}
 					: undefined
 			}
