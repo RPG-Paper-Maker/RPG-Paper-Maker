@@ -137,6 +137,8 @@ function DialogCommandSetDialogBoxOptions({
 		return colors[0]?.id ?? 1;
 	};
 
+	const getDefaultTypewriterSoundID = () => (Project.current!.songs.getByID(SONG_KIND.SOUND, 10) ? 10 : -1);
+
 	const getDefaultFontSizeID = () => {
 		const fontSizes = Project.current!.systems.fontSizes;
 		if (isSystemDefault) {
@@ -287,7 +289,7 @@ function DialogCommandSetDialogBoxOptions({
 			if (checked) {
 				typewriterSound.updateCommand(list, iterator, true);
 			} else {
-				typewriterSound.updateToDefaultNumber(10);
+				typewriterSound.updateToDefaultNumber(getDefaultTypewriterSoundID());
 			}
 			initializeCheck(list, iterator, setIsTypewriterVolume, typewriterVolume, DYNAMIC_VALUE_KIND.NUMBER, 100);
 			checked = Utils.initializeBoolCommand(list, iterator);
@@ -348,7 +350,7 @@ function DialogCommandSetDialogBoxOptions({
 			setIsTypewriterInterval(false);
 			typewriterInterval.updateToDefaultNumber(30);
 			setIsTypewriterSound(false);
-			typewriterSound.updateToDefaultNumber(10);
+			typewriterSound.updateToDefaultNumber(getDefaultTypewriterSoundID());
 			setIsTypewriterVolume(false);
 			typewriterVolume.updateToDefaultNumber(100);
 			setIsTypewriterSkip(false);

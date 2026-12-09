@@ -39,6 +39,7 @@ import { Project } from '../../core/Project';
 import { EngineSettings } from '../../data/EngineSettings';
 import { getEngineUpdate, type EngineUpdate } from '../../data/EngineVersion';
 import { Model, Scene } from '../../Editor';
+import { MapObjectCommandType } from '../../models';
 import { RootState, setCurrentProject, setCurrentTreeMapTag, setProjects } from '../../store';
 import Button from '../Button';
 import Checkbox from '../Checkbox';
@@ -69,6 +70,44 @@ type Props = {
 const resetPlaySong = (song: Model.PlaySong) => {
 	song.id = -1;
 	song.songID = DynamicValue.create(DYNAMIC_VALUE_KIND.NUMBER, -1);
+};
+
+const resetDialogBoxTypewriterSound = (command: MapObjectCommandType[]) => {
+	const iterator = { i: 0 };
+	const skipDynamic = () => {
+		if (Utils.initializeBoolCommand(command, iterator)) {
+			DynamicValue.createCommand(command, iterator);
+		}
+	};
+	const skipIndex = () => {
+		if (Utils.initializeBoolCommand(command, iterator)) {
+			iterator.i++;
+		}
+	};
+	for (let i = 0; i < 9; i++) {
+		skipDynamic();
+	}
+	skipIndex();
+	skipDynamic();
+	skipDynamic();
+	skipIndex();
+	for (let i = 0; i < 9; i++) {
+		skipDynamic();
+	}
+	skipIndex();
+	skipDynamic();
+	if (!Utils.initializeBoolCommand(command, iterator)) {
+		return;
+	}
+	const start = iterator.i;
+	const sound = DynamicValue.createCommand(command, iterator, true);
+	if (sound.kind !== DYNAMIC_VALUE_KIND.NUMBER) {
+		return;
+	}
+	sound.value = -1;
+	const newSound: MapObjectCommandType[] = [];
+	sound.getCommand(newSound, true);
+	command.splice(start, iterator.i - start, ...newSound);
 };
 
 function DialogNewProject({ setIsOpen, onAccept }: Props) {
@@ -316,6 +355,7 @@ function DialogNewProject({ setIsOpen, onAccept }: Props) {
 			resetPlaySong(project.systems.soundCursor);
 			resetPlaySong(project.systems.soundConfirmation);
 			resetPlaySong(project.systems.soundImpossible);
+			resetDialogBoxTypewriterSound(project.systems.dialogBoxbOptions.command);
 			project.systems.skyboxes.splice(1);
 			project.systems.skyboxes[0].back = -1;
 			project.systems.skyboxes[0].front = -1;
