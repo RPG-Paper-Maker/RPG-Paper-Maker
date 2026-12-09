@@ -653,6 +653,7 @@
           "CustomGeometry.ts",
           "CustomGeometryFace.ts",
           "Floor.ts",
+          "FloorsChunks.ts",
           "Frame.ts",
           "Game.ts",
           "index.ts",
