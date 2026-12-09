@@ -59,6 +59,7 @@ const PanelSystem = forwardRef((props, ref) => {
 	const [squareSize, setSquareSize] = useStateNumber();
 	const [rayPortionsEngine, setRayPortionsEngine] = useStateNumber();
 	const [rayPortionsIngame, setRayPortionsIngame] = useStateNumber();
+	const [rayPortionsSmallDetails, setRayPortionsSmallDetails] = useStateNumber();
 	const [mountainCollisionHeight] = useStateDynamicValue();
 	const [mountainCollisionAngle] = useStateDynamicValue();
 	const [climbingSpeed] = useStateDynamicValue();
@@ -111,6 +112,7 @@ const PanelSystem = forwardRef((props, ref) => {
 		setShouldClearCollisions(false);
 		setRayPortionsEngine(systems.PORTIONS_RAY);
 		setRayPortionsIngame(systems.portionsRayIngame);
+		setRayPortionsSmallDetails(systems.portionsRaySmallDetails);
 		mountainCollisionHeight.copy(systems.mountainCollisionHeight);
 		mountainCollisionAngle.copy(systems.mountainCollisionAngle);
 		climbingSpeed.copy(systems.climbingSpeed);
@@ -204,6 +206,7 @@ const PanelSystem = forwardRef((props, ref) => {
 		systems.SQUARE_SIZE = squareSize;
 		systems.PORTIONS_RAY = rayPortionsEngine;
 		systems.portionsRayIngame = rayPortionsIngame;
+		systems.portionsRaySmallDetails = rayPortionsSmallDetails;
 		systems.mountainCollisionHeight.copy(mountainCollisionHeight);
 		systems.mountainCollisionAngle.copy(mountainCollisionAngle);
 		systems.climbingSpeed.copy(climbingSpeed);
@@ -338,6 +341,17 @@ const PanelSystem = forwardRef((props, ref) => {
 								<InputNumber
 									value={rayPortionsIngame}
 									onChange={setRayPortionsIngame}
+									min={1}
+									max={20}
+								/>
+							</Flex>
+							<Flex column spaced>
+								<div>
+									{t('ray.portions.small.details')} ({t('ingame')}):
+								</div>
+								<InputNumber
+									value={rayPortionsSmallDetails}
+									onChange={setRayPortionsSmallDetails}
 									min={1}
 									max={20}
 								/>

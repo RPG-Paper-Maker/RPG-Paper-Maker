@@ -200,6 +200,7 @@
 	"square.size": "Kachelgröße",
 	"in.px": "in Pixel",
 	"ray.portions": "Ray Proportionen",
+	"ray.portions.small.details": "Ray Proportionen kleine Details",
 	"editor": "Editor",
 	"ingame": "im Spiel",
 	"mountain.collision.height.limit.1": "Berge Kollisionshöhe",

@@ -200,6 +200,7 @@
 	"square.size": "Taille d'un carré",
 	"in.px": "en px",
 	"ray.portions": "Ray. de portions",
+	"ray.portions.small.details": "Ray. de portions des petits détails",
 	"editor": "éditeur",
 	"ingame": "en jeu",
 	"mountain.collision.height.limit.1": "Limite de collision en",

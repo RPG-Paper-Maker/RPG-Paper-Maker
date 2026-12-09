@@ -200,6 +200,7 @@
 	"square.size": "マス目のサイズ",
 	"in.px": "単位: px",
 	"ray.portions": "レイの分割数",
+	"ray.portions.small.details": "小さな詳細のレイの分割数",
 	"editor": "エディタ",
 	"ingame": "ゲーム内",
 	"mountain.collision.height.limit.1": "山の当たり判定の高さ",

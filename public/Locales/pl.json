@@ -200,6 +200,7 @@
 	"square.size": "Rozmiar w kwadratach",
 	"in.px": "w px",
 	"ray.portions": "Rzut promienia",
+	"ray.portions.small.details": "Rzut promienia małych detali",
 	"editor": "edytor",
 	"ingame": "w grze",
 	"mountain.collision.height.limit.1": "Wysokość kolizji gór",

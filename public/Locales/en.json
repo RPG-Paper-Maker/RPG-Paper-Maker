@@ -204,6 +204,7 @@
 	"square.size": "Square size",
 	"in.px": "in px",
 	"ray.portions": "Ray portions",
+	"ray.portions.small.details": "Small details ray portions",
 	"editor": "editor",
 	"ingame": "ingame",
 	"mountain.collision.height.limit.1": "Mountain collision height",

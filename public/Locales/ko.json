@@ -200,6 +200,7 @@
 	"square.size": "타일 크기",
 	"in.px": "px 단위",
 	"ray.portions": "레이(Ray) 분할",
+	"ray.portions.small.details": "작은 디테일 레이(Ray) 분할",
 	"editor": "에디터",
 	"ingame": "인게임",
 	"mountain.collision.height.limit.1": "산 충돌 높이",

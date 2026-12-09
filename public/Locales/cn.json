@@ -200,6 +200,7 @@
 	"square.size": "方块大小",
 	"in.px": "单位像素",
 	"ray.portions": "光线分段",
+	"ray.portions.small.details": "小细节光线分段",
 	"editor": "编辑器",
 	"ingame": "游戏内",
 	"mountain.collision.height.limit.1": "山脉碰撞高度",

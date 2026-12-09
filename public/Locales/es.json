@@ -200,6 +200,7 @@
 	"square.size": "Tamaño del cuadrado",
 	"in.px": "en px",
 	"ray.portions": "Porci. de rayos",
+	"ray.portions.small.details": "Porci. de rayos de pequeños detalles",
 	"editor": "editor",
 	"ingame": "dentro del juego",
 	"mountain.collision.height.limit.1": "Altura de colisión del montículo",

@@ -200,6 +200,7 @@
 	"square.size": "Розмір клітини",
 	"in.px": "в пікселях",
 	"ray.portions": "Порції променя",
+	"ray.portions.small.details": "Порції променя дрібних деталей",
 	"editor": "в редакторі",
 	"ingame": "в грі",
 	"mountain.collision.height.limit.1": "Ліміт висоти зіткнення",

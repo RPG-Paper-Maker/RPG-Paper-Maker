@@ -31,6 +31,7 @@ class System extends Serializable {
 	public SQUARE_SIZE!: number;
 	public PORTIONS_RAY!: number;
 	public portionsRayIngame!: number;
+	public portionsRaySmallDetails!: number;
 	public mountainCollisionHeight!: DynamicValue;
 	public mountainCollisionAngle!: DynamicValue;
 	public climbingSpeed!: DynamicValue;
@@ -92,6 +93,7 @@ class System extends Serializable {
 		['SQUARE_SIZE', 'ss', undefined, BINDING.NUMBER],
 		['PORTIONS_RAY', 'portionRayEngine', 6, BINDING.NUMBER],
 		['portionsRayIngame', 'portionRayIngame', 3, BINDING.NUMBER],
+		['portionsRaySmallDetails', 'portionRaySmallDetails', 10, BINDING.NUMBER],
 		[
 			'mountainCollisionHeight',
 			'mch',
