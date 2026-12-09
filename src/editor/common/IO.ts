@@ -117,6 +117,10 @@ class IO {
 		return (await this.invoke('check-file-exists', path)) as boolean;
 	}
 
+	static async getFileSize(path: string): Promise<number> {
+		return (await this.invoke('get-file-size', path)) as number;
+	}
+
 	static async getFoldersFiles(path: string): Promise<[string[], string[]]> {
 		return (await this.invoke('get-folders-files', path)) as [string[], string[]];
 	}

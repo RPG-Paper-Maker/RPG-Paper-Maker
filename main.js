@@ -908,6 +908,14 @@ const exists = async (path) => {
 
 ipcMain.handle('check-file-exists', async (event, path) => await exists(path));
 
+ipcMain.handle('get-file-size', async (event, path) => {
+	try {
+		return (await fs.stat(path)).size;
+	} catch {
+		return -1;
+	}
+});
+
 ipcMain.handle('get-folders-files', async (event, path) => {
 	let all;
 	try {

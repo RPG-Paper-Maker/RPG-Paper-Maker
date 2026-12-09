@@ -16,6 +16,7 @@ import { useDispatch } from 'react-redux';
 import { BUTTON_TYPE, Constants, DYNAMIC_VALUE_OPTIONS_TYPE, INPUT_TYPE_WIDTH, IO, Paths } from '../../common';
 import { checkFileExists, getAllFilesFromFolder, getFiles, removeFile } from '../../common/Platform';
 import { DynamicValue } from '../../core/DynamicValue';
+import { ImportFile } from '../../core/GLTFPacker';
 import { LocalFile } from '../../core/LocalFile';
 import { Node } from '../../core/Node';
 import { Project } from '../../core/Project';
@@ -27,6 +28,66 @@ import Checkbox from '../Checkbox';
 import DynamicValueSelector from '../DynamicValueSelector';
 import Flex from '../Flex';
 import Tree, { TREES_LARGE_MIN_WIDTH } from '../Tree';
+
+const splitFileName = (name: string): [string, string] => {
+	const index = name.lastIndexOf('.');
+	return index > 0 ? [name.substring(0, index), name.substring(index)] : [name, ''];
+};
+
+const readProjectFileBytes = async (path: string): Promise<Uint8Array> => {
+	if (Constants.IS_DESKTOP) {
+		const dataUri = (await IO.readFile(path, false, true)) as string | null;
+		if (!dataUri) {
+			return new Uint8Array();
+		}
+		const binary = atob(dataUri.substring(dataUri.indexOf(',') + 1));
+		const bytes = new Uint8Array(binary.length);
+		for (let i = 0; i < binary.length; i++) {
+			bytes[i] = binary.charCodeAt(i);
+		}
+		return bytes;
+	}
+	return new Uint8Array(await (await LocalFile.readBase64File(path)).arrayBuffer());
+};
+
+const isSameContent = async (path: string, file: File): Promise<boolean> => {
+	if (Constants.IS_DESKTOP && (await IO.getFileSize(path)) !== file.size) {
+		return false;
+	}
+	const existing = await readProjectFileBytes(path);
+	if (existing.byteLength !== file.size) {
+		return false;
+	}
+	const incoming = new Uint8Array(await file.arrayBuffer());
+	for (let i = 0; i < incoming.byteLength; i++) {
+		if (incoming[i] !== existing[i]) {
+			return false;
+		}
+	}
+	return true;
+};
+
+const readEntryFiles = async (entry: FileSystemEntry): Promise<ImportFile[]> => {
+	if (entry.isFile) {
+		const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject));
+		return [{ file, path: entry.fullPath.replace(/^\/+/, '') }];
+	}
+	if (entry.isDirectory) {
+		const reader = (entry as FileSystemDirectoryEntry).createReader();
+		const entries: FileSystemEntry[] = [];
+		let batch: FileSystemEntry[];
+		do {
+			batch = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject));
+			entries.push(...batch);
+		} while (batch.length > 0);
+		const files: ImportFile[] = [];
+		for (const child of entries) {
+			files.push(...(await readEntryFiles(child)));
+		}
+		return files;
+	}
+	return [];
+};
 
 type Props = {
 	constructorType?: typeof Model.Base;
@@ -53,6 +114,9 @@ type Props = {
 	disableParametersProperties?: boolean;
 	basePath?: string;
 	importTypes?: string;
+	importAccept?: string;
+	canImportFolder?: boolean;
+	prepareImportFiles?: (files: ImportFile[]) => Promise<ImportFile[]>;
 };
 
 function PanelAssetsPreviewer({
@@ -79,6 +143,9 @@ function PanelAssetsPreviewer({
 	disableParametersProperties = false,
 	basePath,
 	importTypes,
+	importAccept,
+	canImportFolder = false,
+	prepareImportFiles,
 }: Props) {
 	const { t } = useTranslation();
 
@@ -89,6 +156,7 @@ function PanelAssetsPreviewer({
 	const [isDraggingOver, setIsDraggingOver] = useState(false);
 
 	const importFileInputRef = useRef<HTMLInputElement>(null);
+	const importFolderInputRef = useRef<HTMLInputElement | null>(null);
 	const dragCounterRef = useRef(0);
 
 	const dispatch = useDispatch();
@@ -216,6 +284,10 @@ function PanelAssetsPreviewer({
 		importFileInputRef.current?.click();
 	};
 
+	const handleClickImportFolder = async () => {
+		importFolderInputRef.current?.click();
+	};
+
 	const fileMatchesImportTypes = (file: File): boolean => {
 		if (!importTypes) {
 			return true;
@@ -249,9 +321,36 @@ function PanelAssetsPreviewer({
 		return extensions.length > 0 ? ` (${extensions.join(', ')})` : '';
 	};
 
-	const processImportFiles = async (files: File[]) => {
-		const matchingFiles = files.filter(fileMatchesImportTypes);
+	const resolveImportNames = async (folder: string, files: File[]): Promise<{ file: File; name: string }[]> => {
+		const existing = new Set((await getFiles(folder)).map((name) => name.toLowerCase()));
+		const used = new Set<string>();
+		const result: { file: File; name: string }[] = [];
+		for (const file of files) {
+			const [base, extension] = splitFileName(file.name);
+			for (let n = 1; ; n++) {
+				const candidate = n === 1 ? file.name : `${base} (${n})${extension}`;
+				const key = candidate.toLowerCase();
+				if (used.has(key)) {
+					continue;
+				}
+				if (existing.has(key)) {
+					if (await isSameContent(Paths.join(folder, candidate), file)) {
+						break;
+					}
+					continue;
+				}
+				used.add(key);
+				result.push({ file, name: candidate });
+				break;
+			}
+		}
+		return result;
+	};
+
+	const processImportFiles = async (importFiles: ImportFile[]) => {
 		try {
+			const prepared = prepareImportFiles ? await prepareImportFiles(importFiles) : importFiles;
+			const matchingFiles = prepared.map(({ file }) => file).filter(fileMatchesImportTypes);
 			const validFiles: File[] = [];
 			for (const file of matchingFiles) {
 				if (file.type.startsWith('image/')) {
@@ -274,18 +373,20 @@ function PanelAssetsPreviewer({
 				}
 				validFiles.push(file);
 			}
+			const folder = Paths.join(Project.current!.getPath(), basePath);
+			const namedFiles = await resolveImportNames(folder, validFiles);
 			if (Constants.IS_DESKTOP) {
-				for (const file of validFiles) {
+				for (const { file, name } of namedFiles) {
 					const arrayBuffer = await file.arrayBuffer();
 					const buffer = new Uint8Array(arrayBuffer);
-					await IO.createFile(Paths.join(Project.current!.getPath(), basePath, file.name), buffer);
+					await IO.createFile(Paths.join(folder, name), buffer);
 				}
 			} else {
-				const filePromises = validFiles.map((file) => {
+				const filePromises = namedFiles.map(({ file, name }) => {
 					return new Promise<{ base64: string; name: string }>((resolve, reject) => {
 						const reader = new FileReader();
 						reader.readAsDataURL(file);
-						reader.onload = () => resolve({ base64: reader.result as string, name: file.name });
+						reader.onload = () => resolve({ base64: reader.result as string, name });
 						reader.onerror = (error) => reject(error);
 					});
 				});
@@ -300,12 +401,15 @@ function PanelAssetsPreviewer({
 		}
 	};
 
-	const handleImportFileChange = async () => {
-		if (!importFileInputRef.current) {
+	const handleImportInputChange = async (input: HTMLInputElement | null) => {
+		if (!input) {
 			return;
 		}
-		const files = Array.from(importFileInputRef.current.files || []);
-		importFileInputRef.current.value = '';
+		const files = Array.from(input.files || []).map((file) => ({
+			file,
+			path: file.webkitRelativePath || file.name,
+		}));
+		input.value = '';
 		await processImportFiles(files);
 	};
 
@@ -356,7 +460,18 @@ function PanelAssetsPreviewer({
 		e.preventDefault();
 		dragCounterRef.current = 0;
 		setIsDraggingOver(false);
-		const files = Array.from(e.dataTransfer.files);
+		const entries = Array.from(e.dataTransfer.items)
+			.filter((item) => item.kind === 'file')
+			.map((item) => item.webkitGetAsEntry());
+		const fallbackFiles = Array.from(e.dataTransfer.files);
+		let files: ImportFile[] = [];
+		if (entries.length > 0 && entries.every((entry) => !!entry)) {
+			for (const entry of entries) {
+				files.push(...(await readEntryFiles(entry!)));
+			}
+		} else {
+			files = fallbackFiles.map((file) => ({ file, path: file.name }));
+		}
 		if (files.length > 0) {
 			await processImportFiles(files);
 		}
@@ -499,14 +614,35 @@ function PanelAssetsPreviewer({
 											{t('import')}...
 										</Button>
 									</Flex>
+									{canImportFolder && (
+										<Flex one>
+											<Button fillWidth onClick={handleClickImportFolder}>
+												{t('import.folder')}...
+											</Button>
+										</Flex>
+									)}
 									<input
 										ref={importFileInputRef}
 										type='file'
 										multiple
 										hidden
-										onChange={handleImportFileChange}
-										accept={importTypes}
+										onChange={() => handleImportInputChange(importFileInputRef.current)}
+										accept={importAccept ?? importTypes}
 									/>
+									{canImportFolder && (
+										<input
+											ref={(element) => {
+												importFolderInputRef.current = element;
+												if (element) {
+													element.webkitdirectory = true;
+												}
+											}}
+											type='file'
+											multiple
+											hidden
+											onChange={() => handleImportInputChange(importFolderInputRef.current)}
+										/>
+									)}
 								</Flex>
 							</Flex>
 						</>

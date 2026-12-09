@@ -17,7 +17,10 @@ import { Utils } from './Utils';
 const originalConsoleError = console.error;
 const isGameMode = !!new URLSearchParams(window.location.search).get('project');
 
-const tr = (key: string): string => (typeof i18next?.t === 'function' ? (i18next.t(key) as string) : key);
+const tr = (key: string, options?: Record<string, string>): string =>
+	typeof i18next?.t === 'function' ? (i18next.t(key, options) as string) : key;
+
+const GLTF_TEXTURE_ERROR = "THREE.GLTFLoader: Couldn't load texture";
 
 const isFileOperationError = (message: string): boolean =>
 	/remote method '(create-folder|remove-folder|copy-folder|create-file|remove-file|copy-file|rename-file)'/.test(
@@ -43,6 +46,11 @@ let errorCount = 0;
 const MAX_ERROR_COUNT = 5; // Limit the number of error notifications
 
 console.error = (...args) => {
+	if (args[0] === GLTF_TEXTURE_ERROR) {
+		console.warn(...args);
+		toast.warn(tr('warning.gltf.texture.missing', { texture: String(args[1] ?? '') }), TOASTER_OPTIONS);
+		return;
+	}
 	originalConsoleError(...args);
 	if (errorCount++ >= MAX_ERROR_COUNT) {
 		return;

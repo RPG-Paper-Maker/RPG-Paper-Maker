@@ -13,6 +13,7 @@ import { useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch } from 'react-redux';
 import { CUSTOM_SHAPE_KIND } from '../../common';
+import { ImportFile, isGLTFModelPath, packGLTFImportFiles } from '../../core/GLTFPacker';
 import { Node } from '../../core/Node';
 import { Project } from '../../core/Project';
 import { Model } from '../../Editor';
@@ -64,6 +65,7 @@ function DialogShapes({ kind, setIsOpen, shapeID, onAccept, onReject }: Props) {
 				: [],
 		[kind],
 	);
+	const isGLTF = selectedKind === CUSTOM_SHAPE_KIND.GLTF;
 	const importTypes = useMemo(() => {
 		switch (selectedKind) {
 			case CUSTOM_SHAPE_KIND.OBJ:
@@ -75,6 +77,25 @@ function DialogShapes({ kind, setIsOpen, shapeID, onAccept, onReject }: Props) {
 				return '.gltf,.glb';
 		}
 	}, [selectedKind]);
+
+	const prepareGLTFImport = async (files: ImportFile[]): Promise<ImportFile[]> => {
+		if (!files.some(({ path }) => isGLTFModelPath(path))) {
+			dispatch(showWarning(t('warning.gltf.import.none')));
+			return [];
+		}
+		const { files: packed, reports } = await packGLTFImportFiles(files);
+		const failed = reports.filter((report) => report.failed);
+		const incomplete = reports.filter((report) => !report.failed);
+		const describe = (list: typeof reports) =>
+			list.map((report) => `${report.model} (${report.missing.join(', ')})`).join('; ');
+		if (failed.length > 0) {
+			dispatch(showWarning(t('warning.gltf.import.failed', { details: describe(failed) })));
+		}
+		if (incomplete.length > 0) {
+			dispatch(showWarning(t('warning.gltf.import.missing', { details: describe(incomplete) })));
+		}
+		return packed;
+	};
 
 	const initialize = async () => {
 		setIsInitiating(true);
@@ -213,6 +234,9 @@ function DialogShapes({ kind, setIsOpen, shapeID, onAccept, onReject }: Props) {
 						options={getPreviewerOptionsContent()}
 						basePath={Model.Shape.getLocalFolder(selectedKind)}
 						importTypes={importTypes}
+						importAccept={isGLTF ? `${importTypes},.bin,.png,.jpg,.jpeg,.webp,.ktx2` : undefined}
+						canImportFolder={isGLTF}
+						prepareImportFiles={isGLTF ? prepareGLTFImport : undefined}
 					/>
 				) : (
 					<Flex one />
