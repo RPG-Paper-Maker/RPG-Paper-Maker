@@ -752,7 +752,7 @@
 			"p": [{ "k": 1, "vf": { "k": 8, "v": "100" } }],
 			"cos": [],
 			"e": [
-				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables[125] = t.instid;" } },
+				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables.set(125, t.instid);" } },
 				{ "k": 4, "cr": { "kind": 45, "command": [1, 1, 12, 3, 2, 12, 10] } }
 			],
 			"car": []
@@ -779,7 +779,7 @@
 			"p": [{ "k": 1, "vf": { "k": 8, "v": "100" } }],
 			"cos": [],
 			"e": [
-				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables[125] = t.instid;" } },
+				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables.set(125, t.instid);" } },
 				{ "k": 4, "cr": { "kind": 45, "command": [1, 1, 12, 4, 2, 12, 10] } }
 			],
 			"car": []
@@ -806,7 +806,7 @@
 			"p": [{ "k": 1, "vf": { "k": 8, "v": "100" } }],
 			"cos": [],
 			"e": [
-				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables[125] = t.instid;" } },
+				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables.set(125, t.instid);" } },
 				{ "k": 4, "cr": { "kind": 45, "command": [1, 1, 12, 5, 2, 12, 10] } }
 			],
 			"car": []
@@ -833,7 +833,7 @@
 			"p": [{ "k": 1, "vf": { "k": 8, "v": "100" } }],
 			"cos": [],
 			"e": [
-				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables[125] = t.instid;" } },
+				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables.set(125, t.instid);" } },
 				{ "k": 4, "cr": { "kind": 45, "command": [1, 1, 12, 8, 2, 12, 1] } }
 			],
 			"car": []
@@ -860,7 +860,7 @@
 			"p": [{ "k": 1, "vf": { "k": 8, "v": "100" } }],
 			"cos": [],
 			"e": [
-				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables[125] = t.instid;" } },
+				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables.set(125, t.instid);" } },
 				{ "k": 4, "cr": { "kind": 45, "command": [1, 1, 12, 9, 2, 12, 1] } }
 			],
 			"car": []
@@ -887,7 +887,7 @@
 			"p": [{ "k": 1, "vf": { "k": 8, "v": "100" } }],
 			"cos": [],
 			"e": [
-				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables[125] = t.instid;" } },
+				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables.set(125, t.instid);" } },
 				{ "k": 4, "cr": { "kind": 45, "command": [1, 1, 12, 12, 2, 12, 1] } }
 			],
 			"car": []
@@ -914,7 +914,7 @@
 			"p": [{ "k": 1, "vf": { "k": 8, "v": "100" } }],
 			"cos": [],
 			"e": [
-				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables[125] = t.instid;" } },
+				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables.set(125, t.instid);" } },
 				{ "k": 4, "cr": { "kind": 45, "command": [1, 1, 12, 10, 2, 12, 1] } }
 			],
 			"car": []
@@ -941,7 +941,7 @@
 			"p": [{ "k": 1, "vf": { "k": 8, "v": "100" } }],
 			"cos": [],
 			"e": [
-				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables[125] = t.instid;" } },
+				{ "k": 6, "sf": { "k": 8, "v": "Core.Game.current.variables.set(125, t.instid);" } },
 				{ "k": 4, "cr": { "kind": 45, "command": [1, 1, 12, 11, 2, 12, 1] } }
 			],
 			"car": []

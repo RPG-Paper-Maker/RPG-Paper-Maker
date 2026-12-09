@@ -49,6 +49,7 @@ class ProjectUpdater {
 		'3.2.29',
 		'3.2.30',
 		'3.2.35',
+		'3.2.36',
 	];
 
 	static isIncompatibleVersion(version: string) {
