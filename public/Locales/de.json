@@ -2114,6 +2114,7 @@
 	"light.softness": "Weichheit",
 	"light.angle.softness": "Winkel / Weichheit",
 	"error.dialog.outdated": "Sie verwenden Version {{currentVersion}}, aber Version {{latestVersion}} ist verfügbar. Bitte aktualisieren Sie RPG Paper Maker, bevor Sie diesen Fehler melden. Klicken Sie auf OK, um den Bericht trotzdem zu senden.",
+	"error.dialog.restart.required": "Die Dateien von RPG Paper Maker wurden während der Ausführung geändert, vermutlich durch ein Update aus einem anderen RPG Paper Maker-Fenster. Bitte schließen Sie alle RPG Paper Maker-Fenster und starten Sie es neu. Klicken Sie auf OK, um den Bericht trotzdem zu senden.",
 	"variable.usages.map.path": "Kartenpfad",
 	"variable.usages.object.name": "Objektname",
 	"variable.usages": "Verwendungen der Variable",

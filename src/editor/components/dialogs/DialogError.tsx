@@ -112,6 +112,15 @@ function DialogError() {
 	}
 
 	const isBugReport = !!errorDialog.isBugReport;
+	const isRestartRequired =
+		Constants.IS_DESKTOP &&
+		/Failed to fetch dynamically imported module|No handler registered for '/.test(errorDialog.message);
+	const warning = isRestartRequired
+		? t('error.dialog.restart.required')
+		: engineUpdate
+			? t('error.dialog.outdated', engineUpdate)
+			: null;
+	const isWarningShown = !!warning && !isUpdateWarningAcknowledged;
 
 	const sendErrorReport = async () => {
 		setSendStatus(null);
@@ -219,7 +228,7 @@ function DialogError() {
 				isOpen
 				title={t(isBugReport ? 'bug.report.dialog.title' : 'error.dialog.title')}
 				footer={
-					engineUpdate && !isUpdateWarningAcknowledged ? (
+					isWarningShown ? (
 						<FooterOK onOK={() => setIsUpdateWarningAcknowledged(true)} />
 					) : undefined
 				}
@@ -229,9 +238,9 @@ function DialogError() {
 				initialWidth='700px'
 				initialHeight='400px'
 			>
-				{engineUpdate && !isUpdateWarningAcknowledged ? (
+				{isWarningShown ? (
 					<Flex column spaced>
-						<p>{t('error.dialog.outdated', engineUpdate)}</p>
+						<p>{warning}</p>
 					</Flex>
 				) : (
 					<Flex column spaced one>

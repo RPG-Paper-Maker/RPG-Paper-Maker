@@ -2115,6 +2115,7 @@
 	"light.softness": "柔和度",
 	"light.angle.softness": "角度 / 柔和度",
 	"error.dialog.outdated": "您正在使用版本 {{currentVersion}}，但版本 {{latestVersion}} 已可用。请先更新 RPG Paper Maker 再报告此错误。点击“确定”仍可发送报告。",
+	"error.dialog.restart.required": "RPG Paper Maker 的文件在运行期间被修改，可能是从另一个 RPG Paper Maker 窗口进行了更新。请关闭所有 RPG Paper Maker 窗口并重新启动。点击“确定”仍可发送报告。",
 	"variable.usages.map.path": "\u5730\u56fe\u8def\u5f84",
 	"variable.usages.object.name": "\u5bf9\u8c61\u540d\u79f0",
 	"variable.usages": "变量用途",

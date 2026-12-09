@@ -2114,6 +2114,7 @@
 	"light.target.xyz": "Cible X / Y / Z (pixels)",
 	"light.angle.softness": "Angle / douceur",
 	"error.dialog.outdated": "Vous utilisez la version {{currentVersion}}, mais la version {{latestVersion}} est disponible. Veuillez mettre à jour RPG Paper Maker avant de signaler cette erreur. Cliquez sur OK pour envoyer le rapport quand même.",
+	"error.dialog.restart.required": "Les fichiers de RPG Paper Maker ont été modifiés pendant son exécution, probablement mis à jour depuis une autre fenêtre de RPG Paper Maker. Veuillez fermer toutes les fenêtres de RPG Paper Maker et le relancer. Cliquez sur OK pour envoyer le rapport quand même.",
 	"variable.usages": "Utilisations de la variable",
 	"find.variable.usages": "Rechercher les utilisations",
 	"no.variable.usages": "Aucune utilisation trouvée.",
