@@ -16,7 +16,9 @@ import {
 	cleanupTmpFiles,
 	copyFile,
 	copyFolder,
+	createFile,
 	createFolder,
+	flushPendingWrites,
 	getFiles,
 	getFolders,
 	removeFolder,
@@ -203,6 +205,30 @@ class Project {
 		this.clearBackups();
 	}
 
+	async clearUndoRedo() {
+		await flushPendingWrites();
+		const pathMaps = this.getPathMaps();
+		if (!(await checkFileExists(pathMaps))) {
+			return;
+		}
+		const unsavedFolders = new Set(
+			Array.from(this.treeMaps.getUnsavedMapIDs(), (id) => Model.Map.generateMapName(id)),
+		);
+		for (const folder of await getFolders(pathMaps)) {
+			if (unsavedFolders.has(folder)) {
+				continue;
+			}
+			const pathUndoRedo = Paths.join(pathMaps, folder, Paths.TEMP_UNDO_REDO);
+			if (!(await checkFileExists(pathUndoRedo))) {
+				continue;
+			}
+			await removeFolder(pathUndoRedo);
+			await createFolder(pathUndoRedo);
+			await createFile(Paths.join(pathUndoRedo, Paths.INDEX), '-1');
+		}
+		await flushPendingWrites();
+	}
+
 	async load() {
 		await cleanupTmpFiles(this.location);
 		await this.languages.load();
@@ -216,6 +242,7 @@ class Project {
 		await this.systems.load();
 		Project.SQUARE_SIZE = this.systems.SQUARE_SIZE;
 		await this.treeMaps.load();
+		await this.clearUndoRedo();
 		await this.specialElements.load();
 		await this.commonEvents.load();
 		await this.keyboard.load();

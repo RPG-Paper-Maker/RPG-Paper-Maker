@@ -640,6 +640,10 @@ function MainMenuBar() {
 			Scene.Map.current.close();
 			Scene.Map.current = null;
 		}
+		if (Manager.UndoRedo.pendingSave) {
+			await Manager.UndoRedo.pendingSave;
+		}
+		await Project.current?.clearUndoRedo();
 		Project.current?.close();
 		Project.current = null;
 		dispatch(setCurrentTreeMapTag(null));

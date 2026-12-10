@@ -228,10 +228,12 @@ class Serializable {
 					if (jsonMappings) {
 						for (const objHash of jsonMappings) {
 							if (!objHash || objHash.k == null) continue;
-							const p = new positionConstructor!();
-							p.read(objHash.k);
 							const cons = additionalFunction ? additionalFunction(objHash.v) : constructorClass;
-							if (cons) {
+							if (!cons) continue;
+							const keys = Array.isArray(objHash.k[0]) ? (objHash.k as number[][]) : [objHash.k as number[]];
+							for (const key of keys) {
+								const p = new positionConstructor!();
+								p.read(key);
 								mapping.set(p.toKey(), cons.fromJSON(objHash.v));
 							}
 						}

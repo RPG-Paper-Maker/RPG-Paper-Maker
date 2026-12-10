@@ -35,7 +35,7 @@ export type JSONMappingKeyValue = {
 };
 
 export type JSONMapping = {
-	k: number[];
+	k: number[] | number[][];
 	v: JSONType;
 };
 

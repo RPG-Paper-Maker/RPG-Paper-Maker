@@ -10,7 +10,7 @@
 */
 
 import { Model, Scene } from '../Editor';
-import { BINDING, Constants, ELEMENT_MAP_KIND, JSONType, Paths, SHAPE_KIND } from '../common';
+import { BINDING, Constants, ELEMENT_MAP_KIND, JSONMapping, JSONType, Paths, SHAPE_KIND } from '../common';
 import { Portion } from '../core/Portion';
 import { Position } from '../core/Position';
 import { Project } from '../core/Project';
@@ -222,6 +222,23 @@ class MapPortion extends Serializable {
 
 	write(json: JSONType, additionnalBinding: BindingType[] = []) {
 		super.write(json, MapPortion.getBindings(additionnalBinding));
+		json.lands = MapPortion.groupByValue(json.lands as JSONMapping[]);
+	}
+
+	static groupByValue(list: JSONMapping[]): JSONMapping[] {
+		const groups = new Map<string, JSONMapping>();
+		for (const { k, v } of list) {
+			const key = JSON.stringify(v);
+			const group = groups.get(key);
+			if (group) {
+				(group.k as number[][]).push(k as number[]);
+			} else {
+				groups.set(key, { k: [k as number[]], v });
+			}
+		}
+		return Array.from(groups.values(), (group) =>
+			group.k.length === 1 ? { k: group.k[0] as number[], v: group.v } : group,
+		);
 	}
 }
 

@@ -71,6 +71,22 @@ class TreeMaps extends Serializable {
 		return this.isAllMapsSavedRecursive(this.tree);
 	}
 
+	private getUnsavedMapIDsRecursive(nodes: Node[], ids: Set<number>) {
+		for (const node of nodes) {
+			const tag = node.content as Model.TreeMapTag;
+			if (!tag.isFolder() && !tag.saved) {
+				ids.add(tag.id);
+			}
+			this.getUnsavedMapIDsRecursive(node.children, ids);
+		}
+	}
+
+	getUnsavedMapIDs(): Set<number> {
+		const ids = new Set<number>();
+		this.getUnsavedMapIDsRecursive(this.tree, ids);
+		return ids;
+	}
+
 	private async saveAllTagsRecursive(nodes: Node[]) {
 		for (const node of nodes) {
 			await (node.content as Model.TreeMapTag).saveFiles();
