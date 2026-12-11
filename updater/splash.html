@@ -28,8 +28,34 @@
 			}
 			#progress {
 				top: auto;
-				bottom: 25px;
+				bottom: 65px;
 				font-size: 28px;
+			}
+			#supporters {
+				position: absolute;
+				left: 8px;
+				top: 346px;
+				width: 600px;
+				display: flex;
+				justify-content: center;
+			}
+			#supporters[hidden] {
+				display: none;
+			}
+			#supporters div {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				max-width: 100%;
+			}
+			#supporters img {
+				width: auto;
+				height: auto;
+				max-width: 92px;
+				max-height: 46px;
+				object-fit: contain;
+				filter: drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white)
+					drop-shadow(0 -2px 0 white);
 			}
 		</style>
 	</head>
@@ -38,6 +64,7 @@
 			<img id="splash" src="splash.png" alt="App Icon" />
 			<p id="title"></p>
 			<p id="progress"></p>
+			<div id="supporters" hidden><div></div></div>
 		</div>
 		<script>
 			const params = new URLSearchParams(window.location.search);
@@ -51,6 +78,55 @@
 			if (month === 11 || (month === 0 && day <= 15)) {
 				document.getElementById('splash').src = 'splash-winter.png';
 			}
+
+			const LOGOS_URL = 'https://rpg-paper-maker.com/api/supporters/logos';
+			const LOGOS_ORIGIN = 'https://rpg-paper-maker.com/';
+			const LOGOS_KEY = 'supporterLogos';
+			const MAX_LOGOS = 6;
+			const readCache = () => {
+				try {
+					return JSON.parse(localStorage.getItem(LOGOS_KEY)) || [];
+				} catch (e) {
+					return [];
+				}
+			};
+			const showLogos = (logos) => {
+				const valid = (Array.isArray(logos) ? logos : []).filter(
+					(logo) =>
+						logo &&
+						typeof logo.image === 'string' &&
+						logo.image.startsWith(LOGOS_ORIGIN) &&
+						typeof logo.name === 'string',
+				);
+				const chosen = valid.sort(() => Math.random() - 0.5).slice(0, MAX_LOGOS);
+				const box = document.querySelector('#supporters div');
+				box.querySelectorAll('img').forEach((img) => img.remove());
+				for (const logo of chosen) {
+					const img = document.createElement('img');
+					img.src = logo.image;
+					img.alt = logo.name;
+					img.title = logo.name;
+					img.onerror = () => img.remove();
+					box.appendChild(img);
+				}
+				document.getElementById('supporters').hidden = chosen.length === 0;
+			};
+			const cached = readCache();
+			showLogos(cached);
+			const controller = new AbortController();
+			setTimeout(() => controller.abort(), 5000);
+			fetch(LOGOS_URL, { signal: controller.signal })
+				.then((response) => (response.ok ? response.json() : null))
+				.then((data) => {
+					const logos = data && Array.isArray(data.logos) ? data.logos : [];
+					try {
+						localStorage.setItem(LOGOS_KEY, JSON.stringify(logos));
+					} catch (e) {}
+					if (cached.length === 0 || logos.length === 0) {
+						showLogos(logos);
+					}
+				})
+				.catch(() => {});
 		</script>
 	</body>
 </html>

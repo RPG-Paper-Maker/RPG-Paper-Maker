@@ -11,11 +11,11 @@
 
 import { exec, spawn } from 'child_process';
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, screen, shell } from 'electron';
-import * as fs from 'node:fs/promises';
 import { createReadStream, createWriteStream, readFileSync, writeFileSync } from 'node:fs';
+import * as fs from 'node:fs/promises';
 import https from 'node:https';
-import zlib from 'node:zlib';
 import { pipeline } from 'node:stream/promises';
+import zlib from 'node:zlib';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -61,7 +61,7 @@ const createSplash = (title) => {
 	const splashURL = `${pathToFileURL(splashPath).href}${title ? `?title=${encodeURIComponent(title)}` : ''}`;
 	splash = new BrowserWindow({
 		width: 650,
-		height: 400,
+		height: 440,
 		frame: false,
 		alwaysOnTop: true,
 		transparent: true,
