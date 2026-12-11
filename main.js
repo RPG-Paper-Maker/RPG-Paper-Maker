@@ -137,12 +137,8 @@ const runRPMEngine = async () => {
 	});
 };
 
-const runRPMGame = async (location, battleTest = false) => {
-	if (!location) {
-		app.quit();
-		return;
-	}
-	game = new BrowserWindow({
+const createGameWindow = (location, battleTest = false) => {
+	const gameWindow = new BrowserWindow({
 		title: '',
 		width: 640,
 		height: 480,
@@ -157,21 +153,70 @@ const runRPMGame = async (location, battleTest = false) => {
 		},
 		icon: appIconPath,
 	});
-	game.loadFile(path.join(__dirname, 'dist', 'index.html'), {
+	gameWindow.loadFile(path.join(__dirname, 'dist', 'index.html'), {
 		query: { project: location, battleTest },
 	});
-	game.removeMenu();
-	game.webContents.on('did-finish-load', () => {
-		if (game && !game.isDestroyed()) {
-			game.focus();
-			game.webContents.focus();
+	gameWindow.removeMenu();
+	gameWindow.webContents.on('did-finish-load', () => {
+		if (!gameWindow.isDestroyed()) {
+			gameWindow.focus();
+			gameWindow.webContents.focus();
 		}
 	});
+	return gameWindow;
+};
+
+const runRPMGame = async (location, battleTest = false) => {
+	if (!location) {
+		app.quit();
+		return;
+	}
+	game = createGameWindow(location, battleTest);
 	game.on('close', () => {
 		game = null;
 		app.quit();
 	});
 };
+
+const openGameInProcess = (location, battleTest = false) => {
+	if (game && !game.isDestroyed()) {
+		game.close();
+	}
+	const gameWindow = createGameWindow(location, !!battleTest);
+	game = gameWindow;
+	gameWindow.on('closed', () => {
+		if (game === gameWindow) {
+			game = null;
+			if (window && !window.isDestroyed()) {
+				window.webContents.send('game-test-exited');
+			}
+		}
+	});
+};
+
+const spawnGameProcess = (args) =>
+	new Promise((resolve, reject) => {
+		let child;
+		try {
+			child = spawn(process.execPath, args, {
+				stdio: 'ignore',
+				cwd: __dirname,
+			});
+		} catch (error) {
+			reject(error);
+			return;
+		}
+		const onSpawn = () => {
+			child.removeListener('error', onError);
+			resolve(child);
+		};
+		const onError = (error) => {
+			child.removeListener('spawn', onSpawn);
+			reject(error);
+		};
+		child.once('spawn', onSpawn);
+		child.once('error', onError);
+	});
 
 async function extractTarGz(tarPath, destDir) {
 	await fs.mkdir(destDir, { recursive: true });
@@ -1173,10 +1218,17 @@ ipcMain.handle('open-game', async (event, location, battleTest) => {
 				`--rpm-game-project=${location}`,
 				`--rpm-game-battle=${battleTest ? 'true' : 'false'}`,
 			);
-			const child = spawn(process.execPath, args, {
-				stdio: 'ignore',
-				cwd: __dirname,
-			});
+			let child;
+			try {
+				child = await spawnGameProcess(args);
+			} catch (error) {
+				console.error('Failed to spawn game process, opening game in editor process instead:', error);
+				openGameInProcess(location, battleTest);
+				return;
+			}
+			if (game && !game.isDestroyed()) {
+				game.close();
+			}
 			gameProcess = child;
 			child.on('exit', () => {
 				if (gameProcess === child) {
