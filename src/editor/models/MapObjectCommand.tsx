@@ -1262,6 +1262,20 @@ class MapObjectCommand extends Base {
 		if (checked) {
 			texts.push(`${t('typewriter.skip.at.end.of.text')}: ${t(this.command[iterator.i++] === 0 ? 'yes' : 'no')}`);
 		}
+		this.toStringSetDialogBoxOptionsSimple(
+			texts,
+			t('typewriter.special.characters.interval'),
+			iterator,
+			properties,
+			parameters,
+		);
+		this.toStringSetDialogBoxOptionsSimple(
+			texts,
+			t('typewriter.special.characters'),
+			iterator,
+			properties,
+			parameters,
+		);
 		return texts;
 	}
 

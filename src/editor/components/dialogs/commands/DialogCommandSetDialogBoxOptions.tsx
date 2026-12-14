@@ -30,6 +30,9 @@ import Dialog, { Z_INDEX_LEVEL } from '../Dialog';
 import FooterCancelOK from '../footers/FooterCancelOK';
 import { CommandProps } from '../models';
 
+const DEFAULT_TYPEWRITER_SPECIAL_INTERVAL = 150;
+const DEFAULT_TYPEWRITER_SPECIAL_CHARACTERS = '.?!';
+
 type Props = CommandProps & {
 	isSystemDefault?: boolean;
 };
@@ -105,6 +108,10 @@ function DialogCommandSetDialogBoxOptions({
 	const [typewriterVolume] = useStateDynamicValue();
 	const [isTypewriterSkip, setIsTypewriterSkip] = useStateBool();
 	const [typewriterSkipIndex, setTypewriterSkipIndex] = useStateNumber();
+	const [isTypewriterSpecialInterval, setIsTypewriterSpecialInterval] = useStateBool();
+	const [typewriterSpecialInterval] = useStateDynamicValue();
+	const [isTypewriterSpecialCharacters, setIsTypewriterSpecialCharacters] = useStateBool();
+	const [typewriterSpecialCharacters] = useStateDynamicValue();
 
 	const [, setTrigger] = useStateBool();
 
@@ -198,6 +205,8 @@ function DialogCommandSetDialogBoxOptions({
 		setIsTypewriterSound(true);
 		setIsTypewriterVolume(true);
 		setIsTypewriterSkip(true);
+		setIsTypewriterSpecialInterval(true);
+		setIsTypewriterSpecialCharacters(true);
 	};
 
 	const initialize = () => {
@@ -299,6 +308,22 @@ function DialogCommandSetDialogBoxOptions({
 			} else {
 				setTypewriterSkipIndex(1);
 			}
+			initializeCheck(
+				list,
+				iterator,
+				setIsTypewriterSpecialInterval,
+				typewriterSpecialInterval,
+				DYNAMIC_VALUE_KIND.NUMBER,
+				DEFAULT_TYPEWRITER_SPECIAL_INTERVAL,
+			);
+			initializeCheck(
+				list,
+				iterator,
+				setIsTypewriterSpecialCharacters,
+				typewriterSpecialCharacters,
+				DYNAMIC_VALUE_KIND.TEXT,
+				DEFAULT_TYPEWRITER_SPECIAL_CHARACTERS,
+			);
 		} else {
 			setIsWindowSkinID(false);
 			windowSkinID.updateToDefaultDatabase(Project.current!.systems.windowSkins);
@@ -355,6 +380,10 @@ function DialogCommandSetDialogBoxOptions({
 			typewriterVolume.updateToDefaultNumber(100);
 			setIsTypewriterSkip(false);
 			setTypewriterSkipIndex(1);
+			setIsTypewriterSpecialInterval(false);
+			typewriterSpecialInterval.updateToDefaultNumber(DEFAULT_TYPEWRITER_SPECIAL_INTERVAL);
+			setIsTypewriterSpecialCharacters(false);
+			typewriterSpecialCharacters.updateToDefaultText(DEFAULT_TYPEWRITER_SPECIAL_CHARACTERS);
 		}
 		forceSystemDefaultChecks();
 		setTrigger((v) => !v);
@@ -423,6 +452,8 @@ function DialogCommandSetDialogBoxOptions({
 		if (isTypewriterSkip) {
 			newList.push(typewriterSkipIndex);
 		}
+		getCommandCheck(newList, isTypewriterSpecialInterval, typewriterSpecialInterval);
+		getCommandCheck(newList, isTypewriterSpecialCharacters, typewriterSpecialCharacters);
 		onAccept(Model.MapObjectCommand.createCommand(commandKind, newList));
 	};
 
@@ -740,6 +771,36 @@ function DialogCommandSetDialogBoxOptions({
 										options={Model.Base.YES_NO_OPTIONS}
 										disabled={isTypewriterOff || !isTypewriterSkip}
 										translateOptions
+									/>
+								</Value>
+								<Label>
+									{getCheckbox(
+										isTypewriterSpecialCharacters,
+										setIsTypewriterSpecialCharacters,
+										t('special.characters'),
+										isTypewriterOff,
+									)}
+								</Label>
+								<Value>
+									<DynamicValueSelector
+										value={typewriterSpecialCharacters}
+										optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.TEXT}
+										disabled={isTypewriterOff || !isTypewriterSpecialCharacters}
+									/>
+								</Value>
+								<Label>
+									{getCheckbox(
+										isTypewriterSpecialInterval,
+										setIsTypewriterSpecialInterval,
+										t('special.characters.interval.ms'),
+										isTypewriterOff,
+									)}
+								</Label>
+								<Value>
+									<DynamicValueSelector
+										value={typewriterSpecialInterval}
+										optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER}
+										disabled={isTypewriterOff || !isTypewriterSpecialInterval}
 									/>
 								</Value>
 							</Form>
