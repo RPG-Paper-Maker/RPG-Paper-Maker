@@ -3,7 +3,7 @@ import { ReactNode, useEffect, useRef } from 'react';
 import { FaRegCopy } from 'react-icons/fa';
 import { TiDelete } from 'react-icons/ti';
 import { toast } from 'react-toastify';
-import { LocalFile } from '../core/LocalFile';
+import { LocalFile, STORAGE_ABORTED_ERROR } from '../core/LocalFile';
 import { setCurrentProject, setErrorDialog, store } from '../store';
 import '../styles/ToasterError.css';
 import { Constants } from './Constants';
@@ -28,6 +28,8 @@ const isFileOperationError = (message: string): boolean =>
 	);
 
 const isPublicFileFetchError = (message: string): boolean => message.includes('Failed to fetch public file');
+
+const isStorageAbortedError = (message: string): boolean => message.includes(STORAGE_ABORTED_ERROR);
 
 const notifyError = (text: string | ReactNode) => {
 	toast.error(text, TOASTER_OPTIONS);
@@ -93,6 +95,10 @@ console.error = (...args) => {
 		toast.warn(tr('warning.server.unreachable'), TOASTER_OPTIONS);
 		return;
 	}
+	if (isStorageAbortedError(message)) {
+		toast.warn(tr('warning.storage.aborted'), TOASTER_OPTIONS);
+		return;
+	}
 	if (message.includes('Failed to parse JSON file')) {
 		toast.warn(tr('warning.corrupted.files'), TOASTER_OPTIONS);
 		return;
@@ -134,7 +140,8 @@ window.addEventListener('unhandledrejection', (event) => {
 		return;
 	}
 	const reason = event.reason;
-	const message = reason?.message || String(reason);
+	const message =
+		reason == null ? `Unhandled promise rejection without reason (${String(reason)})` : reason.message || String(reason);
 	const stack = reason?.stack || '';
 	if (message.includes('ENOSPC')) {
 		toast.warn(tr('warning.disk.full'), TOASTER_OPTIONS);
@@ -151,6 +158,10 @@ window.addEventListener('unhandledrejection', (event) => {
 	}
 	if (isPublicFileFetchError(message)) {
 		toast.warn(tr('warning.server.unreachable'), TOASTER_OPTIONS);
+		return;
+	}
+	if (isStorageAbortedError(message)) {
+		toast.warn(tr('warning.storage.aborted'), TOASTER_OPTIONS);
 		return;
 	}
 	if (message.includes('interrupted by a new load request')) {

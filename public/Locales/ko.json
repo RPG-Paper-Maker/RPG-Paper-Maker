@@ -2068,6 +2068,7 @@
 	"warning.gltf.import.failed": "필요한 파일이 없거나 올바르지 않아 다음 GLTF 모델을 가져올 수 없습니다: {{details}}",
 	"warning.gltf.import.none": "선택한 항목에서 GLTF 또는 GLB 모델을 찾을 수 없습니다.",
 	"warning.server.unreachable": "일부 파일을 서버에서 다운로드할 수 없습니다. 현재 연결 또는 서버가 느릴 수 있습니다. 잠시 후 페이지를 다시 불러오세요.",
+	"warning.storage.aborted": "브라우저가 로컬 저장소에 대한 저장을 중단했습니다. 최근 변경 사항이 저장되지 않았을 수 있습니다. 페이지를 새로고침하고 프로젝트를 확인해 주세요.",
 	"warning.project.portal.path": "이 프로젝트는 제한된 샌드박스 경로(Steam/Flatpak 문서 포털)를 통해 열렸기 때문에 RPG Paper Maker가 선택한 파일만 볼 수 있고 프로젝트의 나머지 부분은 볼 수 없습니다. 프로젝트 폴더를 \"RPG Paper Maker Games\" 폴더(문서 폴더 내)로 옮긴 다음 거기서 여세요.",
 	"last.save": "마지막 저장",
 	"last.update.changes": "최신 업데이트 내용:",

@@ -14,6 +14,27 @@ import localforage from 'localforage';
 import { ArrayUtils, BINDING, JSONType, Paths } from '../common';
 import { BindingType, Serializable } from './Serializable';
 
+export const STORAGE_ABORTED_ERROR = 'Browser storage operation aborted';
+
+const toStorageError =
+	(operation: string, key?: string) =>
+	(error: unknown): never => {
+		if (error instanceof Error) {
+			throw error;
+		}
+		throw new Error(
+			`${STORAGE_ABORTED_ERROR} (${operation}${key === undefined ? '' : ` "${key}"`})${error == null ? '' : `: ${String(error)}`}`,
+		);
+	};
+
+const storage = {
+	getItem: <T>(key: string) => localforage.getItem<T>(key).catch(toStorageError('getItem', key)),
+	setItem: <T>(key: string, value: T) => localforage.setItem<T>(key, value).catch(toStorageError('setItem', key)),
+	removeItem: (key: string) => localforage.removeItem(key).catch(toStorageError('removeItem', key)),
+	iterate: <T, U>(iteratee: (value: T, key: string, iterationNumber: number) => U) =>
+		localforage.iterate<T, U>(iteratee).catch(toStorageError('iterate')),
+};
+
 class LocalFile extends Serializable {
 	public static readonly CACHE_VERSION = '0.0.2';
 	public static readonly JSON_FOLDER_NAMES = 'fon';
@@ -56,18 +77,18 @@ class LocalFile extends Serializable {
 	}
 
 	static async checkFileExists(path: string): Promise<boolean> {
-		return (await localforage.getItem(path)) ? true : false;
+		return (await storage.getItem(path)) ? true : false;
 	}
 
 	static async readFile(path: string): Promise<string | null> {
 		const file = new LocalFile();
-		const json: JSONType | null = await localforage.getItem(path);
+		const json: JSONType | null = await storage.getItem(path);
 		if (json) {
 			file.read(json);
 			if (file.chunkCount > 0) {
 				const chunks = await Promise.all(
 					Array.from({ length: file.chunkCount }, (_, index) =>
-						localforage.getItem<string>(LocalFile.getChunkPath(path, index)),
+						storage.getItem<string>(LocalFile.getChunkPath(path, index)),
 					),
 				);
 				return chunks.join('');
@@ -86,7 +107,7 @@ class LocalFile extends Serializable {
 	}
 
 	static async getFoldersFiles(path: string): Promise<[string[], string[]]> {
-		const json: JSONType | null = await localforage.getItem(path);
+		const json: JSONType | null = await storage.getItem(path);
 		if (json) {
 			const folder = new LocalFile(true);
 			folder.read(json);
@@ -97,7 +118,7 @@ class LocalFile extends Serializable {
 
 	static async createFolder(path: string) {
 		// If folder already exists, skip creation (idempotent like fs.mkdir({ recursive: true }))
-		const existing: JSONType | null = await localforage.getItem(path);
+		const existing: JSONType | null = await storage.getItem(path);
 		if (existing) {
 			return;
 		}
@@ -109,14 +130,14 @@ class LocalFile extends Serializable {
 			// Acquire lock for this folder
 			const release = await this.getLock(parentPath).acquire();
 			try {
-				const parentJson: JSONType | null = await localforage.getItem(parentPath);
+				const parentJson: JSONType | null = await storage.getItem(parentPath);
 				if (parentJson && newDirName) {
 					const parent = new LocalFile(false);
 					parent.read(parentJson);
 					if (!ArrayUtils.contains(parent.folderNames, newDirName)) {
 						parent.folderNames.push(newDirName);
 						parent.write(parentJson);
-						await localforage.setItem(parentPath, parentJson);
+						await storage.setItem(parentPath, parentJson);
 					}
 				}
 			} finally {
@@ -128,11 +149,11 @@ class LocalFile extends Serializable {
 		const folderJson = {};
 		folder.write(folderJson);
 		//console.info('create folder ' + path);
-		await localforage.setItem(path, folderJson);
+		await storage.setItem(path, folderJson);
 	}
 
 	static async createFile(path: string, content = '') {
-		const previous = await localforage.getItem<JSONType>(path);
+		const previous = await storage.getItem<JSONType>(path);
 		const previousFile = new LocalFile();
 		if (previous) {
 			previousFile.read(previous);
@@ -144,14 +165,14 @@ class LocalFile extends Serializable {
 			// Acquire lock for this folder
 			const release = await this.getLock(parentPath).acquire();
 			try {
-				const parentJson: JSONType | null = await localforage.getItem(parentPath);
+				const parentJson: JSONType | null = await storage.getItem(parentPath);
 				if (parentJson && newFileName) {
 					const parent = new LocalFile(false);
 					parent.read(parentJson);
 					if (!ArrayUtils.contains(parent.fileNames, newFileName)) {
 						parent.fileNames.push(newFileName);
 						parent.write(parentJson);
-						await localforage.setItem(parentPath, parentJson);
+						await storage.setItem(parentPath, parentJson);
 					}
 				}
 			} finally {
@@ -164,7 +185,7 @@ class LocalFile extends Serializable {
 		if (file.chunkCount > 1) {
 			await Promise.all(
 				Array.from({ length: file.chunkCount }, (_, index) =>
-					localforage.setItem(
+					storage.setItem(
 						LocalFile.getChunkPath(path, index),
 						content.slice(index * LocalFile.CHUNK_SIZE, (index + 1) * LocalFile.CHUNK_SIZE),
 					),
@@ -177,7 +198,7 @@ class LocalFile extends Serializable {
 		const fileJson = {};
 		file.write(fileJson);
 		// console.info('create file ' + path);
-		await localforage.setItem(path, fileJson);
+		await storage.setItem(path, fileJson);
 		if (previousFile.chunkCount > file.chunkCount) {
 			await LocalFile.removeChunks(path, previousFile.chunkCount, file.chunkCount);
 		}
@@ -186,7 +207,7 @@ class LocalFile extends Serializable {
 	static async createFiles(folderPath: string, fileNames: string[], content = '') {
 		const release = await this.getLock(folderPath).acquire();
 		try {
-			const parentJson: JSONType | null = await localforage.getItem(folderPath);
+			const parentJson: JSONType | null = await storage.getItem(folderPath);
 			if (parentJson) {
 				const parent = new LocalFile(false);
 				parent.read(parentJson);
@@ -195,7 +216,7 @@ class LocalFile extends Serializable {
 				if (added.length > 0) {
 					parent.fileNames.push(...new Set(added));
 					parent.write(parentJson);
-					await localforage.setItem(folderPath, parentJson);
+					await storage.setItem(folderPath, parentJson);
 				}
 			}
 		} finally {
@@ -204,12 +225,12 @@ class LocalFile extends Serializable {
 		await Promise.all(
 			fileNames.map(async (name) => {
 				const path = Paths.join(folderPath, name);
-				const previous = await localforage.getItem<JSONType>(path);
+				const previous = await storage.getItem<JSONType>(path);
 				const file = new LocalFile();
 				file.content = content;
 				const fileJson = {};
 				file.write(fileJson);
-				await localforage.setItem(path, fileJson);
+				await storage.setItem(path, fileJson);
 				if (previous) {
 					const previousFile = new LocalFile();
 					previousFile.read(previous);
@@ -228,14 +249,14 @@ class LocalFile extends Serializable {
 			// Acquire lock for this folder
 			const release = await this.getLock(parentPath).acquire();
 			try {
-				const parentJson: JSONType | null = await localforage.getItem(parentPath);
+				const parentJson: JSONType | null = await storage.getItem(parentPath);
 				if (parentJson && folderName) {
 					const parent = new LocalFile(false);
 					parent.read(parentJson);
 					const removed = ArrayUtils.removeElement(parent.folderNames, folderName);
 					if (removed) {
 						parent.write(parentJson);
-						await localforage.setItem(parentPath, parentJson);
+						await storage.setItem(parentPath, parentJson);
 					}
 				}
 			} finally {
@@ -243,7 +264,7 @@ class LocalFile extends Serializable {
 			}
 		}
 		// Remove children folders and files
-		const json: JSONType | null = await localforage.getItem(path);
+		const json: JSONType | null = await storage.getItem(path);
 		if (json) {
 			const folder = new LocalFile(false);
 			folder.read(json);
@@ -255,7 +276,7 @@ class LocalFile extends Serializable {
 			}
 			// Remove folder
 			// console.info('remove folder ' + path);
-			await localforage.removeItem(path);
+			await storage.removeItem(path);
 		}
 	}
 
@@ -268,14 +289,14 @@ class LocalFile extends Serializable {
 			// Acquire lock for this folder
 			const release = await this.getLock(parentPath).acquire();
 			try {
-				const parentJson: JSONType | null = await localforage.getItem(parentPath);
+				const parentJson: JSONType | null = await storage.getItem(parentPath);
 				if (parentJson && fileName) {
 					const parent = new LocalFile(false);
 					parent.read(parentJson);
 					const removed = ArrayUtils.removeElement(parent.fileNames, fileName);
 					if (removed) {
 						parent.write(parentJson);
-						await localforage.setItem(parentPath, parentJson);
+						await storage.setItem(parentPath, parentJson);
 					}
 				}
 			} finally {
@@ -283,11 +304,11 @@ class LocalFile extends Serializable {
 			}
 		}
 		// Remove file
-		const json: JSONType | null = await localforage.getItem(path);
+		const json: JSONType | null = await storage.getItem(path);
 		if (json) {
 			const file = new LocalFile();
 			file.read(json);
-			await localforage.removeItem(path);
+			await storage.removeItem(path);
 			await LocalFile.removeChunks(path, file.chunkCount);
 		}
 	}
@@ -300,7 +321,7 @@ class LocalFile extends Serializable {
 	}
 
 	static async copyFolder(src: string, dst: string, exclude?: string[]) {
-		const json = await localforage.getItem<JSONType>(src);
+		const json = await storage.getItem<JSONType>(src);
 		if (json) {
 			const folder = new LocalFile(true);
 			folder.read(json);
@@ -329,13 +350,13 @@ class LocalFile extends Serializable {
 
 	static async renameFile(path: string, fileNameBefore: string, fileNameAfter: string) {
 		const pathBefore = Paths.join(path, fileNameBefore);
-		const json: JSONType | null = await localforage.getItem(pathBefore);
+		const json: JSONType | null = await storage.getItem(pathBefore);
 		if (json) {
 			const file = new LocalFile();
 			file.read(json);
 			const release = await this.getLock(path).acquire();
 			try {
-				const parentJson: JSONType | null = await localforage.getItem(path);
+				const parentJson: JSONType | null = await storage.getItem(path);
 				if (parentJson) {
 					const parent = new LocalFile(true);
 					parent.read(parentJson);
@@ -345,7 +366,7 @@ class LocalFile extends Serializable {
 						parent.fileNames.push(fileNameAfter);
 						const newJson = {};
 						parent.write(newJson);
-						await localforage.setItem(path, newJson);
+						await storage.setItem(path, newJson);
 					} else {
 						index = parent.folderNames.findIndex((file) => file === fileNameBefore);
 						if (index !== -1) {
@@ -353,7 +374,7 @@ class LocalFile extends Serializable {
 							parent.folderNames.push(fileNameAfter);
 							const newJson = {};
 							parent.write(newJson);
-							await localforage.setItem(path, newJson);
+							await storage.setItem(path, newJson);
 						} else {
 							throw new Error('Could not rename file correctly.');
 						}
@@ -363,14 +384,14 @@ class LocalFile extends Serializable {
 						await Promise.all(
 							Array.from({ length: file.chunkCount }, async (_, index) => {
 								const chunkPathBefore = LocalFile.getChunkPath(pathBefore, index);
-								const chunk = await localforage.getItem<string>(chunkPathBefore);
-								await localforage.setItem(LocalFile.getChunkPath(pathAfter, index), chunk ?? '');
-								await localforage.removeItem(chunkPathBefore);
+								const chunk = await storage.getItem<string>(chunkPathBefore);
+								await storage.setItem(LocalFile.getChunkPath(pathAfter, index), chunk ?? '');
+								await storage.removeItem(chunkPathBefore);
 							}),
 						);
 					}
-					await localforage.setItem(pathAfter, json);
-					await localforage.removeItem(pathBefore);
+					await storage.setItem(pathAfter, json);
+					await storage.removeItem(pathBefore);
 				}
 			} finally {
 				release(); // release lock
@@ -549,14 +570,14 @@ class LocalFile extends Serializable {
 
 	static async allStorage(): Promise<string[]> {
 		const values: string[] = [];
-		await localforage.iterate((value, key) => {
+		await storage.iterate((value, key) => {
 			values.push(key);
 		});
 		return values;
 	}
 
 	static async brutRemove(path: string) {
-		await localforage.removeItem(path);
+		await storage.removeItem(path);
 	}
 
 	private static getChunkPath(path: string, index: number) {
@@ -567,7 +588,7 @@ class LocalFile extends Serializable {
 		if (chunkCount > startIndex) {
 			await Promise.all(
 				Array.from({ length: chunkCount - startIndex }, (_, index) =>
-					localforage.removeItem(LocalFile.getChunkPath(path, startIndex + index)),
+					storage.removeItem(LocalFile.getChunkPath(path, startIndex + index)),
 				),
 			);
 		}

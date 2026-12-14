@@ -2067,6 +2067,7 @@
 	"warning.gltf.import.failed": "必要なファイルが見つからないか無効なため、これらの GLTF モデルをインポートできませんでした: {{details}}",
 	"warning.gltf.import.none": "選択内容に GLTF または GLB モデルが見つかりませんでした。",
 	"warning.server.unreachable": "一部のファイルをサーバーからダウンロードできませんでした。現在、接続またはサーバーが遅くなっている可能性があります。しばらくしてからページを再読み込みしてください。",
+	"warning.storage.aborted": "ブラウザがローカルストレージへの保存を中断しました。最近の変更が保存されていない可能性があります。ページを再読み込みしてプロジェクトを確認してください。",
 	"warning.project.portal.path": "このプロジェクトは制限されたサンドボックスのパス（Steam/Flatpak のドキュメントポータル）から開かれたため、RPG Paper Maker は選択されたファイルのみを認識でき、プロジェクトの残りの部分を読み込めません。プロジェクトフォルダーを「RPG Paper Maker Games」フォルダー（ドキュメント内）に移動してから、そこで開いてください。",
 	"last.save": "最後の保存",
 	"last.update.changes": "最新の更新内容：",

@@ -2067,6 +2067,7 @@
 	"warning.gltf.import.failed": "Diese GLTF-Modelle konnten nicht importiert werden, weil benötigte Dateien fehlen oder ungültig sind: {{details}}",
 	"warning.gltf.import.none": "In der Auswahl wurde kein GLTF- oder GLB-Modell gefunden.",
 	"warning.server.unreachable": "Einige Dateien konnten nicht vom Server heruntergeladen werden. Ihre Verbindung oder der Server ist möglicherweise gerade langsam. Bitte laden Sie die Seite in einem Moment neu.",
+	"warning.storage.aborted": "Der Browser hat einen Speichervorgang im lokalen Speicher abgebrochen. Deine letzten Änderungen wurden möglicherweise nicht gespeichert. Bitte lade die Seite neu und überprüfe dein Projekt.",
 	"warning.project.portal.path": "Dieses Projekt wurde über einen eingeschränkten Sandbox-Pfad geöffnet (Steam-/Flatpak-Dokumentenportal), daher kann RPG Paper Maker nur die ausgewählte Datei und nicht den Rest des Projekts sehen. Bitte verschieben Sie Ihren Projektordner in Ihren Ordner „RPG Paper Maker Games“ (in Ihren Dokumenten) und öffnen Sie ihn von dort aus.",
 	"last.save": "letzter Speicherstand",
 	"last.update.changes": "Letzte Änderungen:",
