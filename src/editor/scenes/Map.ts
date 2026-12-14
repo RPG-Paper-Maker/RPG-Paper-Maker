@@ -53,6 +53,7 @@ const { t } = i18next;
 class Map extends Base {
 	public static readonly MENU_BAR_HEIGHT = 26;
 
+	public static MAX_OBJECT_LIGHT_SHADOWS = 6;
 	public static current: Map | null;
 	public static currentpositionSelector: Map | null = null;
 	public static currentBattle: Map | null = null;
@@ -695,7 +696,14 @@ class Map extends Base {
 			}
 		});
 		objectLights.sort((a, b) => a.distance - b.distance || a.light.id - b.light.id);
-		const allowed = this.model.objectLightsShadows ? Math.max(0, shadowBudget - otherShadows) : 0;
+		const allowed = this.model.objectLightsShadows
+			? Math.min(
+					Math.max(0, shadowBudget - otherShadows),
+					ShadowTint.advanced
+						? Math.max(0, ShadowTint.MAX_LIGHTS - otherShadows)
+						: Map.MAX_OBJECT_LIGHT_SHADOWS,
+				)
+			: 0;
 		for (let i = 0; i < objectLights.length; i++) {
 			objectLights[i].light.castShadow = i < allowed;
 		}

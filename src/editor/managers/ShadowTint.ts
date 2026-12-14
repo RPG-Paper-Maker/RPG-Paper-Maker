@@ -488,7 +488,7 @@ class ShadowTint {
 						float a = c.a * opacity;
 						// Transparent: lets everything through. Opaque: handled by the regular shadow map.
 						if ( a < minAlpha || a >= threshold ) discard;
-						gl_FragColor = vec4( c.a >= threshold ? vec3( 1.0 - a ) : mix( vec3( 1.0 ), c.rgb, pow( a, curve ) ), 1.0 );
+						gl_FragColor = vec4( mix( vec3( 1.0 ), c.rgb, pow( a, curve ) ) * ( 1.0 - a ), 1.0 );
 					}`,
 			});
 			if (variant === 'product') {
