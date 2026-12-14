@@ -237,42 +237,73 @@ const getBackendCachePath = () => {
 	return path.join(dir, 'gpu-backend');
 };
 
+const LINUX_ANGLE_BACKENDS = ['gl', 'vulkan', 'swiftshader'];
+const PENDING_BACKEND_PREFIX = 'try-';
+
 const readBackendCache = () => {
 	try {
 		const value = readFileSync(getBackendCachePath(), 'utf8').trim();
-		if (value === 'vulkan' || value === 'gl') {
-			return value;
+		const backend = value.startsWith(PENDING_BACKEND_PREFIX) ? value.slice(PENDING_BACKEND_PREFIX.length) : value;
+		if (LINUX_ANGLE_BACKENDS.includes(backend)) {
+			return { backend, pending: backend !== value };
 		}
 	} catch {}
 	return null;
 };
 
-const getLinuxAngleBackend = () => readBackendCache() ?? 'gl';
+const getLinuxAngleBackend = () => readBackendCache()?.backend ?? 'gl';
 
-const detectGLRenderer = async () => {
+const probeGL = async () => {
 	const probe = new BrowserWindow({
 		width: 1,
 		height: 1,
 		show: false,
 		webPreferences: { nodeIntegration: false, contextIsolation: true },
 	});
+	let timeout;
 	try {
 		await probe.loadURL('about:blank');
-		const renderer = await probe.webContents.executeJavaScript(`(() => {
-			try {
-				const canvas = document.createElement('canvas');
-				const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-				if (!gl) return '';
-				const ext = gl.getExtension('WEBGL_debug_renderer_info');
-				return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
-			} catch {
-				return '';
-			}
-		})();`);
-		return String(renderer ?? '').trim();
+		const result = await Promise.race([
+			probe.webContents.executeJavaScript(`(() => {
+				try {
+					const canvas = document.createElement('canvas');
+					const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+					if (!gl) return { renderer: '', shaders: false };
+					const ext = gl.getExtension('WEBGL_debug_renderer_info');
+					const renderer = String(
+						(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) ?? '',
+					);
+					const compile = (type, source) => {
+						const shader = gl.createShader(type);
+						if (!shader) return null;
+						gl.shaderSource(shader, source);
+						gl.compileShader(shader);
+						return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
+					};
+					const vert = compile(gl.VERTEX_SHADER, 'attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }');
+					const frag = compile(gl.FRAGMENT_SHADER, 'precision mediump float; void main() { gl_FragColor = vec4(1.0); }');
+					let shaders = false;
+					if (vert && frag) {
+						const program = gl.createProgram();
+						gl.attachShader(program, vert);
+						gl.attachShader(program, frag);
+						gl.linkProgram(program);
+						shaders = !!gl.getProgramParameter(program, gl.LINK_STATUS);
+					}
+					return { renderer, shaders };
+				} catch {
+					return { renderer: '', shaders: false };
+				}
+			})();`),
+			new Promise((resolve) => {
+				timeout = setTimeout(() => resolve({ renderer: '', shaders: false }), 10000);
+			}),
+		]);
+		return { renderer: String(result?.renderer ?? '').trim(), shaders: !!result?.shaders };
 	} catch {
-		return '';
+		return { renderer: '', shaders: false };
 	} finally {
+		clearTimeout(timeout);
 		if (!probe.isDestroyed()) {
 			probe.destroy();
 		}
@@ -280,22 +311,30 @@ const detectGLRenderer = async () => {
 };
 
 const ensureLinuxAngleBackend = async () => {
-	if (process.platform !== 'linux' || isGameTestProcess || readBackendCache() !== null) {
+	if (process.platform !== 'linux' || isGameTestProcess) {
 		return false;
 	}
-	const renderer = await detectGLRenderer();
-	console.log(`[gpu-backend] glRenderer = "${renderer}"`);
-	if (renderer.length === 0) {
+	const cache = readBackendCache();
+	if (cache !== null && !cache.pending) {
 		return false;
 	}
-	if (/llvmpipe|softpipe|swrast|software/i.test(renderer)) {
-		console.log('[gpu-backend] software GL detected, switching to Vulkan and relaunching');
-		writeFileSync(getBackendCachePath(), 'vulkan');
+	const backend = cache?.backend ?? 'gl';
+	let result = await probeGL();
+	if (result.renderer.length === 0 || !result.shaders) {
+		result = await probeGL();
+	}
+	console.log(`[gpu-backend] ${backend}: glRenderer = "${result.renderer}", shaders = ${result.shaders}`);
+	const broken = result.renderer.length === 0 || !result.shaders;
+	const software = backend === 'gl' && /llvmpipe|softpipe|swrast|software/i.test(result.renderer);
+	const next = LINUX_ANGLE_BACKENDS[LINUX_ANGLE_BACKENDS.indexOf(backend) + 1];
+	if ((broken || software) && next) {
+		console.log(`[gpu-backend] ${backend} unusable, switching to ${next} and relaunching`);
+		writeFileSync(getBackendCachePath(), `${PENDING_BACKEND_PREFIX}${next}`);
 		app.relaunch();
 		app.exit(0);
 		return true;
 	}
-	writeFileSync(getBackendCachePath(), 'gl');
+	writeFileSync(getBackendCachePath(), backend);
 	return false;
 };
 
@@ -311,6 +350,9 @@ if (process.platform === 'linux') {
 	app.commandLine.appendSwitch('no-sandbox');
 	app.commandLine.appendSwitch('use-gl', 'angle');
 	app.commandLine.appendSwitch('use-angle', getLinuxAngleBackend());
+	if (getLinuxAngleBackend() === 'swiftshader') {
+		app.commandLine.appendSwitch('enable-unsafe-swiftshader');
+	}
 	if (isGameTestProcess) {
 		app.commandLine.appendSwitch('force-device-scale-factor', '1');
 	}
