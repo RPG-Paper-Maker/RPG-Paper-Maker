@@ -2157,5 +2157,14 @@
 	"keep.values.other.maps": "Zachowaj wartości dla innych map",
 	"sync.both": "Synchronizuj oba",
 	"custom.frames": "Własna liczba klatek",
-	"one.collision.frame": "Jedna kolizja dla całej klatki"
+	"one.collision.frame": "Jedna kolizja dla całej klatki",
+	"when.view.blocked": "Gdy bohater jest zasłonięty",
+	"tooltip.when.view.blocked": "Co się dzieje, gdy coś zasłania bohatera przed kamerą. Obie opcje mogą działać razem (np. przesuwać kamerę tylko przy ścianach, a dla reszty pokazywać sylwetkę), a przełącznik lub zmienna może włączać i wyłączać każdą z nich w grze.",
+	"show.hero.silhouette": "Pokaż sylwetkę bohatera",
+	"silhouette.followers": "Również towarzysze",
+	"silhouette.map.objects": "Za obiektami mapy",
+	"silhouette.mountains": "Za górami i podwyższonymi podłogami",
+	"tooltip.silhouette.mountains": "Pokazuje sylwetkę także za górami, w tym za podłogami i autotile'ami nad bohaterem (mosty, sufity).",
+	"move.camera.only.walls": "Tylko ściany",
+	"tooltip.move.camera.only.walls": "Kamera przybliża się tylko, gdy ściana zasłania bohatera, nie przy górach, obiektach 3D ani sprite'ach."
 }

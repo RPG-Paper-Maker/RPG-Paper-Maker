@@ -2157,5 +2157,14 @@
 	"keep.values.other.maps": "Mantieni i valori per le altre mappe",
 	"sync.both": "Sincronizza entrambi",
 	"custom.frames": "Frame personalizzati",
-	"one.collision.frame": "Collisione unica per tutto il frame"
+	"one.collision.frame": "Collisione unica per tutto il frame",
+	"when.view.blocked": "Quando l'eroe è nascosto",
+	"tooltip.when.view.blocked": "Cosa succede quando qualcosa nasconde l'eroe alla telecamera. Entrambi possono essere usati insieme (ad esempio muovere la telecamera solo per i muri e mostrare la silhouette per il resto), e uno switch o una variabile può attivare e disattivare ciascuno durante il gioco.",
+	"show.hero.silhouette": "Mostra la silhouette dell'eroe",
+	"silhouette.followers": "Anche i seguaci",
+	"silhouette.map.objects": "Dietro gli oggetti della mappa",
+	"silhouette.mountains": "Dietro montagne e pavimenti rialzati",
+	"tooltip.silhouette.mountains": "Mostra la silhouette anche dietro le montagne, inclusi pavimenti e autotile sopra l'eroe (ponti, soffitti).",
+	"move.camera.only.walls": "Solo muri",
+	"tooltip.move.camera.only.walls": "La telecamera si avvicina solo quando un muro nasconde l'eroe, non per montagne, oggetti 3D o sprite."
 }

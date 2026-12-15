@@ -2161,5 +2161,14 @@
 	"keep.values.other.maps": "Keep values for other maps",
 	"sync.both": "Sync both",
 	"custom.frames": "Custom frames",
-	"one.collision.frame": "Single collision for the whole frame"
+	"one.collision.frame": "Single collision for the whole frame",
+	"when.view.blocked": "When the hero is hidden",
+	"tooltip.when.view.blocked": "What happens when something hides the hero from the camera. Both can be used together (for example move the camera only for walls and show the silhouette for the rest), and a switch or variable can turn each one on and off during the game.",
+	"show.hero.silhouette": "Show hero silhouette",
+	"silhouette.followers": "Followers too",
+	"silhouette.map.objects": "Behind map objects",
+	"silhouette.mountains": "Behind mountains and raised floors",
+	"tooltip.silhouette.mountains": "Also shows the silhouette behind mountains, including floors and autotiles raised above the hero (bridges, ceilings).",
+	"move.camera.only.walls": "Walls only",
+	"tooltip.move.camera.only.walls": "The camera only moves closer when a wall hides the hero, not for mountains, 3D objects or sprites."
 }

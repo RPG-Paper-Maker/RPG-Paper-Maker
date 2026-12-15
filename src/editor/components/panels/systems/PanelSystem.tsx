@@ -24,6 +24,7 @@ import Checkbox from '../../Checkbox';
 import Dropdown from '../../Dropdown';
 import DynamicValueSelector from '../../DynamicValueSelector';
 import Flex from '../../Flex';
+import Form, { Label, Value } from '../../Form';
 import Groupbox from '../../Groupbox';
 import InputLocalization from '../../InputLocalization';
 import InputNumber from '../../InputNumber';
@@ -63,7 +64,14 @@ const PanelSystem = forwardRef((props, ref) => {
 	const [mountainCollisionHeight] = useStateDynamicValue();
 	const [mountainCollisionAngle] = useStateDynamicValue();
 	const [climbingSpeed] = useStateDynamicValue();
+	const [silhouetteOnBlockView] = useStateDynamicValue();
 	const [moveCameraOnBlockView] = useStateDynamicValue();
+	const [moveCameraOnlyWalls, setMoveCameraOnlyWalls] = useStateBool();
+	const [silhouetteColorID] = useStateDynamicValue();
+	const [silhouetteOpacity] = useStateDynamicValue();
+	const [silhouetteFollowers, setSilhouetteFollowers] = useStateBool();
+	const [silhouetteMapObjects, setSilhouetteMapObjects] = useStateBool();
+	const [silhouetteMountains, setSilhouetteMountains] = useStateBool();
 	const [caterpillarMaxPartyMembers] = useStateDynamicValue();
 	const [caterpillarFirstIndex] = useStateDynamicValue();
 	const [caterpillarOffset] = useStateDynamicValue();
@@ -116,7 +124,14 @@ const PanelSystem = forwardRef((props, ref) => {
 		mountainCollisionHeight.copy(systems.mountainCollisionHeight);
 		mountainCollisionAngle.copy(systems.mountainCollisionAngle);
 		climbingSpeed.copy(systems.climbingSpeed);
+		silhouetteOnBlockView.copy(systems.silhouetteOnBlockView);
 		moveCameraOnBlockView.copy(systems.moveCameraOnBlockView);
+		setMoveCameraOnlyWalls(systems.moveCameraOnlyWalls);
+		silhouetteColorID.copy(systems.silhouetteColorID);
+		silhouetteOpacity.copy(systems.silhouetteOpacity);
+		setSilhouetteFollowers(systems.silhouetteFollowers);
+		setSilhouetteMapObjects(systems.silhouetteMapObjects);
+		setSilhouetteMountains(systems.silhouetteMountains);
 		caterpillarMaxPartyMembers.copy(systems.caterpillarMaxPartyMembers);
 		caterpillarFirstIndex.copy(systems.caterpillarFirstIndex);
 		caterpillarOffset.copy(systems.caterpillarOffset);
@@ -210,7 +225,14 @@ const PanelSystem = forwardRef((props, ref) => {
 		systems.mountainCollisionHeight.copy(mountainCollisionHeight);
 		systems.mountainCollisionAngle.copy(mountainCollisionAngle);
 		systems.climbingSpeed.copy(climbingSpeed);
+		systems.silhouetteOnBlockView.copy(silhouetteOnBlockView);
 		systems.moveCameraOnBlockView.copy(moveCameraOnBlockView);
+		systems.moveCameraOnlyWalls = moveCameraOnlyWalls;
+		systems.silhouetteColorID.copy(silhouetteColorID);
+		systems.silhouetteOpacity.copy(silhouetteOpacity);
+		systems.silhouetteFollowers = silhouetteFollowers;
+		systems.silhouetteMapObjects = silhouetteMapObjects;
+		systems.silhouetteMountains = silhouetteMountains;
 		systems.caterpillarMaxPartyMembers.copy(caterpillarMaxPartyMembers);
 		systems.caterpillarFirstIndex.copy(caterpillarFirstIndex);
 		systems.caterpillarOffset.copy(caterpillarOffset);
@@ -382,13 +404,6 @@ const PanelSystem = forwardRef((props, ref) => {
 								/>
 							</Flex>
 							<Flex column spaced>
-								<div>{t('move.camera.on.block.view')}:</div>
-								<DynamicValueSelector
-									value={moveCameraOnBlockView}
-									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.SWITCH}
-								/>
-							</Flex>
-							<Flex column spaced>
 								<Flex spaced centerV>
 									<div>{t('caterpillar.max.party.members')}:</div>
 									<TooltipInformation text={t('tooltip.caterpillar.max.party.members')} />
@@ -419,6 +434,70 @@ const PanelSystem = forwardRef((props, ref) => {
 									value={caterpillarOffset}
 									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER}
 								/>
+							</Flex>
+						</Flex>
+					</Groupbox>
+					<Groupbox
+						title={
+							<Flex spaced centerV>
+								{t('when.view.blocked')}
+								<TooltipInformation text={t('tooltip.when.view.blocked')} />
+							</Flex>
+						}
+					>
+						<Flex column spacedLarge>
+							<Flex column spaced>
+								<div>{t('show.hero.silhouette')}:</div>
+								<DynamicValueSelector
+									value={silhouetteOnBlockView}
+									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.SWITCH}
+								/>
+								<Flex column spaced className='indent'>
+									<Form>
+										<Label>{t('color.id')}</Label>
+										<Value>
+											<DynamicValueSelector
+												value={silhouetteColorID}
+												optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.DATABASE}
+												databaseOptions={Project.current!.systems.colors}
+											/>
+										</Value>
+										<Label>{t('opacity')}</Label>
+										<Value>
+											<DynamicValueSelector
+												value={silhouetteOpacity}
+												optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER_DECIMAL}
+												min={0}
+												max={1}
+											/>
+										</Value>
+									</Form>
+									<Checkbox isChecked={silhouetteFollowers} onChange={setSilhouetteFollowers}>
+										{t('silhouette.followers')}
+									</Checkbox>
+									<Checkbox isChecked={silhouetteMapObjects} onChange={setSilhouetteMapObjects}>
+										{t('silhouette.map.objects')}
+									</Checkbox>
+									<Flex spaced centerV>
+										<Checkbox isChecked={silhouetteMountains} onChange={setSilhouetteMountains}>
+											{t('silhouette.mountains')}
+										</Checkbox>
+										<TooltipInformation text={t('tooltip.silhouette.mountains')} />
+									</Flex>
+								</Flex>
+							</Flex>
+							<Flex column spaced>
+								<div>{t('move.camera.on.block.view')}:</div>
+								<DynamicValueSelector
+									value={moveCameraOnBlockView}
+									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.SWITCH}
+								/>
+								<Flex spaced centerV className='indent'>
+									<Checkbox isChecked={moveCameraOnlyWalls} onChange={setMoveCameraOnlyWalls}>
+										{t('move.camera.only.walls')}
+									</Checkbox>
+									<TooltipInformation text={t('tooltip.move.camera.only.walls')} />
+								</Flex>
 							</Flex>
 						</Flex>
 					</Groupbox>

@@ -36,6 +36,13 @@ class System extends Serializable {
 	public mountainCollisionAngle!: DynamicValue;
 	public climbingSpeed!: DynamicValue;
 	public moveCameraOnBlockView!: DynamicValue;
+	public moveCameraOnlyWalls!: boolean;
+	public silhouetteOnBlockView!: DynamicValue;
+	public silhouetteColorID!: DynamicValue;
+	public silhouetteOpacity!: DynamicValue;
+	public silhouetteFollowers!: boolean;
+	public silhouetteMapObjects!: boolean;
+	public silhouetteMountains!: boolean;
 	public caterpillarMaxPartyMembers!: DynamicValue;
 	public caterpillarFirstIndex!: DynamicValue;
 	public caterpillarOffset!: DynamicValue;
@@ -122,6 +129,31 @@ class System extends Serializable {
 			BINDING.DYNAMIC_VALUE,
 			DynamicValue,
 		],
+		['moveCameraOnlyWalls', 'mcow', false, BINDING.BOOLEAN],
+		[
+			'silhouetteOnBlockView',
+			'sil',
+			DynamicValue.create(DYNAMIC_VALUE_KIND.SWITCH, false),
+			BINDING.DYNAMIC_VALUE,
+			DynamicValue,
+		],
+		[
+			'silhouetteColorID',
+			'silc',
+			DynamicValue.create(DYNAMIC_VALUE_KIND.DATABASE, 1),
+			BINDING.DYNAMIC_VALUE,
+			DynamicValue,
+		],
+		[
+			'silhouetteOpacity',
+			'silo',
+			DynamicValue.create(DYNAMIC_VALUE_KIND.NUMBER_DECIMAL, 0.55),
+			BINDING.DYNAMIC_VALUE,
+			DynamicValue,
+		],
+		['silhouetteFollowers', 'silf', true, BINDING.BOOLEAN],
+		['silhouetteMapObjects', 'silmo', true, BINDING.BOOLEAN],
+		['silhouetteMountains', 'silm', false, BINDING.BOOLEAN],
 		[
 			'caterpillarMaxPartyMembers',
 			'cmpb',

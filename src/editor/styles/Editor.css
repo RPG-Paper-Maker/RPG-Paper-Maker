@@ -125,6 +125,10 @@ a {
 	padding: 30px;
 }
 
+.indent {
+	padding-left: 20px;
+}
+
 .label {
 	margin-right: 0.5em;
 }

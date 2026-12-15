@@ -2157,5 +2157,14 @@
 	"keep.values.other.maps": "他のマップでも値を維持",
 	"sync.both": "両方を同期",
 	"custom.frames": "カスタムフレーム数",
-	"one.collision.frame": "フレーム全体で単一の当たり判定"
+	"one.collision.frame": "フレーム全体で単一の当たり判定",
+	"when.view.blocked": "主人公が隠れたとき",
+	"tooltip.when.view.blocked": "何かが主人公をカメラから隠したときの動作。両方を同時に使えます（例：壁のときだけカメラを動かし、それ以外はシルエットを表示）。それぞれスイッチや変数でゲーム中にオン/オフできます。",
+	"show.hero.silhouette": "主人公のシルエットを表示",
+	"silhouette.followers": "仲間も表示",
+	"silhouette.map.objects": "マップオブジェクトの後ろ",
+	"silhouette.mountains": "山と高い床の後ろ",
+	"tooltip.silhouette.mountains": "山の後ろ、主人公より高い床やオートタイル（橋、天井）の後ろでもシルエットを表示します。",
+	"move.camera.only.walls": "壁のみ",
+	"tooltip.move.camera.only.walls": "壁が主人公を隠したときだけカメラが近づきます。山、3Dオブジェクト、スプライトでは動きません。"
 }

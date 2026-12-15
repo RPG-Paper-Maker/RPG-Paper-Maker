@@ -114,6 +114,7 @@
 		{ "id": 6, "kind": 5, "names": { "1": "Save" } },
 		{ "id": 7, "kind": 6, "names": { "1": "Quit" } }
 	],
+	"mcow": true,
 	"pathBR": "/home/wano/Documents/RPG-Paper-Maker/RPG-Paper-Maker/Build/debug/EditorApp/Content/BR",
 	"pn": { "id": -1, "names": { "1": "Project without name" } },
 	"sb": [
@@ -133,6 +134,7 @@
 	],
 	"sh": 720,
 	"si": { "id": 1, "ie": false, "is": false, "name": "Cancel.wav", "v": { "k": 3, "v": 50 } },
+	"sil": { "k": 10, "v": true },
 	"ss": 16,
 	"sw": 1280,
 	"wskins": [

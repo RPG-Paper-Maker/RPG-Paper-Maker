@@ -2157,5 +2157,14 @@
 	"keep.values.other.maps": "Manter valores para outros mapas",
 	"sync.both": "Sincronizar ambos",
 	"custom.frames": "Quadros personalizados",
-	"one.collision.frame": "Colisão única para todo o quadro"
+	"one.collision.frame": "Colisão única para todo o quadro",
+	"when.view.blocked": "Quando o herói está escondido",
+	"tooltip.when.view.blocked": "O que acontece quando algo esconde o herói da câmera. Os dois podem ser usados juntos (por exemplo mover a câmera só para paredes e mostrar a silhueta para o resto), e um switch ou variável pode ativar e desativar cada um durante o jogo.",
+	"show.hero.silhouette": "Mostrar silhueta do herói",
+	"silhouette.followers": "Seguidores também",
+	"silhouette.map.objects": "Atrás de objetos do mapa",
+	"silhouette.mountains": "Atrás de montanhas e pisos elevados",
+	"tooltip.silhouette.mountains": "Também mostra a silhueta atrás de montanhas, incluindo pisos e autotiles acima do herói (pontes, tetos).",
+	"move.camera.only.walls": "Somente paredes",
+	"tooltip.move.camera.only.walls": "A câmera só se aproxima quando uma parede esconde o herói, não para montanhas, objetos 3D ou sprites."
 }

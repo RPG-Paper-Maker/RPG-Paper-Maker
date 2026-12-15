@@ -2157,5 +2157,14 @@
 	"keep.values.other.maps": "Werte für andere Karten beibehalten",
 	"sync.both": "Beide synchronisieren",
 	"custom.frames": "Benutzerdefinierte Frames",
-	"one.collision.frame": "Eine Kollision für den gesamten Frame"
+	"one.collision.frame": "Eine Kollision für den gesamten Frame",
+	"when.view.blocked": "Wenn der Held verdeckt ist",
+	"tooltip.when.view.blocked": "Was passiert, wenn etwas den Helden vor der Kamera verdeckt. Beides kann zusammen genutzt werden (zum Beispiel die Kamera nur bei Wänden bewegen und sonst die Silhouette zeigen), und ein Schalter oder eine Variable kann jedes im Spiel ein- und ausschalten.",
+	"show.hero.silhouette": "Silhouette des Helden anzeigen",
+	"silhouette.followers": "Auch Begleiter",
+	"silhouette.map.objects": "Hinter Kartenobjekten",
+	"silhouette.mountains": "Hinter Bergen und erhöhten Böden",
+	"tooltip.silhouette.mountains": "Zeigt die Silhouette auch hinter Bergen, einschließlich Böden und Autotiles über dem Helden (Brücken, Decken).",
+	"move.camera.only.walls": "Nur Wände",
+	"tooltip.move.camera.only.walls": "Die Kamera rückt nur näher, wenn eine Wand den Helden verdeckt, nicht bei Bergen, 3D-Objekten oder Sprites."
 }

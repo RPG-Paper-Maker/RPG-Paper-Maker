@@ -2158,5 +2158,14 @@
 	"keep.values.other.maps": "在其他地图保留数值",
 	"sync.both": "同步两者",
 	"custom.frames": "自定义帧数",
-	"one.collision.frame": "整帧使用单一碰撞"
+	"one.collision.frame": "整帧使用单一碰撞",
+	"when.view.blocked": "主角被遮挡时",
+	"tooltip.when.view.blocked": "当有物体将主角挡住时的处理方式。两者可以同时使用（例如仅在墙壁遮挡时移动镜头，其余情况显示剪影），并且每一项都可以通过开关或变量在游戏中开启或关闭。",
+	"show.hero.silhouette": "显示主角剪影",
+	"silhouette.followers": "跟随者也显示",
+	"silhouette.map.objects": "在地图物体后面",
+	"silhouette.mountains": "在山和高处地面后面",
+	"tooltip.silhouette.mountains": "在山后面也显示剪影，包括主角上方的地面和自动图块（桥、天花板）。",
+	"move.camera.only.walls": "仅墙壁",
+	"tooltip.move.camera.only.walls": "仅当墙壁挡住主角时镜头才会拉近，山、3D物体或精灵不会触发。"
 }
