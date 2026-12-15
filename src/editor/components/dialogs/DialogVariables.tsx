@@ -237,7 +237,7 @@ function DialogVariables({ setIsOpen, model, onAccept, onReject }: Props) {
 			isOpen
 			footer={<FooterCancelOK onCancel={handleReject} onOK={handleAccept} />}
 			onClose={handleReject}
-			zIndex={Z_INDEX_LEVEL.LAYER_TWO}
+			zIndex={Z_INDEX_LEVEL.LAYER_TOP}
 			initialWidth='800px'
 			initialHeight='640px'
 		>
@@ -322,7 +322,7 @@ function DialogVariables({ setIsOpen, model, onAccept, onReject }: Props) {
 					emptyText={t('no.variable.usages', { defaultValue: 'No usages found.' })}
 					onClose={() => setUsages(null)}
 					onGoTo={(usage) => void handleGoToUsage(usage)}
-					zIndex={Z_INDEX_LEVEL.LAYER_THREE}
+					zIndex={Z_INDEX_LEVEL.LAYER_TOP}
 				/>
 			)}
 		</Dialog>
