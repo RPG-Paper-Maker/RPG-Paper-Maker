@@ -1901,6 +1901,7 @@
 	"message.weakened": "¡[target] está debilitado!",
 	"message.broken": "¡[target] está roto!",
 	"move.camera.on.block.view": "Mover vista bloque cámara",
+	"caterpillar": "Oruga",
 	"caterpillar.max.party.members": "Máx. miembros del grupo a mostrar (oruga)",
 	"caterpillar.first.index": "Índice inicial de la oruga de miembros del grupo",
 	"caterpillar.offset": "Desplazamiento de seguidores en cadena (espacio vacío)",

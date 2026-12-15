@@ -1901,6 +1901,7 @@
 	"message.weakened": "[target] está enfraquecido!",
 	"message.broken": "[target] está quebrado!",
 	"move.camera.on.block.view": "Mover câmera com bloqueio de visão",
+	"caterpillar": "Lagarta",
 	"caterpillar.max.party.members": "Máximo de membros do grupo a exibir (lagarta)",
 	"caterpillar.first.index": "Índice inicial dos membros do grupo na lagarta",
 	"caterpillar.offset": "Deslocamento dos seguidores em lagarta (espaço vazio)",

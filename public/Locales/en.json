@@ -1907,6 +1907,7 @@
 	"message.weakened": "[target] weakened!",
 	"message.broken": "[target] broken!",
 	"move.camera.on.block.view": "Move camera on block view",
+	"caterpillar": "Caterpillar",
 	"caterpillar.max.party.members": "Max party members to show (caterpillar)",
 	"caterpillar.first.index": "Party members caterpillar first index",
 	"caterpillar.offset": "Caterpillar followers offset (empty space)",

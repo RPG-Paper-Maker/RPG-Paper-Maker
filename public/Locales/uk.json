@@ -1901,6 +1901,7 @@
 	"message.weakened": "[target] ослаблена!",
 	"message.broken": "[target] зламана!",
 	"move.camera.on.block.view": "Перемістити блок камери",
+	"caterpillar": "Гусениця",
 	"caterpillar.max.party.members": "Макс. членів групи для відображення (гусениця)",
 	"caterpillar.first.index": "Перший індекс гусениці членів групи",
 	"caterpillar.offset": "Зсув персонажів, що йдуть слідом (порожній простір)",

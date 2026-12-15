@@ -24,7 +24,6 @@ import Checkbox from '../../Checkbox';
 import Dropdown from '../../Dropdown';
 import DynamicValueSelector from '../../DynamicValueSelector';
 import Flex from '../../Flex';
-import Form, { Label, Value } from '../../Form';
 import Groupbox from '../../Groupbox';
 import InputLocalization from '../../InputLocalization';
 import InputNumber from '../../InputNumber';
@@ -403,6 +402,10 @@ const PanelSystem = forwardRef((props, ref) => {
 									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER_DECIMAL}
 								/>
 							</Flex>
+						</Flex>
+					</Groupbox>
+					<Groupbox title={t('caterpillar')}>
+						<Flex column spacedLarge>
 							<Flex column spaced>
 								<Flex spaced centerV>
 									<div>{t('caterpillar.max.party.members')}:</div>
@@ -440,64 +443,71 @@ const PanelSystem = forwardRef((props, ref) => {
 					<Groupbox
 						title={
 							<Flex spaced centerV>
-								{t('when.view.blocked')}
+								{t('show.hero.silhouette')}
 								<TooltipInformation text={t('tooltip.when.view.blocked')} />
 							</Flex>
 						}
 					>
 						<Flex column spacedLarge>
 							<Flex column spaced>
-								<div>{t('show.hero.silhouette')}:</div>
+								<div>{t('activated')}:</div>
 								<DynamicValueSelector
 									value={silhouetteOnBlockView}
 									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.SWITCH}
 								/>
-								<Flex column spaced className='indent'>
-									<Form>
-										<Label>{t('color.id')}</Label>
-										<Value>
-											<DynamicValueSelector
-												value={silhouetteColorID}
-												optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.DATABASE}
-												databaseOptions={Project.current!.systems.colors}
-											/>
-										</Value>
-										<Label>{t('opacity')}</Label>
-										<Value>
-											<DynamicValueSelector
-												value={silhouetteOpacity}
-												optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER_DECIMAL}
-												min={0}
-												max={1}
-											/>
-										</Value>
-									</Form>
-									<Checkbox isChecked={silhouetteFollowers} onChange={setSilhouetteFollowers}>
-										{t('silhouette.followers')}
-									</Checkbox>
-									<Checkbox isChecked={silhouetteMapObjects} onChange={setSilhouetteMapObjects}>
-										{t('silhouette.map.objects')}
-									</Checkbox>
-									<Flex spaced centerV>
-										<Checkbox isChecked={silhouetteMountains} onChange={setSilhouetteMountains}>
-											{t('silhouette.mountains')}
-										</Checkbox>
-										<TooltipInformation text={t('tooltip.silhouette.mountains')} />
-									</Flex>
-								</Flex>
 							</Flex>
 							<Flex column spaced>
-								<div>{t('move.camera.on.block.view')}:</div>
+								<div>{t('color.id')}:</div>
+								<DynamicValueSelector
+									value={silhouetteColorID}
+									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.DATABASE}
+									databaseOptions={Project.current!.systems.colors}
+								/>
+							</Flex>
+							<Flex column spaced>
+								<div>{t('opacity')}:</div>
+								<DynamicValueSelector
+									value={silhouetteOpacity}
+									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER_DECIMAL}
+									min={0}
+									max={1}
+								/>
+							</Flex>
+							<Checkbox isChecked={silhouetteFollowers} onChange={setSilhouetteFollowers}>
+								{t('silhouette.followers')}
+							</Checkbox>
+							<Checkbox isChecked={silhouetteMapObjects} onChange={setSilhouetteMapObjects}>
+								{t('silhouette.map.objects')}
+							</Checkbox>
+							<Flex spaced centerV>
+								<Checkbox isChecked={silhouetteMountains} onChange={setSilhouetteMountains}>
+									{t('silhouette.mountains')}
+								</Checkbox>
+								<TooltipInformation text={t('tooltip.silhouette.mountains')} />
+							</Flex>
+						</Flex>
+					</Groupbox>
+					<Groupbox
+						title={
+							<Flex spaced centerV>
+								{t('move.camera.on.block.view')}
+								<TooltipInformation text={t('tooltip.when.view.blocked')} />
+							</Flex>
+						}
+					>
+						<Flex column spacedLarge>
+							<Flex column spaced>
+								<div>{t('activated')}:</div>
 								<DynamicValueSelector
 									value={moveCameraOnBlockView}
 									optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.SWITCH}
 								/>
-								<Flex spaced centerV className='indent'>
-									<Checkbox isChecked={moveCameraOnlyWalls} onChange={setMoveCameraOnlyWalls}>
-										{t('move.camera.only.walls')}
-									</Checkbox>
-									<TooltipInformation text={t('tooltip.move.camera.only.walls')} />
-								</Flex>
+							</Flex>
+							<Flex spaced centerV>
+								<Checkbox isChecked={moveCameraOnlyWalls} onChange={setMoveCameraOnlyWalls}>
+									{t('move.camera.only.walls')}
+								</Checkbox>
+								<TooltipInformation text={t('tooltip.move.camera.only.walls')} />
 							</Flex>
 						</Flex>
 					</Groupbox>

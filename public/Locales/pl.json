@@ -1901,6 +1901,7 @@
 	"message.weakened": "[target] posiada stan słabość!",
 	"message.broken": "[target] posiada stan depresja!",
 	"move.camera.on.block.view": "Przysuń kamerę do obiektów blokad",
+	"caterpillar": "Gąsienica",
 	"caterpillar.max.party.members": "Maks. członków drużyny do pokazania (gąsienica)",
 	"caterpillar.first.index": "Indeks startowy gąsienicy członków drużyny",
 	"caterpillar.offset": "Przesunięcie podążających postaci (pusta przestrzeń)",

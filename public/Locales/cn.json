@@ -1902,6 +1902,7 @@
 	"message.weakened": "[target] 变虚弱了！",
 	"message.broken": "[target] 崩溃了！",
 	"move.camera.on.block.view": "遮挡视图时移动摄像机",
+	"caterpillar": "毛毛虫",
 	"caterpillar.max.party.members": "显示的最大队伍成员数（毛毛虫）",
 	"caterpillar.first.index": "队伍成员毛毛虫起始索引",
 	"caterpillar.offset": "队列跟随者偏移（空白间距）",

@@ -1901,6 +1901,7 @@
 	"message.weakened": "[target] ist geschwächt!",
 	"message.broken": "[target] ist kaputt!",
 	"move.camera.on.block.view": "Kamerablockansicht verschieben",
+	"caterpillar": "Raupe",
 	"caterpillar.max.party.members": "Max. Gruppenmitglieder anzeigen (Raupe)",
 	"caterpillar.first.index": "Erster Index der Raupe der Gruppenmitglieder",
 	"caterpillar.offset": "Versatz der Raupenfolger (Leerraum)",

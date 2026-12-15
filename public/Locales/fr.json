@@ -1901,6 +1901,7 @@
 	"message.weakened": "[target] est affaibli !",
 	"message.broken": "[target] est cassé !",
 	"move.camera.on.block.view": "Bouger caméra blocage vue",
+	"caterpillar": "Chenille",
 	"caterpillar.max.party.members": "Membres max du groupe à afficher (chenille)",
 	"caterpillar.first.index": "Index de départ de la chenille des membres du groupe",
 	"caterpillar.offset": "Décalage des suiveurs (espace vide)",

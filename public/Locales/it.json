@@ -1901,6 +1901,7 @@
 	"message.weakened": "[target] è indebolito!",
 	"message.broken": "[target] è fiaccato!",
 	"move.camera.on.block.view": "Muovi camera su vista blocco",
+	"caterpillar": "Bruco",
 	"caterpillar.max.party.members": "Membri massimi del gruppo da mostrare (bruco)",
 	"caterpillar.first.index": "Indice iniziale del bruco dei membri del gruppo",
 	"caterpillar.offset": "Offset dei seguaci a bruco (spazio vuoto)",

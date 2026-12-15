@@ -1901,6 +1901,7 @@
 	"message.weakened": "[target] は弱体化した！",
 	"message.broken": "[target] は虚弱状態になった！",
 	"move.camera.on.block.view": "視界遮蔽時にカメラを移動",
+	"caterpillar": "キャタピラー",
 	"caterpillar.max.party.members": "表示するパーティメンバーの最大数（キャタピラー）",
 	"caterpillar.first.index": "パーティメンバーキャタピラーの最初のインデックス",
 	"caterpillar.offset": "隊列フォロワーのオフセット（空白）",

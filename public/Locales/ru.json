@@ -1901,6 +1901,7 @@
 	"message.weakened": "[target] ослаблен!",
 	"message.broken": "[target] сломан!",
 	"move.camera.on.block.view": "Переместить вид блока камеры",
+	"caterpillar": "Гусеница",
 	"caterpillar.max.party.members": "Макс. членов группы для отображения (гусеница)",
 	"caterpillar.first.index": "Первый индекс гусеницы членов группы",
 	"caterpillar.offset": "Смещение следующих персонажей (пустое пространство)",

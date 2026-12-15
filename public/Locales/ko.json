@@ -1902,6 +1902,7 @@
 	"message.weakened": "[target]이(가) 약화되었습니다!",
 	"message.broken": "[target]이(가) 무너졌습니다!",
 	"move.camera.on.block.view": "블록 뷰로 카메라 이동",
+	"caterpillar": "캐터필러",
 	"caterpillar.max.party.members": "표시할 최대 파티 멤버 수 (캐터필러)",
 	"caterpillar.first.index": "파티 멤버 캐터필러 첫 번째 인덱스",
 	"caterpillar.offset": "일렬 추종자 오프셋(빈 공간)",
