@@ -16,7 +16,7 @@ class WaitAsyncOperation extends EventCommand.Base
 		this.asyncFinished = false;
 	}
 
-	update(currentState)
+	update()
 	{
 		return this.asyncFinished;
 	}
@@ -105,9 +105,9 @@ Manager.Plugins.registerCommand(pluginName, "Pause", (id) =>
 	audioList[id].pause();
 });
 
-Manager.Plugins.registerCommand(pluginName, "Seek", (id, minute, second) =>
+Manager.Plugins.registerCommand(pluginName, "Seek", (id, seconds) =>
 {
-	audioList[id].seek((minute * 60 + second) % audioList[id].duration());
+	audioList[id].seek(seconds % audioList[id].duration());
 });
 
 Manager.Plugins.registerCommand(pluginName, "Fade", (id, from, to, duration) =>

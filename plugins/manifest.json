@@ -206,14 +206,6 @@
             ]
         },
         {
-            "name": "True jump",
-            "files": [
-                "code.js",
-                "details.json",
-                "LICENSE"
-            ]
-        },
-        {
             "name": "Waterfall",
             "files": [
                 "code.js",
@@ -235,13 +227,6 @@
                         "noise.jpg"
                     ]
                 }
-            ]
-        },
-        {
-            "name": "XRay on block",
-            "files": [
-                "code.js",
-                "details.json"
             ]
         }
     ],
