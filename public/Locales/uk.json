@@ -48,6 +48,7 @@
 	"debug.options": "Налаштування для налагодження",
 	"general.options": "Загальні налаштування",
 	"live.preview": "Попередній перегляд команди у реальному часі",
+	"show.command.line.numbers": "Показувати номери рядків команд",
 	"advanced.shadows.setting": "Розширені тіні",
 	"advanced.shadows.setting.description": "Кольорові й чіткіші тіні (потужний GPU)",
 	"show.hide.grid": "Сітка",

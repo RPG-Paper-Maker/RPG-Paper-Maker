@@ -57,6 +57,7 @@ type Props = {
 	doNotShowID?: boolean;
 	showEditName?: boolean;
 	multipleLevels?: boolean;
+	showLineNumbers?: boolean;
 	contextMenuItems?: (CONTEXT_MENU_ITEM_KIND | MenuItemType)[];
 	defaultSelectedID?: number;
 	onSelectedItem?: (node: Node | null, isClick: boolean) => void;
@@ -126,6 +127,7 @@ function Tree({
 	doNotShowID = false,
 	showEditName = false,
 	multipleLevels = false,
+	showLineNumbers = false,
 	contextMenuItems,
 	defaultSelectedID,
 	onSelectedItem,
@@ -1056,6 +1058,15 @@ function Tree({
 	}, [list, isFocused, currentSelectedItemNode, setCurrentSelectedItemNode]);
 
 	const headers = constructorType.getTreeHeader();
+	const lineNumbers = new Map<Node, number>();
+
+	const updateLineNumbers = (nodes: Node[], line = 0): number => {
+		for (const node of nodes) {
+			lineNumbers.set(node, ++line);
+			line = updateLineNumbers(node.children, line);
+		}
+		return line;
+	};
 
 	const getTreeItems = (
 		nodes: Node[],
@@ -1128,6 +1139,7 @@ function Tree({
 						tooltip={getTooltip?.(node)}
 						text={getText?.(node)}
 						rowActions={disabled ? undefined : rowActions}
+						lineNumber={showLineNumbers ? lineNumbers.get(node) : undefined}
 					/>
 				</div>,
 			);
@@ -1159,7 +1171,11 @@ function Tree({
 						<div
 							key={byIndex ? `children-${index}-${level}` : `children-${node.content.id}`}
 							className='treeChildrenGroup'
-							style={{ '--tree-indent': `${5 + level * 15 + 8}px` } as CSSProperties}
+							style={
+								{
+									'--tree-indent': `calc(var(--tree-gutter, 0px) + ${5 + level * 15 + 8}px)`,
+								} as CSSProperties
+							}
 						>
 							{childItems}
 						</div>,
@@ -1187,6 +1203,7 @@ function Tree({
 						onDrop={!disabled ? handleDrop : undefined}
 						hideCheck={hideCheck}
 						hideTooltip={hideTooltip}
+						lineNumber={showLineNumbers ? null : undefined}
 					/>
 				</div>,
 			);
@@ -1217,6 +1234,10 @@ function Tree({
 	const getItems = () => {
 		const items: ReactNode[] = [];
 		resetPreviousLinks(list);
+		lineNumbers.clear();
+		if (showLineNumbers) {
+			updateLineNumbers(list);
+		}
 		getTreeItems(list, items);
 		return items;
 	};
@@ -1410,6 +1431,7 @@ function Tree({
 							zeroHeightNoMobile: scrollable,
 							focused: isFocused,
 							rowActionsTree: !!rowActions,
+							lineNumbersTree: showLineNumbers,
 						},
 						'tree',
 					)}

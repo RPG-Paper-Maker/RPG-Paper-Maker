@@ -18,6 +18,7 @@ const SettingsSlice = createSlice({
 		theme: 'darkTheme',
 		engineFontSize: 12,
 		livePreview: true,
+		showCommandLineNumbers: true,
 	},
 	reducers: {
 		setTheme(state, action: PayloadAction<string>) {
@@ -29,8 +30,11 @@ const SettingsSlice = createSlice({
 		setLivePreview(state, action: PayloadAction<boolean>) {
 			state.livePreview = action.payload;
 		},
+		setShowCommandLineNumbers(state, action: PayloadAction<boolean>) {
+			state.showCommandLineNumbers = action.payload;
+		},
 	},
 });
 
-export const { setTheme, setEngineFontSize, setLivePreview } = SettingsSlice.actions;
+export const { setTheme, setEngineFontSize, setLivePreview, setShowCommandLineNumbers } = SettingsSlice.actions;
 export const SettingsReducer = SettingsSlice.reducer;

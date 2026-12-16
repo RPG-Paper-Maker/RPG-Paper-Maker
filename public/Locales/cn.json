@@ -48,6 +48,7 @@
 	"debug.options": "调试选项",
 	"general.options": "通用选项",
 	"live.preview": "命令实时预览",
+	"show.command.line.numbers": "显示命令行号",
 	"advanced.shadows.setting": "高级阴影",
 	"advanced.shadows.setting.description": "彩色且更清晰的阴影（需要强力显卡）",
 	"show.hide.grid": "网格",

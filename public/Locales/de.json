@@ -48,6 +48,7 @@
 	"debug.options": "Debug-Einstellungen",
 	"general.options": "Programm Einstellungen",
 	"live.preview": "Live-Befehlsvorschau",
+	"show.command.line.numbers": "Zeilennummern der Befehle anzeigen",
 	"advanced.shadows.setting": "Erweiterte Schatten",
 	"advanced.shadows.setting.description": "Farbige, schärfere Schatten (starke GPU)",
 	"show.hide.grid": "Raster",

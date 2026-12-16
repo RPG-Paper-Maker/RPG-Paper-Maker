@@ -10,6 +10,7 @@
 */
 
 .treeItem {
+	position: relative;
 	display: flex;
 	gap: 5px;
 	align-items: center;
@@ -19,6 +20,23 @@
 	svg {
 		align-self: self-start;
 		margin-top: 3px;
+	}
+
+	.treeItemLine {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		box-sizing: border-box;
+		width: calc(var(--tree-gutter) - 4px);
+		padding-right: 5px;
+		border-right: 1px solid var(--lighter-bg-color);
+		font-size: 0.85em;
+		font-variant-numeric: tabular-nums;
+		color: color-mix(in srgb, currentColor 50%, transparent);
 	}
 
 	.treeItemActions {
@@ -86,6 +104,10 @@
 }
 
 .tree {
+	&.lineNumbersTree {
+		--tree-gutter: 36px;
+	}
+
 	&:not(.disabled) {
 		.treeItem {
 			cursor: pointer;

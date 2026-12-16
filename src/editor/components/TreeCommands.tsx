@@ -11,10 +11,12 @@
 
 import { isValidElement, ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import { FaPlay, FaSlidersH } from 'react-icons/fa';
 import { ArrayUtils, EVENT_COMMAND_KIND } from '../common';
 import { Node } from '../core/Node';
 import { Model } from '../Editor';
+import { RootState } from '../store';
 import Tree from './Tree';
 
 type Props = {
@@ -48,6 +50,7 @@ const getTextContent = (node: ReactNode): string[] => {
 
 function TreeCommands({ list, onListUpdated, disabled, onPlayCommand, onSelectCommand, onLivePreviewCommand }: Props) {
 	const { t } = useTranslation();
+	const showCommandLineNumbers = useSelector((state: RootState) => state.settings.showCommandLineNumbers);
 
 	const canPlayCommand = (node: Node) =>
 		node.content.id > 0 && !KINDS_WITHOUT_PLAY.includes((node.content as Model.MapObjectCommand).kind);
@@ -225,6 +228,7 @@ function TreeCommands({ list, onListUpdated, disabled, onPlayCommand, onSelectCo
 			deselectable={!!onSelectCommand}
 			disabled={disabled}
 			multipleLevels
+			showLineNumbers={showCommandLineNumbers}
 			canBeEmpty
 			scrollable
 			multipleSelection

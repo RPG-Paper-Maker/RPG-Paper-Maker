@@ -15,7 +15,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Constants } from '../../common';
 import { EngineSettings } from '../../data';
 import { Model } from '../../Editor';
-import { RootState, setEngineFontSize, setLivePreview, setTheme } from '../../store';
+import { RootState, setEngineFontSize, setLivePreview, setShowCommandLineNumbers, setTheme } from '../../store';
 import Checkbox from '../Checkbox';
 import Dropdown from '../Dropdown';
 import Flex from '../Flex';
@@ -38,6 +38,7 @@ function DialogGeneralOptions({ setIsOpen }: Props) {
 	const theme = useSelector((state: RootState) => state.settings.theme);
 	const engineFontSize = useSelector((state: RootState) => state.settings.engineFontSize);
 	const livePreview = useSelector((state: RootState) => state.settings.livePreview);
+	const showCommandLineNumbers = useSelector((state: RootState) => state.settings.showCommandLineNumbers);
 
 	const dispatch = useDispatch();
 
@@ -55,11 +56,16 @@ function DialogGeneralOptions({ setIsOpen }: Props) {
 		dispatch(setLivePreview(v));
 	};
 
+	const handleChangeShowCommandLineNumbers = (v: boolean) => {
+		dispatch(setShowCommandLineNumbers(v));
+	};
+
 	const handleAccept = async () => {
 		setIsLoading(true);
 		EngineSettings.current!.theme = themeID;
 		EngineSettings.current!.engineFontSize = engineFontSize;
 		EngineSettings.current!.livePreview = livePreview;
+		EngineSettings.current!.showCommandLineNumbers = showCommandLineNumbers;
 		EngineSettings.current!.updaterType = updaterType;
 		EngineSettings.current!.getUnstableVersions = getUnstableVersions;
 		await EngineSettings.current!.save();
@@ -70,6 +76,7 @@ function DialogGeneralOptions({ setIsOpen }: Props) {
 		handleChangeTheme(EngineSettings.current!.theme);
 		dispatch(setEngineFontSize(EngineSettings.current!.engineFontSize));
 		handleChangeLivePreview(EngineSettings.current!.livePreview);
+		handleChangeShowCommandLineNumbers(EngineSettings.current!.showCommandLineNumbers);
 		setIsOpen(false);
 	};
 
@@ -106,6 +113,10 @@ function DialogGeneralOptions({ setIsOpen }: Props) {
 						<Label>{t('live.preview')}</Label>
 						<Value>
 							<Checkbox isChecked={livePreview} onChange={handleChangeLivePreview} />
+						</Value>
+						<Label>{t('show.command.line.numbers')}</Label>
+						<Value>
+							<Checkbox isChecked={showCommandLineNumbers} onChange={handleChangeShowCommandLineNumbers} />
 						</Value>
 						{Constants.IS_DESKTOP && (
 							<>

@@ -48,6 +48,7 @@
 	"debug.options": "Options de débogage",
 	"general.options": "Options générales",
 	"live.preview": "Aperçu en direct de la commande",
+	"show.command.line.numbers": "Afficher les numéros de ligne des commandes",
 	"advanced.shadows.setting": "Ombres avancées",
 	"advanced.shadows.setting.description": "Ombres colorées et plus nettes (GPU puissant)",
 	"show.hide.grid": "Grille",

@@ -48,6 +48,7 @@
 	"debug.options": "Opcje Debug",
 	"general.options": "Ustawienia ogólne",
 	"live.preview": "Podgląd polecenia na żywo",
+	"show.command.line.numbers": "Pokaż numery linii poleceń",
 	"advanced.shadows.setting": "Zaawansowane cienie",
 	"advanced.shadows.setting.description": "Kolorowe, ostrzejsze cienie (mocne GPU)",
 	"show.hide.grid": "Siatka",

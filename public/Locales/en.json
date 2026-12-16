@@ -48,6 +48,7 @@
 	"debug.options": "Debug options",
 	"general.options": "General options",
 	"live.preview": "Live preview command",
+	"show.command.line.numbers": "Show command line numbers",
 	"advanced.shadows.setting": "Advanced shadows",
 	"advanced.shadows.setting.description": "Colored, sharper shadows (strong GPU)",
 	"show.hide.grid": "Grid",

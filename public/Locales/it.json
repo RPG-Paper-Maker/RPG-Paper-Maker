@@ -48,6 +48,7 @@
 	"debug.options": "Opzioni di debug",
 	"general.options": "Opzioni generali",
 	"live.preview": "Anteprima comando dal vivo",
+	"show.command.line.numbers": "Mostra i numeri di riga dei comandi",
 	"advanced.shadows.setting": "Ombre avanzate",
 	"advanced.shadows.setting.description": "Ombre colorate e più nitide (GPU potente)",
 	"show.hide.grid": "Griglia",

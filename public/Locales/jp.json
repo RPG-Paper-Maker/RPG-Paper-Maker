@@ -48,6 +48,7 @@
 	"debug.options": "デバッグオプション",
 	"general.options": "全般オプション",
 	"live.preview": "コマンドのライブプレビュー",
+	"show.command.line.numbers": "コマンドの行番号を表示",
 	"advanced.shadows.setting": "高度な影",
 	"advanced.shadows.setting.description": "色付きでシャープな影（高性能GPU）",
 	"show.hide.grid": "グリッド",

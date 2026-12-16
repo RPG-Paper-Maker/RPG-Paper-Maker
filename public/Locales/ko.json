@@ -48,6 +48,7 @@
 	"debug.options": "디버그 옵션",
 	"general.options": "일반 옵션",
 	"live.preview": "명령 실시간 미리보기",
+	"show.command.line.numbers": "명령 줄 번호 표시",
 	"advanced.shadows.setting": "고급 그림자",
 	"advanced.shadows.setting.description": "색상이 있는 선명한 그림자 (고성능 GPU)",
 	"show.hide.grid": "그리드",

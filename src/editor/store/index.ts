@@ -62,7 +62,13 @@ import {
 	setProjects,
 	showWarning,
 } from './slices/ProjectsReducer';
-import { setEngineFontSize, setLivePreview, setTheme, SettingsReducer } from './slices/SettingsReducer';
+import {
+	setEngineFontSize,
+	setLivePreview,
+	setShowCommandLineNumbers,
+	setTheme,
+	SettingsReducer,
+} from './slices/SettingsReducer';
 import {
 	setMapObjectDialogOpen,
 	setMapStartupReactionsOpen,
@@ -166,6 +172,7 @@ export {
 	setSpecialElementsGridView,
 	setEngineFontSize,
 	setLivePreview,
+	setShowCommandLineNumbers,
 	setTheme,
 	setUndoRedoIndex,
 	setUndoRedoLength,

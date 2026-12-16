@@ -47,6 +47,7 @@ type Props = {
 	tooltip?: string;
 	text?: ReactNode;
 	rowActions?: TreeRowAction[];
+	lineNumber?: number | null;
 };
 
 function TreeItem({
@@ -69,6 +70,7 @@ function TreeItem({
 	tooltip,
 	text,
 	rowActions,
+	lineNumber,
 }: Props) {
 	const [expanded, setExpanded] = useState(node.expanded);
 	const [isChecked, setIsChecked] = useState((node.content as Model.Checkable).checked ?? false);
@@ -135,7 +137,10 @@ function TreeItem({
 	return (
 		<div
 			className={Utils.getClassName({ selected }, 'treeItem noSelectText')}
-			style={{ paddingLeft: `${5 + level * 15}px`, opacity: isCutSource || node.isPreview ? 0.5 : 1 }}
+			style={{
+				paddingLeft: `calc(var(--tree-gutter, 0px) + ${5 + level * 15}px)`,
+				opacity: isCutSource || node.isPreview ? 0.5 : 1,
+			}}
 			onMouseDown={handleMouseDown}
 			onDragStart={(event: React.DragEvent) => onDragStart?.(event, node)}
 			onDragEnd={onDragEnd}
@@ -144,6 +149,7 @@ function TreeItem({
 			onDrop={(event: React.DragEvent) => onDrop?.(event, node)}
 			draggable={draggable}
 		>
+			{lineNumber !== undefined && <span className='treeItemLine'>{lineNumber ?? ''}</span>}
 			{isCheckable && <Checkbox isChecked={isChecked} onChange={handleCheck} />}
 			{node.canExpand() &&
 				(expanded ? (

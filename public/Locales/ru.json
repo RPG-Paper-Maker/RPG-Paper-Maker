@@ -48,6 +48,7 @@
 	"debug.options": "Настройки отладки",
 	"general.options": "Общие настройки",
 	"live.preview": "Предпросмотр команды в реальном времени",
+	"show.command.line.numbers": "Показывать номера строк команд",
 	"advanced.shadows.setting": "Расширенные тени",
 	"advanced.shadows.setting.description": "Цветные и чёткие тени (мощный GPU)",
 	"show.hide.grid": "Сетка",

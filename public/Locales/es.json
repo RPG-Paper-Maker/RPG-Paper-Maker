@@ -48,6 +48,7 @@
 	"debug.options": "Opciones de debug",
 	"general.options": "Opciones generales",
 	"live.preview": "Vista previa del comando en directo",
+	"show.command.line.numbers": "Mostrar números de línea de los comandos",
 	"advanced.shadows.setting": "Sombras avanzadas",
 	"advanced.shadows.setting.description": "Sombras de color más nítidas (GPU potente)",
 	"show.hide.grid": "Cuadrícula",
