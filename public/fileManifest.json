@@ -814,6 +814,7 @@
       "Graphic": {
         "files": [
           "Base.ts",
+          "DebugLine.ts",
           "Equip.ts",
           "EquipStats.ts",
           "index.ts",
@@ -843,12 +844,14 @@
       "Manager": {
         "files": [
           "Collisions.ts",
+          "Debug.ts",
           "Events.ts",
           "GL.ts",
           "index.ts",
           "Plugins.ts",
           "Profiler.ts",
           "ShadowTint.ts",
+          "Silhouette.ts",
           "Songs.ts",
           "Stack.ts",
           "Videos.ts"
@@ -944,6 +947,7 @@
           "BattleVictory.ts",
           "ChangeLanguage.ts",
           "Confirm.ts",
+          "Debug.ts",
           "GameOver.ts",
           "index.ts",
           "KeyboardAssign.ts",
