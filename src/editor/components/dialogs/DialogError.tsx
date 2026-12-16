@@ -120,7 +120,7 @@ function DialogError() {
 		: engineUpdate
 			? t('error.dialog.outdated', engineUpdate)
 			: null;
-	const isWarningShown = !!warning && !isUpdateWarningAcknowledged;
+	const isWarningShown = isRestartRequired || (!!warning && !isUpdateWarningAcknowledged);
 
 	const sendErrorReport = async () => {
 		setSendStatus(null);
@@ -229,7 +229,7 @@ function DialogError() {
 				title={t(isBugReport ? 'bug.report.dialog.title' : 'error.dialog.title')}
 				footer={
 					isWarningShown ? (
-						<FooterOK onOK={() => setIsUpdateWarningAcknowledged(true)} />
+						<FooterOK onOK={isRestartRequired ? handleClose : () => setIsUpdateWarningAcknowledged(true)} />
 					) : undefined
 				}
 				onClose={handleClose}
