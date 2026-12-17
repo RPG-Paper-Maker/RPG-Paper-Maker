@@ -16,6 +16,7 @@ import {
 	ANIMATION_POSITION_KIND,
 	ArrayUtils,
 	Constants,
+	DYNAMIC_VALUE_KIND,
 	KEY,
 	Mathf,
 	PICTURE_KIND,
@@ -334,6 +335,10 @@ function AnimationPreviewer({
 								const howl = new Howl({
 									src: [path],
 									html5: true,
+									volume:
+										(effect.se.volume.kind === DYNAMIC_VALUE_KIND.NUMBER
+											? (effect.se.volume.value as number)
+											: 100) / 100,
 								});
 								effects.push(howl);
 							}
