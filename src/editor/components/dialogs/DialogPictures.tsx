@@ -440,6 +440,9 @@ function DialogPictures({
 						/>,
 					);
 				case PICTURE_KIND.TILESETS:
+					if (!onAcceptSelection) {
+						return <TexturePreviewer texture={path} base64={!selectedPicture.isBR} />;
+					}
 					return (
 						<TextureSquareSelector
 							texture={path}
