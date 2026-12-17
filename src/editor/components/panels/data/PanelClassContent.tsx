@@ -104,7 +104,7 @@ function PanelClassContent({ selectedClass, upperClass, disabled = false }: Prop
 		const experienceTable = selectedClass!.experienceTable;
 		const expList: string[][] = new Array(finalLevel - initialLevel);
 		const pow = 2.4 + experienceInflation / 100;
-		for (let i = 1; i < finalLevel; i++) {
+		for (let i = 1; i <= finalLevel - initialLevel; i++) {
 			const line = new Array(2);
 			const lv = initialLevel + i - 1;
 			const expTable = experienceTable.find((kv) => kv.k === lv);
@@ -144,11 +144,12 @@ function PanelClassContent({ selectedClass, upperClass, disabled = false }: Prop
 		setExperienceToNextLevelValues([...values]);
 		setExperienceTotalValues(getTotalExperienceList(values));
 		if (selectedClass) {
-			const element = selectedClass.experienceTable.find(({ k }) => k === row + 1);
+			const level = initialLevel + row;
+			const element = selectedClass.experienceTable.find(({ k }) => k === level);
 			if (element) {
 				element.v = Number(values[row][column]);
 			} else {
-				selectedClass.experienceTable.push({ k: row + 1, v: Number(values[row][column]) });
+				selectedClass.experienceTable.push({ k: level, v: Number(values[row][column]) });
 			}
 		}
 	};

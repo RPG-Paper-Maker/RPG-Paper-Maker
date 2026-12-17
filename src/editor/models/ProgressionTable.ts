@@ -142,19 +142,15 @@ class ProgressionTable extends Base {
 		const end = this.finalValue.getFixNumberValue();
 		const change = end - start;
 		const duration = finalLevel - initialLevel;
-		const values: string[][] = new Array(duration + 1);
-		for (let i = 0; i < finalLevel; i++) {
-			const line = new Array(2);
-			line[0] = '' + (initialLevel + i);
-			let result: number;
-			const tableValue = this.table.find(({ k }) => k === initialLevel + i);
-			if (tableValue) {
-				result = tableValue.v as number;
-			} else {
-				result = ProgressionTable.easing(this.equation, i, change, duration, start);
-			}
-			line[1] = '' + result;
-			values[i] = line;
+		const length = Math.max(finalLevel - initialLevel + 1, 0);
+		const values: string[][] = new Array(length);
+		for (let i = 0; i < length; i++) {
+			const level = initialLevel + i;
+			const tableValue = this.table.find(({ k }) => k === level);
+			const result = tableValue
+				? (tableValue.v as number)
+				: ProgressionTable.easing(this.equation, i, change, duration, start);
+			values[i] = ['' + level, '' + result];
 		}
 		return values;
 	}

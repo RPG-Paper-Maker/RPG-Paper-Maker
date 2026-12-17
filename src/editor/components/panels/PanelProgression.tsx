@@ -70,11 +70,12 @@ function PanelProgression({ progression, randomVariation, disabled }: Props) {
 		if (column === 0 || !progression) {
 			return; // Do not allow to edit the first column (level)
 		}
-		const element = progression.table.find(({ k }) => k === row + 1);
+		const level = ProgressionTable.selectedClassInitialLevel + row;
+		const element = progression.table.find(({ k }) => k === level);
 		if (element) {
 			element.v = Number(values[row][column]);
 		} else {
-			progression.table.push({ k: row + 1, v: Number(values[row][column]) });
+			progression.table.push({ k: level, v: Number(values[row][column]) });
 		}
 		setTableValues([...values]);
 	};
