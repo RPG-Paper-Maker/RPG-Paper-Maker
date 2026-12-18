@@ -204,6 +204,7 @@ function Tree({
 	const [notExpandedItemsList, setNotExpandedItemsList] = useState<number[]>(defaultNotExpandedItemsList);
 	const [, setForceUpdate] = useState(false);
 	const [isOpenDialog, setIsOpenDialog] = useState(false);
+	const [nameInputKey, setNameInputKey] = useState(0);
 	const [newModel, setNewModel] = useState<Model.Base | null>(null);
 	const [draggedNode, setDraggedNode] = useState<Node | null>(null);
 	const pendingSingleSelectNode = useRef<Node | null>(null);
@@ -644,6 +645,8 @@ function Tree({
 		}
 		setNewModel(null);
 		setCurrentSelectedItemNode(node);
+		setCurrentName(node?.content.name ?? '');
+		setNameInputKey((value) => value + 1);
 		onSelectedItem?.(node, false);
 		onListUpdated?.();
 		handleSetFocus(true);
@@ -1455,6 +1458,7 @@ function Tree({
 						</div>
 						{isLocalization ? (
 							<InputLocalization
+								key={nameInputKey}
 								localization={currentSelectedItemNode?.content as Localization}
 								onUpdate={() => setForceUpdate((value) => !value)}
 								widthType={inputNameWidth}
