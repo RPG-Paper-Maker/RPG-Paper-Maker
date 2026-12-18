@@ -63,7 +63,7 @@ class Color extends Base {
 	}
 
 	getTHREEColor(): THREE.Color {
-		return new THREE.Color(this.red / 255, this.green / 255, this.blue / 255);
+		return new THREE.Color().setRGB(this.red / 255, this.green / 255, this.blue / 255, THREE.SRGBColorSpace);
 	}
 
 	read(json: JSONType, additionnalBinding: BindingType[] = []) {
