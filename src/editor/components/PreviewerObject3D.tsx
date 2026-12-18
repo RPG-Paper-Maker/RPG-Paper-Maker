@@ -175,8 +175,8 @@ function PreviewerObject3D({ sceneID, objectID, shape, triggerUpdate, setTrigger
 						Manager.GL.withNeutralScreenTone(() =>
 							Manager.GL.renderToDataURL(
 								[{ scene: scene.scene, camera: scene.camera.perspectiveCamera }],
-								300,
-								300,
+								Math.max(1, Math.round(canvasRect.width)),
+								Math.max(1, Math.round(canvasRect.height)),
 							),
 						),
 					);
