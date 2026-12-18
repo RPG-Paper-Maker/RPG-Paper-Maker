@@ -15,7 +15,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Constants } from '../../common';
 import { EngineSettings } from '../../data';
 import { Model } from '../../Editor';
-import { RootState, setEngineFontSize, setLivePreview, setShowCommandLineNumbers, setTheme } from '../../store';
+import {
+	RootState,
+	setEngineFontSize,
+	setInsertAboveSelection,
+	setLivePreview,
+	setShowCommandLineNumbers,
+	setTheme,
+} from '../../store';
 import Checkbox from '../Checkbox';
 import Dropdown from '../Dropdown';
 import Flex from '../Flex';
@@ -39,6 +46,7 @@ function DialogGeneralOptions({ setIsOpen }: Props) {
 	const engineFontSize = useSelector((state: RootState) => state.settings.engineFontSize);
 	const livePreview = useSelector((state: RootState) => state.settings.livePreview);
 	const showCommandLineNumbers = useSelector((state: RootState) => state.settings.showCommandLineNumbers);
+	const insertAboveSelection = useSelector((state: RootState) => state.settings.insertAboveSelection);
 
 	const dispatch = useDispatch();
 
@@ -60,12 +68,17 @@ function DialogGeneralOptions({ setIsOpen }: Props) {
 		dispatch(setShowCommandLineNumbers(v));
 	};
 
+	const handleChangeInsertAboveSelection = (v: boolean) => {
+		dispatch(setInsertAboveSelection(v));
+	};
+
 	const handleAccept = async () => {
 		setIsLoading(true);
 		EngineSettings.current!.theme = themeID;
 		EngineSettings.current!.engineFontSize = engineFontSize;
 		EngineSettings.current!.livePreview = livePreview;
 		EngineSettings.current!.showCommandLineNumbers = showCommandLineNumbers;
+		EngineSettings.current!.insertAboveSelection = insertAboveSelection;
 		EngineSettings.current!.updaterType = updaterType;
 		EngineSettings.current!.getUnstableVersions = getUnstableVersions;
 		await EngineSettings.current!.save();
@@ -77,6 +90,7 @@ function DialogGeneralOptions({ setIsOpen }: Props) {
 		dispatch(setEngineFontSize(EngineSettings.current!.engineFontSize));
 		handleChangeLivePreview(EngineSettings.current!.livePreview);
 		handleChangeShowCommandLineNumbers(EngineSettings.current!.showCommandLineNumbers);
+		handleChangeInsertAboveSelection(EngineSettings.current!.insertAboveSelection);
 		setIsOpen(false);
 	};
 
@@ -117,6 +131,10 @@ function DialogGeneralOptions({ setIsOpen }: Props) {
 						<Label>{t('show.command.line.numbers')}</Label>
 						<Value>
 							<Checkbox isChecked={showCommandLineNumbers} onChange={handleChangeShowCommandLineNumbers} />
+						</Value>
+						<Label>{t('insert.above.selection')}</Label>
+						<Value>
+							<Checkbox isChecked={insertAboveSelection} onChange={handleChangeInsertAboveSelection} />
 						</Value>
 						{Constants.IS_DESKTOP && (
 							<>

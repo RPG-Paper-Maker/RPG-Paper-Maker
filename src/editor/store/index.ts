@@ -64,6 +64,7 @@ import {
 } from './slices/ProjectsReducer';
 import {
 	setEngineFontSize,
+	setInsertAboveSelection,
 	setLivePreview,
 	setShowCommandLineNumbers,
 	setTheme,
@@ -171,6 +172,7 @@ export {
 	setSelectedPosition,
 	setSpecialElementsGridView,
 	setEngineFontSize,
+	setInsertAboveSelection,
 	setLivePreview,
 	setShowCommandLineNumbers,
 	setTheme,

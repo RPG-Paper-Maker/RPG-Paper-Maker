@@ -30,6 +30,7 @@ class EngineSettings extends Serializable {
 	public engineFontSize!: number;
 	public livePreview!: boolean;
 	public showCommandLineNumbers!: boolean;
+	public insertAboveSelection!: boolean;
 	public simulationDialogSpacePercent!: number;
 	public updaterType!: number;
 	public getUnstableVersions!: boolean;
@@ -48,6 +49,7 @@ class EngineSettings extends Serializable {
 		['engineFontSize', 'efs', 12, BINDING.NUMBER],
 		['livePreview', 'lp', true, BINDING.BOOLEAN],
 		['showCommandLineNumbers', 'scln', true, BINDING.BOOLEAN],
+		['insertAboveSelection', 'ias', true, BINDING.BOOLEAN],
 		['simulationDialogSpacePercent', 'sdp', 66.6667, BINDING.NUMBER],
 		['updaterType', 'ut', 1, BINDING.NUMBER],
 		['getUnstableVersions', 'guv', false, BINDING.BOOLEAN],

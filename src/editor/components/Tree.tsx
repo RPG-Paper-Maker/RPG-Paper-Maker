@@ -97,6 +97,7 @@ type Props = {
 	getTooltip?: (node: Node) => string;
 	getText?: (node: Node) => ReactNode;
 	getSelectionNode?: (node: Node) => Node;
+	keepSelectionOnInsert?: boolean;
 	onDialogLivePreview?: (node: Node, command: Model.MapObjectCommand | null, isNew: boolean) => void;
 	onDialogModelLivePreview?: (model: Model.Base | null, isNew: boolean) => void;
 	renderDialog?: (options: DIALOG_OPTIONS) => ReactNode;
@@ -166,6 +167,7 @@ function Tree({
 	getTooltip,
 	getText,
 	getSelectionNode,
+	keepSelectionOnInsert = false,
 	onDialogLivePreview,
 	onDialogModelLivePreview,
 	renderDialog,
@@ -215,6 +217,7 @@ function Tree({
 	const [isDialogUpdateIDOpen, setIsDialogUpdateIDOpen] = useState(false);
 
 	const copiedItems = useSelector((state: RootState) => state.projects.copiedItems);
+	const insertAboveSelection = useSelector((state: RootState) => state.settings.insertAboveSelection);
 
 	const selectedElementRef = useRef<HTMLDivElement>(null);
 
@@ -264,9 +267,32 @@ function Tree({
 		return 0;
 	};
 
+	const getInsertIndex = () => {
+		let index = getNewIndex();
+		if (!currentSelectedItemNode) {
+			return index;
+		}
+		if (!insertAboveSelection) {
+			return index + Math.max(1, currentSelectedItemNode.content.getSelectionNextIndexes());
+		}
+		const currentList = currentSelectedItemNode.parent?.children ?? list;
+		while (index > 0 && index < currentList.length && currentList[index].content.isFixedNode()) {
+			index--;
+		}
+		return index;
+	};
+
+	const isKeepingSelectionOnInsert = () => keepSelectionOnInsert && insertAboveSelection;
+
 	const isEmpty = byIndex ? getNewIndex() === list.length : (getNodeID() ?? -1) <= 0;
 
 	const isSelected = (id: number) => id === (byIndex ? getNewIndex() : getNodeID());
+
+	const isSelectedEmptyNode = (emptyNode: Node) =>
+		currentSelectedItemNode !== null &&
+		currentSelectedItemNode.content.id < 0 &&
+		currentSelectedItemNode.parent === emptyNode.parent &&
+		!(currentSelectedItemNode.parent?.children ?? list).includes(currentSelectedItemNode);
 
 	const scrollToSelectedElement = () => {
 		if (listRef.current && selectedElementRef.current) {
@@ -499,7 +525,7 @@ function Tree({
 				currentList[index].content.id = id;
 				setCurrentName(currentList[index].content.name);
 			} else {
-				index += Math.max(1, currentSelectedItemNode.content.getSelectionNextIndexes());
+				index = getInsertIndex();
 				for (const node of nodes) {
 					cloned = node.clone();
 					if (firstCloned === null) {
@@ -512,19 +538,52 @@ function Tree({
 					}
 					onPasteItem?.(cloned, node);
 				}
-				if (firstCloned) {
+				if (firstCloned && !isKeepingSelectionOnInsert()) {
 					setCurrentSelectedItemNode(firstCloned);
 					onSelectedItem?.(firstCloned, false);
 					setCurrentName(firstCloned.content.name);
 				}
 			}
 			pasteCutItem();
+			setForceUpdate((value) => !value);
 			onListUpdated?.();
 		}
 	};
 
+	const handlePasteOverStructure = () => {
+		const nodes = copiedItems!.values;
+		const selectedNode = currentSelectedItemNode!;
+		const currentList = selectedNode.parent?.children ?? list;
+		let index = currentList.indexOf(selectedNode);
+		for (const node of getCompleteNodes(selectedNode)) {
+			ArrayUtils.removeElement(currentList, node);
+			onDeleteItem?.(node);
+		}
+		let firstCloned: Node | null = null;
+		for (const node of nodes) {
+			const cloned = node.clone();
+			cloned.parent = selectedNode.parent;
+			ArrayUtils.insertAt(currentList, index++, cloned);
+			if (!doNotGenerateIDOnPaste) {
+				generateNewIDsToAllNodes(cloned);
+			}
+			onPasteItem?.(cloned, node);
+			firstCloned ??= cloned;
+		}
+		pasteCutItem();
+		setCurrentSelectedItemNode(firstCloned);
+		setCurrentName(firstCloned?.content.name ?? '');
+		setForceUpdate((value) => !value);
+		onListUpdated?.();
+		onSelectedItem?.(firstCloned, false);
+	};
+
 	const handlePasteOverItem = async () => {
 		if (currentSelectedItemNode && copiedItems) {
+			if (currentSelectedItemNode.content instanceof MapObjectCommand) {
+				handlePasteOverStructure();
+				return;
+			}
 			const nodes = copiedItems.values;
 			const currentList = currentSelectedItemNode.parent?.children ?? list;
 			const index = getNewIndex();
@@ -535,6 +594,7 @@ function Tree({
 			setCurrentName(currentList[index].content.name);
 			onPasteItem?.(currentList[index], nodes[0]);
 			pasteCutItem();
+			setForceUpdate((value) => !value);
 			onListUpdated?.();
 			onSelectedItem?.(currentList[index], false);
 		}
@@ -633,12 +693,12 @@ function Tree({
 		let node: Node | null = null;
 		if (model && currentSelectedItemNode) {
 			const currentList = currentSelectedItemNode.parent?.children ?? list;
-			node = Node.create(model);
-			node.parent = currentSelectedItemNode.parent;
-			const selectionIndexes = currentSelectedItemNode.content.getSelectionNextIndexes();
-			ArrayUtils.insertAt(currentList, getNewIndex() + Math.max(1, selectionIndexes), node);
-			onCreateItem?.(node);
-			onAccept?.(node, true);
+			const newNode = Node.create(model);
+			newNode.parent = currentSelectedItemNode.parent;
+			ArrayUtils.insertAt(currentList, getInsertIndex(), newNode);
+			onCreateItem?.(newNode);
+			onAccept?.(newNode, true);
+			node = isKeepingSelectionOnInsert() ? currentSelectedItemNode : newNode;
 		} else {
 			node = currentSelectedItemNode;
 			onAccept?.(node!, false);
@@ -726,35 +786,45 @@ function Tree({
 		return isMultiDrag() ? getCorrectSelectedNodes() : getCompleteNodes(draggedNode);
 	};
 
+	const canDropOnNode = (node: Node) => {
+		const draggedNodes = getDraggedNodes();
+		const isDraggedNode = byIndex
+			? draggedNodes.includes(node)
+			: draggedNodes.some((n) => n.content.id === node.content.id);
+		const isInsideAny = draggedNodes.some((n) => checkNodeInsideNode(n, node));
+		const isChildOfAny = draggedNodes.some((n) => Node.checkIDExists(n.children, node.content.id));
+		return !isDraggedNode && !isInsideAny && !isChildOfAny;
+	};
+
+	const getDropPosition = (
+		event: React.DragEvent,
+		node: Node,
+		onlyTop: boolean,
+	): 'dragOverTop' | 'dragOverBot' | 'dragOverComplete' => {
+		if (onlyTop) {
+			return 'dragOverTop';
+		}
+		const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+		const ratio = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0;
+		if (node.isFolder()) {
+			if (ratio < 0.25) {
+				return 'dragOverTop';
+			}
+			return ratio > 0.75 ? 'dragOverBot' : 'dragOverComplete';
+		}
+		return ratio < 0.5 ? 'dragOverTop' : 'dragOverBot';
+	};
+
 	const handleDragOver = async (event: React.DragEvent, node: Node, onlyTop = false) => {
 		event.preventDefault();
 		const target = event.currentTarget as HTMLElement;
 		if (draggedNode) {
-			event.dataTransfer.dropEffect = 'move';
-			const draggedNodes = getDraggedNodes();
-			const isDraggedNode = byIndex
-				? draggedNodes.includes(node)
-				: draggedNodes.some((n) => n.content.id === node.content.id);
-			const isInsideAny = draggedNodes.some((n) => checkNodeInsideNode(n, node));
-			const isChildOfAny = draggedNodes.some((n) => Node.checkIDExists(n.children, node.content.id));
-			if (!isDraggedNode && !isInsideAny && !isChildOfAny) {
-				removeDragDropClasses(target);
-				const rect = target.getBoundingClientRect();
-				const y = event.clientY - rect.top;
-				if (node.isFolder()) {
-					if ((!onlyTop && y < 5) || (onlyTop && y < 10)) {
-						target.classList.add('dragOverTop');
-					} else if (!onlyTop && y > 15) {
-						target.classList.add('dragOverBot');
-					} else if (!onlyTop) {
-						target.classList.add('dragOverComplete');
-					}
-				} else {
-					const isTop = y < 10;
-					if (!onlyTop || (onlyTop && isTop)) {
-						target.classList.add(`dragOver${isTop ? 'Top' : 'Bot'}`);
-					}
-				}
+			removeDragDropClasses(target);
+			if (canDropOnNode(node)) {
+				event.dataTransfer.dropEffect = 'move';
+				target.classList.add(getDropPosition(event, node, onlyTop));
+			} else {
+				event.dataTransfer.dropEffect = 'none';
 			}
 		} else {
 			event.dataTransfer.dropEffect = 'none';
@@ -763,50 +833,44 @@ function Tree({
 	};
 
 	const handleDragLeave = (event: React.DragEvent) => {
-		removeDragDropClasses(event.currentTarget as HTMLElement);
+		const target = event.currentTarget as HTMLElement;
+		const related = event.relatedTarget;
+		if (related instanceof globalThis.Node && target.contains(related)) {
+			return;
+		}
+		removeDragDropClasses(target);
 	};
 
-	const handleDrop = async (event: React.DragEvent, node: Node) => {
+	const handleDrop = async (event: React.DragEvent, node: Node, onlyTop = false) => {
 		event.preventDefault();
+		const target = event.currentTarget as HTMLElement;
+		removeDragDropClasses(target);
 		if (draggedNode) {
-			const target = event.currentTarget as HTMLElement;
-			const nodesToMove = getDraggedNodes();
-			const isDraggedNode = nodesToMove.some((n) => (byIndex ? n === node : n.content.id === node.content.id));
-			const isInsideAny = nodesToMove.some((n) => checkNodeInsideNode(n, node));
-			if (
-				(!isDraggedNode && !isInsideAny && target.classList.contains('dragOverComplete')) ||
-				target.classList.contains('dragOverTop') ||
-				target.classList.contains('dragOverBot')
-			) {
-				// Remove all nodes from their current positions first
+			if (canDropOnNode(node)) {
+				const position = getDropPosition(event, node, onlyTop);
+				const nodesToMove = getDraggedNodes();
 				for (const n of nodesToMove) {
 					ArrayUtils.removeElement(n.parent?.children ?? list, n);
 				}
-				if (target.classList.contains('dragOverComplete')) {
+				if (position === 'dragOverComplete') {
 					for (const n of nodesToMove) {
 						node.children.push(n);
 						n.parent = node;
 					}
-				} else if (target.classList.contains('dragOverTop')) {
+				} else {
 					const dropList = node.parent?.children ?? list;
 					let index = dropList.indexOf(node);
 					if (index === -1) {
 						index = dropList.length;
+					} else if (position === 'dragOverBot') {
+						index++;
 					}
-					for (const n of nodesToMove) {
-						ArrayUtils.insertAt(dropList, index++, n);
-						n.parent = node.parent;
-					}
-				} else if (target.classList.contains('dragOverBot')) {
-					const dropList = node.parent?.children ?? list;
-					let index = dropList.indexOf(node) + 1;
 					for (const n of nodesToMove) {
 						ArrayUtils.insertAt(dropList, index++, n);
 						n.parent = node.parent;
 					}
 				}
 			}
-			removeDragDropClasses(target);
 			setDraggedNode(null);
 			await onDrop?.();
 			onListUpdated?.();
@@ -1132,7 +1196,11 @@ function Tree({
 						onDragLeave={
 							!disabled && node.draggable && !node.content.isFixedNode() ? handleDragLeave : undefined
 						}
-						onDrop={!disabled && node.draggable && !node.content.isFixedNode() ? handleDrop : undefined}
+						onDrop={
+							!disabled && node.draggable && !node.content.isFixedNode()
+								? (e, n) => handleDrop(e, n, byIndex || nbSelectionNextIndex > 0)
+								: undefined
+						}
 						draggable={!cannotDragDrop && node.draggable && !node.content.isFixedNode()}
 						headers={headers}
 						doNotShowID={doNotShowID}
@@ -1191,7 +1259,7 @@ function Tree({
 		if (canAddEmptyNode) {
 			const selected =
 				parentSelected ||
-				isSelected(byIndex ? nodes.length : emptyNode!.content.id) ||
+				(byIndex ? isSelected(nodes.length) : isSelectedEmptyNode(emptyNode!)) ||
 				additionalSelectedNodes.some((n) => n.content.id === emptyNode!.content.id);
 			items.push(
 				<div key={byIndex ? nodes.length : emptyNode!.content.id} ref={selected ? selectedElementRef : null}>
@@ -1203,7 +1271,7 @@ function Tree({
 						onMouseDown={handleMouseDownItem}
 						onDragOver={!disabled ? (e, n) => handleDragOver(e, n, true) : undefined}
 						onDragLeave={!disabled ? handleDragLeave : undefined}
-						onDrop={!disabled ? handleDrop : undefined}
+						onDrop={!disabled ? (e, n) => handleDrop(e, n, true) : undefined}
 						hideCheck={hideCheck}
 						hideTooltip={hideTooltip}
 						lineNumber={showLineNumbers ? null : undefined}
@@ -1220,7 +1288,7 @@ function Tree({
 					style={{ height: 0 }}
 					onDragOver={!disabled ? (e) => handleDragOver(e, emptyNode!, true) : undefined}
 					onDragLeave={!disabled ? handleDragLeave : undefined}
-					onDrop={!disabled ? (e) => handleDrop(e, emptyNode!) : undefined}
+					onDrop={!disabled ? (e) => handleDrop(e, emptyNode!, true) : undefined}
 				/>,
 			);
 		}
@@ -1263,7 +1331,7 @@ function Tree({
 					};
 				case CONTEXT_MENU_ITEM_KIND.NEW:
 					return {
-						title: `${t('new')}...`,
+						title: `${t(insertAboveSelection ? 'insert' : 'new')}...`,
 						shortcut: [KEY.ENTER, KEY.SPACE],
 						onClick: handleNewItem,
 						disabled: disableAll || cannotAdd || isFixed || additionalSelectedNodes.length > 0,

@@ -19,6 +19,7 @@ const SettingsSlice = createSlice({
 		engineFontSize: 12,
 		livePreview: true,
 		showCommandLineNumbers: true,
+		insertAboveSelection: true,
 	},
 	reducers: {
 		setTheme(state, action: PayloadAction<string>) {
@@ -33,8 +34,12 @@ const SettingsSlice = createSlice({
 		setShowCommandLineNumbers(state, action: PayloadAction<boolean>) {
 			state.showCommandLineNumbers = action.payload;
 		},
+		setInsertAboveSelection(state, action: PayloadAction<boolean>) {
+			state.insertAboveSelection = action.payload;
+		},
 	},
 });
 
-export const { setTheme, setEngineFontSize, setLivePreview, setShowCommandLineNumbers } = SettingsSlice.actions;
+export const { setTheme, setEngineFontSize, setLivePreview, setShowCommandLineNumbers, setInsertAboveSelection } =
+	SettingsSlice.actions;
 export const SettingsReducer = SettingsSlice.reducer;

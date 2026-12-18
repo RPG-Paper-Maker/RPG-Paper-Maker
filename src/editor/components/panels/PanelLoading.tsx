@@ -21,7 +21,14 @@ import { Project } from '../../core/Project';
 import { EngineSettings } from '../../data/EngineSettings';
 import { Manager, Scene } from '../../Editor';
 import i18n, { LANGUAGES_SHORTS, loadLocales } from '../../i18n/i18n';
-import { setEngineFontSize, setLivePreview, setProjects, setShowCommandLineNumbers, setTheme } from '../../store';
+import {
+	setEngineFontSize,
+	setInsertAboveSelection,
+	setLivePreview,
+	setProjects,
+	setShowCommandLineNumbers,
+	setTheme,
+} from '../../store';
 import Loader from '../Loader';
 
 type Props = {
@@ -113,6 +120,7 @@ function PanelLoading({ setLoaded }: Props) {
 		dispatch(setEngineFontSize(EngineSettings.current.engineFontSize));
 		dispatch(setLivePreview(EngineSettings.current.livePreview));
 		dispatch(setShowCommandLineNumbers(EngineSettings.current.showCommandLineNumbers));
+		dispatch(setInsertAboveSelection(EngineSettings.current.insertAboveSelection));
 	};
 
 	const initializeLocales = async () => {

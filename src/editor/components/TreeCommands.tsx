@@ -237,6 +237,7 @@ function TreeCommands({ list, onListUpdated, disabled, onPlayCommand, onSelectCo
 			cannotClear
 			getTooltip={getTooltip}
 			getSelectionNode={getSelectionNode}
+			keepSelectionOnInsert
 			rowActions={
 				onPlayCommand
 					? [
