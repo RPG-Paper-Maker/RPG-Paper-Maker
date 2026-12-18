@@ -161,6 +161,7 @@ function DialogVariables({ setIsOpen, model, onAccept, onReject }: Props) {
 		if (currentVariablesPage.current) {
 			currentVariablesPage.current.list = Node.createListFromNodes<Model.Variable>(variables);
 		}
+		handleSelectVariable(selectedVariable);
 	};
 
 	const handleCreatePage = (node: Node) => {
@@ -258,6 +259,7 @@ function DialogVariables({ setIsOpen, model, onAccept, onReject }: Props) {
 				</Groupbox>
 				<Flex column spacedLarge fillHeight one>
 					<Tree
+						constructorType={Model.Variable}
 						list={variables}
 						forcedCurrentSelectedItemID={forcedVariableCurrentSelectedItemID}
 						setForcedCurrentSelectedItemID={setForcedVariableCurrentSelectedItemID}
