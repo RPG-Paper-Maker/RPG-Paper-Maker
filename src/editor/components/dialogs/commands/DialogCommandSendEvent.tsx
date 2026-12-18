@@ -46,6 +46,7 @@ function DialogCommandSendEvent({ commandKind, setIsOpen, list, onAccept, onReje
 	const [detectionID] = useStateDynamicValue();
 	const [senderCantReceive, setSenderCantReceive] = useStateBool();
 	const [onlyTheClosest, setOnlyTheClosest] = useStateBool();
+	const [onlyReacting, setOnlyReacting] = useStateBool();
 	const [objectID] = useStateDynamicValue();
 	const [event] = useState<Model.MapObjectEvent>(new Model.MapObjectEvent());
 	const [isStockLastObjectID, setIsStockLastObjectID] = useStateBool();
@@ -62,6 +63,7 @@ function DialogCommandSendEvent({ commandKind, setIsOpen, list, onAccept, onReje
 		stockLastObjectIDVariable.updateToDefaultVariable(1);
 		let scr = true;
 		let otc = false;
+		let oir = false;
 		if (list) {
 			const iterator = Utils.generateIterator();
 			const selection = list[iterator.i++] as SELECTION_TARGET_TYPE;
@@ -71,6 +73,7 @@ function DialogCommandSendEvent({ commandKind, setIsOpen, list, onAccept, onReje
 					detectionID.updateCommand(list, iterator);
 					scr = Utils.initializeBoolCommand(list, iterator);
 					otc = Utils.initializeBoolCommand(list, iterator);
+					oir = Utils.initializeBoolCommand(list, iterator);
 					break;
 				case SELECTION_TARGET_TYPE.OBJECT:
 					objectID.updateCommand(list, iterator);
@@ -89,6 +92,7 @@ function DialogCommandSendEvent({ commandKind, setIsOpen, list, onAccept, onReje
 		}
 		setSenderCantReceive(scr);
 		setOnlyTheClosest(otc);
+		setOnlyReacting(oir);
 		setTrigger((v) => !v);
 	};
 
@@ -101,6 +105,7 @@ function DialogCommandSendEvent({ commandKind, setIsOpen, list, onAccept, onReje
 				detectionID.getCommand(newList);
 				newList.push(Utils.boolToNum(senderCantReceive));
 				newList.push(Utils.boolToNum(onlyTheClosest));
+				newList.push(Utils.boolToNum(onlyTheClosest && onlyReacting));
 				break;
 			case SELECTION_TARGET_TYPE.OBJECT:
 				objectID.getCommand(newList);
@@ -175,6 +180,19 @@ function DialogCommandSendEvent({ commandKind, setIsOpen, list, onAccept, onReje
 										<TooltipInformation
 											text={t('tooltip.only.the.closest')}
 											disabled={!isDetection}
+										/>
+									</Flex>
+									<Flex spaced>
+										<Checkbox
+											isChecked={onlyReacting}
+											onChange={setOnlyReacting}
+											disabled={!isDetection || !onlyTheClosest}
+										>
+											{t('only.if.reacting.to.this.event')}
+										</Checkbox>
+										<TooltipInformation
+											text={t('tooltip.only.if.reacting.to.this.event')}
+											disabled={!isDetection || !onlyTheClosest}
 										/>
 									</Flex>
 								</Flex>

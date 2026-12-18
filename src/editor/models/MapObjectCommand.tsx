@@ -2066,6 +2066,9 @@ class MapObjectCommand extends Base {
 				if (Utils.initializeBoolCommand(this.command, iterator)) {
 					options.push(t('only.the.closest').toLocaleLowerCase());
 				}
+				if (Utils.initializeBoolCommand(this.command, iterator)) {
+					options.push(t('only.if.reacting.to.this.event').toLocaleLowerCase());
+				}
 				if (options.length > 0) {
 					str += ` [${options.join(', ')}]`;
 				}
