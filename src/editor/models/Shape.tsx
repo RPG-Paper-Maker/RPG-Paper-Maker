@@ -70,8 +70,7 @@ class Shape extends Asset {
 		const normalPattern = /^vn\s+([\d|\.|\+|\-|e|E]+)\s+([\d|\.|\+|\-|e|E]+)\s+([\d|\.|\+|\-|e|E]+)/;
 		// eslint-disable-next-line
 		const uvPattern = /^vt\s+([\d|\.|\+|\-|e|E]+)\s+([\d|\.|\+|\-|e|E]+)/;
-		const facePattern =
-			/^f\s+((-?\d+)\/(-?\d+)\/(-?\d+))\s+((-?\d+)\/(-?\d+)\/(-?\d+))\s+((-?\d+)\/(-?\d+)\/(-?\d+))(?:\s+((-?\d+)\/(-?\d+)\/(-?\d+)))?/;
+		const facePattern = /^f(?:\s+-?\d+(?:\/-?\d*){0,2}){3,}/;
 		const lines = text.split('\n');
 		for (let line of lines) {
 			let result: RegExpExecArray | null;
@@ -128,7 +127,6 @@ class Shape extends Asset {
 			}
 			result = facePattern.exec(line);
 			if (result !== null) {
-				// ["f 1/1/1 2/2/2 3/3/3", " 1/1/1", "1", "1", "1", " 2/2/2", "2", "2", "2", " 3/3/3", "3", "3", "3", undefined, undefined, undefined, undefined]
 				const lineList = line.split(/\s+/);
 				const resolve = <T,>(list: T[], value: string | undefined): T | undefined => {
 					const index = parseInt(value ?? '');
