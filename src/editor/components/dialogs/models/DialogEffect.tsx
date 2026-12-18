@@ -268,6 +268,7 @@ function DialogEffect({ setIsOpen, model, onAccept, onReject }: Props) {
 											selectedID={damageKind}
 											onChange={setDamageKind}
 											options={Model.Base.DAMAGE_KIND_OPTIONS}
+											disabled={kind !== EFFECT_KIND.DAMAGES}
 											translateOptions
 										/>
 										{damageKind === DAMAGES_KIND.STAT && (
