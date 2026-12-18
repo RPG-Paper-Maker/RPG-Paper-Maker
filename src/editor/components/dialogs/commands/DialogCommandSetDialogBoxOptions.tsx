@@ -32,6 +32,7 @@ import { CommandProps } from '../models';
 
 const DEFAULT_TYPEWRITER_SPECIAL_INTERVAL = 150;
 const DEFAULT_TYPEWRITER_SPECIAL_CHARACTERS = '.?!';
+const DEFAULT_END_ARROW_Y = -15;
 
 type Props = CommandProps & {
 	isSystemDefault?: boolean;
@@ -112,6 +113,11 @@ function DialogCommandSetDialogBoxOptions({
 	const [typewriterSpecialInterval] = useStateDynamicValue();
 	const [isTypewriterSpecialCharacters, setIsTypewriterSpecialCharacters] = useStateBool();
 	const [typewriterSpecialCharacters] = useStateDynamicValue();
+
+	const [isArrowX, setIsArrowX] = useStateBool();
+	const [arrowX] = useStateDynamicValue();
+	const [isArrowY, setIsArrowY] = useStateBool();
+	const [arrowY] = useStateDynamicValue();
 
 	const [, setTrigger] = useStateBool();
 
@@ -207,6 +213,8 @@ function DialogCommandSetDialogBoxOptions({
 		setIsTypewriterSkip(true);
 		setIsTypewriterSpecialInterval(true);
 		setIsTypewriterSpecialCharacters(true);
+		setIsArrowX(true);
+		setIsArrowY(true);
 	};
 
 	const initialize = () => {
@@ -324,6 +332,15 @@ function DialogCommandSetDialogBoxOptions({
 				DYNAMIC_VALUE_KIND.TEXT,
 				DEFAULT_TYPEWRITER_SPECIAL_CHARACTERS,
 			);
+			initializeCheck(list, iterator, setIsArrowX, arrowX, DYNAMIC_VALUE_KIND.NUMBER_DECIMAL, 0);
+			initializeCheck(
+				list,
+				iterator,
+				setIsArrowY,
+				arrowY,
+				DYNAMIC_VALUE_KIND.NUMBER_DECIMAL,
+				DEFAULT_END_ARROW_Y,
+			);
 		} else {
 			setIsWindowSkinID(false);
 			windowSkinID.updateToDefaultDatabase(Project.current!.systems.windowSkins);
@@ -384,6 +401,10 @@ function DialogCommandSetDialogBoxOptions({
 			typewriterSpecialInterval.updateToDefaultNumber(DEFAULT_TYPEWRITER_SPECIAL_INTERVAL);
 			setIsTypewriterSpecialCharacters(false);
 			typewriterSpecialCharacters.updateToDefaultText(DEFAULT_TYPEWRITER_SPECIAL_CHARACTERS);
+			setIsArrowX(false);
+			arrowX.updateToDefaultNumber(0, true);
+			setIsArrowY(false);
+			arrowY.updateToDefaultNumber(DEFAULT_END_ARROW_Y, true);
 		}
 		forceSystemDefaultChecks();
 		setTrigger((v) => !v);
@@ -454,6 +475,8 @@ function DialogCommandSetDialogBoxOptions({
 		}
 		getCommandCheck(newList, isTypewriterSpecialInterval, typewriterSpecialInterval);
 		getCommandCheck(newList, isTypewriterSpecialCharacters, typewriterSpecialCharacters);
+		getCommandCheck(newList, isArrowX, arrowX);
+		getCommandCheck(newList, isArrowY, arrowY);
 		onAccept(Model.MapObjectCommand.createCommand(commandKind, newList));
 	};
 
@@ -590,6 +613,26 @@ function DialogCommandSetDialogBoxOptions({
 										value={interlocutorH}
 										optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER_DECIMAL}
 										disabled={!isInterlocutorH}
+									/>
+								</Value>
+							</Form>
+						</Groupbox>
+						<Groupbox title={t('end.arrow.offset')}>
+							<Form>
+								<Label>{getCheckbox(isArrowX, setIsArrowX, 'X')}</Label>
+								<Value>
+									<DynamicValueSelector
+										value={arrowX}
+										optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER_DECIMAL}
+										disabled={!isArrowX}
+									/>
+								</Value>
+								<Label>{getCheckbox(isArrowY, setIsArrowY, 'Y')}</Label>
+								<Value>
+									<DynamicValueSelector
+										value={arrowY}
+										optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER_DECIMAL}
+										disabled={!isArrowY}
 									/>
 								</Value>
 							</Form>

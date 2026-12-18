@@ -101,6 +101,9 @@ class SimulationSkinRenderer {
 	private horizontalLayoutScale = 1;
 	private scaleX = 1;
 	private scaleY = 1;
+	private textScale = 1;
+	private strokeWidth = 3;
+	private pixelToUnit = 1;
 
 	constructor() {
 		this.options = this.parseDialogBoxOptions();
@@ -378,15 +381,18 @@ class SimulationSkinRenderer {
 
 	private drawBoxBackground(ctx: CanvasRenderingContext2D, background: Rectangle, rect: Rectangle) {
 		const skin = this.skin;
-		const bLeft = skin.borderTopLeft.width;
-		const bTop = skin.borderTopLeft.height;
-		const bRight = skin.borderBotRight.width;
-		const bBot = skin.borderBotRight.height;
+		const k = this.textScale;
+		const bLeft = skin.borderTopLeft.width * k;
+		const bTop = skin.borderTopLeft.height * k;
+		const bRight = skin.borderBotRight.width * k;
+		const bBot = skin.borderBotRight.height * k;
 		if (skin.backgroundRepeat) {
-			for (let x = rect.x + bLeft, l = rect.x + rect.width - bRight - 1; x < l; x += background.width) {
-				for (let y = rect.y + bTop, m = rect.y + rect.height - bBot - 1; y < m; y += background.height) {
-					const w = x + background.width < l ? background.width : l - x + 1;
-					const h = y + background.height < m ? background.height : m - y + 1;
+			const tileW = background.width * k;
+			const tileH = background.height * k;
+			for (let x = rect.x + bLeft, l = rect.x + rect.width - bRight - 1; x < l; x += tileW) {
+				for (let y = rect.y + bTop, m = rect.y + rect.height - bBot - 1; y < m; y += tileH) {
+					const w = x + tileW < l ? tileW : l - x + 1;
+					const h = y + tileH < m ? tileH : m - y + 1;
 					this.drawElement(ctx, background, x, y, w, h);
 				}
 			}
@@ -404,39 +410,46 @@ class SimulationSkinRenderer {
 
 	private drawBox(ctx: CanvasRenderingContext2D, rect: Rectangle, selected: boolean) {
 		const skin = this.skin;
-		this.drawElement(ctx, skin.borderTopLeft, rect.x, rect.y);
-		this.drawElement(ctx, skin.borderTopRight, rect.x + rect.width - skin.borderTopRight.width, rect.y);
-		this.drawElement(ctx, skin.borderBotLeft, rect.x, rect.y + rect.height - skin.borderBotLeft.height);
-		this.drawElement(
-			ctx,
-			skin.borderBotRight,
-			rect.x + rect.width - skin.borderBotRight.width,
-			rect.y + rect.height - skin.borderBotRight.height,
-		);
-		const sideY = rect.y + skin.borderTopLeft.height;
-		const sideH = rect.height - skin.borderTopLeft.height - skin.borderBotLeft.height;
-		this.drawElement(ctx, skin.borderLeft, rect.x, sideY, skin.borderLeft.width, sideH);
-		this.drawElement(
-			ctx,
-			skin.borderRight,
-			rect.x + rect.width - skin.borderTopRight.width,
-			sideY,
-			skin.borderRight.width,
-			sideH,
-		);
-		const topX = rect.x + skin.borderTopLeft.width;
-		const topW = rect.width - skin.borderTopLeft.width - skin.borderTopRight.width;
-		this.drawElement(ctx, skin.borderTop, topX, rect.y, topW, skin.borderTop.height);
-		const botX = rect.x + skin.borderBotLeft.width;
-		const botW = rect.width - skin.borderBotLeft.width - skin.borderBotRight.width;
-		this.drawElement(
-			ctx,
-			skin.borderBot,
-			botX,
-			rect.y + rect.height - skin.borderBotLeft.height,
-			botW,
-			skin.borderBot.height,
-		);
+		const k = this.textScale;
+		const tlW = skin.borderTopLeft.width * k;
+		const tlH = skin.borderTopLeft.height * k;
+		const trW = skin.borderTopRight.width * k;
+		const trH = skin.borderTopRight.height * k;
+		const blW = skin.borderBotLeft.width * k;
+		const blH = skin.borderBotLeft.height * k;
+		const brW = skin.borderBotRight.width * k;
+		const brH = skin.borderBotRight.height * k;
+		this.drawElement(ctx, skin.borderTopLeft, rect.x, rect.y, tlW, tlH);
+		this.drawElement(ctx, skin.borderTopRight, rect.x + rect.width - trW, rect.y, trW, trH);
+		this.drawElement(ctx, skin.borderBotLeft, rect.x, rect.y + rect.height - blH, blW, blH);
+		this.drawElement(ctx, skin.borderBotRight, rect.x + rect.width - brW, rect.y + rect.height - brH, brW, brH);
+		const leftW = skin.borderLeft.width * k;
+		const leftH = skin.borderLeft.height * k;
+		for (let y = rect.y + tlH, l = rect.y + rect.height - blH - 1; y < l; y += leftH) {
+			this.drawElement(ctx, skin.borderLeft, rect.x, y, leftW, y + leftH < l ? leftH : l - y + 1);
+		}
+		const rightW = skin.borderRight.width * k;
+		const rightH = skin.borderRight.height * k;
+		for (let y = rect.y + tlH, l = rect.y + rect.height - blH - 1; y < l; y += rightH) {
+			this.drawElement(
+				ctx,
+				skin.borderRight,
+				rect.x + rect.width - trW,
+				y,
+				rightW,
+				y + rightH < l ? rightH : l - y + 1,
+			);
+		}
+		const topW = skin.borderTop.width * k;
+		const topH = skin.borderTop.height * k;
+		for (let x = rect.x + tlW, l = rect.x + rect.width - trW - 1; x < l; x += topW) {
+			this.drawElement(ctx, skin.borderTop, x, rect.y, x + topW < l ? topW : l - x + 1, topH);
+		}
+		const botW = skin.borderBot.width * k;
+		const botH = skin.borderBot.height * k;
+		for (let x = rect.x + blW, l = rect.x + rect.width - brW - 1; x < l; x += botW) {
+			this.drawElement(ctx, skin.borderBot, x, rect.y + rect.height - blH, x + botW < l ? botW : l - x + 1, botH);
+		}
 		this.drawBoxBackground(ctx, skin.background, rect);
 		if (selected) {
 			this.drawBoxBackground(ctx, skin.backgroundSelection, rect);
@@ -444,20 +457,26 @@ class SimulationSkinRenderer {
 	}
 
 	private setFont(ctx: CanvasRenderingContext2D, size: number) {
-		ctx.font = `${size}px "${this.options.tFont}"`;
+		ctx.font = `${size * this.textScale}px "${this.options.tFont}"`;
 	}
 
 	private drawText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number) {
 		if (this.options.tOutline) {
 			ctx.strokeStyle = this.options.tcOutline;
-			ctx.lineWidth = 3;
+			ctx.lineWidth = this.strokeWidth;
 			ctx.strokeText(text, x, y);
 		}
 		ctx.fillStyle = this.options.tcText;
 		ctx.fillText(text, x, y);
 	}
 
-	private getFacesetFrame(image: HTMLImageElement, sx: number, sy: number, sw: number, sh: number): HTMLCanvasElement {
+	private getFacesetFrame(
+		image: HTMLImageElement,
+		sx: number,
+		sy: number,
+		sw: number,
+		sh: number,
+	): HTMLCanvasElement {
 		let frames = this.facesetFrames.get(image);
 		if (!frames) {
 			frames = new Map();
@@ -495,10 +514,10 @@ class SimulationSkinRenderer {
 				systems.facesetsSizeWidth,
 				systems.facesetsSizeHeight,
 			),
-			contentX + this.options.fX,
+			contentX + this.options.fX * this.horizontalLayoutScale,
 			facesetY + this.options.fY,
-			systems.facesetScalingWidth,
-			systems.facesetScalingHeight,
+			systems.facesetScalingWidth * this.textScale,
+			systems.facesetScalingHeight * this.textScale,
 		);
 	}
 
@@ -649,18 +668,26 @@ class SimulationSkinRenderer {
 		if (style.bold) {
 			font += 'bold ';
 		}
-		font += `${style.size}px "${style.font}"`;
+		font += `${style.size * this.textScale}px "${style.font}"`;
 		ctx.font = font;
 	}
 
-	private drawStyledText(ctx: CanvasRenderingContext2D, text: string, style: MessageStyle, x: number, y: number) {
+	private drawStyledText(
+		ctx: CanvasRenderingContext2D,
+		text: string,
+		style: MessageStyle,
+		x: number,
+		y: number,
+		isBaseline = false,
+	) {
 		if (style.backColor) {
 			ctx.fillStyle = style.backColor;
-			ctx.fillRect(x, y - style.size / 2, ctx.measureText(text).width, style.size);
+			const size = style.size * this.textScale;
+			ctx.fillRect(x, isBaseline ? y - size : y - size / 2, ctx.measureText(text).width, size);
 		}
 		if (style.strokeColor) {
 			ctx.strokeStyle = style.strokeColor;
-			ctx.lineWidth = 3;
+			ctx.lineWidth = this.strokeWidth;
 			ctx.strokeText(text, x, y);
 		}
 		ctx.fillStyle = style.color;
@@ -673,9 +700,11 @@ class SimulationSkinRenderer {
 		x: number,
 		y: number,
 		maxWidth: number,
+		isGameLayout = false,
 	): number {
 		const systems = Project.current!.systems;
-		const iconSize = systems.iconsSize * 1.5;
+		const iconSize = systems.iconsSize * 1.5 * this.textScale;
+		const baseLineHeight = this.options.tSize * this.textScale;
 		const lineHeightFactor = 1.35;
 		ctx.textAlign = 'left';
 		ctx.textBaseline = 'top';
@@ -702,14 +731,16 @@ class SimulationSkinRenderer {
 						text: part,
 						style: segment.style,
 						width: ctx.measureText(part).width,
-						height: segment.style.size,
+						height: segment.style.size * this.textScale,
 						isSpace: /^\s+$/.test(part),
 					});
 				}
 			}
 		}
 		if (tokens.length === 0) {
-			return y + this.options.tSize * lineHeightFactor;
+			return isGameLayout
+				? y + (this.options.tSize * this.pixelToUnit * 2) / this.textScale
+				: y + baseLineHeight * lineHeightFactor;
 		}
 		const isSpaceToken = (token: LayoutToken) => token.kind === 'text' && token.isSpace;
 		const visualLines: LayoutToken[][] = [];
@@ -739,7 +770,7 @@ class SimulationSkinRenderer {
 				trimmed.pop();
 			}
 			let totalWidth = 0;
-			let lineHeight = this.options.tSize;
+			let lineHeight = isGameLayout ? 0 : baseLineHeight;
 			let align: MessageStyle['align'] = 'left';
 			let alignSet = false;
 			for (const token of trimmed) {
@@ -758,8 +789,8 @@ class SimulationSkinRenderer {
 			} else if (maxWidth > 0 && align === 'right') {
 				cursorX = x + (maxWidth - totalWidth);
 			}
-			const centerY = cursorY + lineHeight / 2;
-			ctx.textBaseline = 'middle';
+			const centerY = isGameLayout ? cursorY : cursorY + lineHeight / 2;
+			ctx.textBaseline = isGameLayout ? 'alphabetic' : 'middle';
 			for (const token of trimmed) {
 				if (token.kind === 'icon') {
 					if (token.image) {
@@ -778,38 +809,35 @@ class SimulationSkinRenderer {
 					}
 				} else {
 					this.applyMessageFont(ctx, token.style);
-					this.drawStyledText(ctx, token.text, token.style, cursorX, centerY);
+					if (isGameLayout) {
+						this.drawStyledText(ctx, token.text, token.style, cursorX, centerY + token.height / 3, true);
+					} else {
+						this.drawStyledText(ctx, token.text, token.style, cursorX, centerY);
+					}
 				}
 				cursorX += token.width;
 			}
-			cursorY += lineHeight * lineHeightFactor;
+			cursorY += isGameLayout ? (lineHeight * 2) / this.textScale : lineHeight * lineHeightFactor;
 		}
 		return cursorY;
 	}
 
-	private measureMessage(ctx: CanvasRenderingContext2D, message: string): { width: number; height: number } {
+	private measureMessageWidth(ctx: CanvasRenderingContext2D, message: string): number {
 		let width = 0;
-		let height = 0;
-		let lastLineHeight = 0;
-		const iconSize = Project.current!.systems.iconsSize * 1.5;
+		const iconSize = Project.current!.systems.iconsSize * 1.5 * this.textScale;
 		for (const segments of this.parseMessage(message)) {
 			let lineWidth = 0;
-			let lineHeight = this.options.tSize;
 			for (const segment of segments) {
 				if (segment.type === 'icon') {
 					lineWidth += iconSize;
-					lineHeight = Math.max(lineHeight, iconSize);
 				} else {
 					this.applyMessageFont(ctx, segment.style);
 					lineWidth += ctx.measureText(segment.text).width;
-					lineHeight = Math.max(lineHeight, segment.style.size);
 				}
 			}
 			width = Math.max(width, lineWidth);
-			height += lineHeight * 1.35;
-			lastLineHeight = lineHeight;
 		}
-		return { width, height: height - lastLineHeight * 0.35 };
+		return width;
 	}
 
 	private drawMessageContent(
@@ -819,10 +847,11 @@ class SimulationSkinRenderer {
 		y: number,
 		maxWidth: number,
 		align: MessageStyle['align'] = 'left',
+		isGameLayout = false,
 	) {
 		let cursorY = y;
 		for (const segments of this.parseMessage(message, align)) {
-			cursorY = this.drawMessageLine(ctx, segments, x, cursorY, maxWidth);
+			cursorY = this.drawMessageLine(ctx, segments, x, cursorY, maxWidth, isGameLayout);
 		}
 	}
 
@@ -848,18 +877,27 @@ class SimulationSkinRenderer {
 
 		const hasFaceset = content.facesetID > 0;
 		const facesetImage = hasFaceset ? this.getFacesetImage(content.facesetID) : null;
+		ctx.save();
+		ctx.beginPath();
+		ctx.rect(contentX, rect.y, contentW, rect.height);
+		ctx.clip();
 		if (facesetImage && !options.fPosAbove) {
 			this.drawFaceset(ctx, facesetImage, content, contentX, contentY, contentH);
 		}
 
-		const facesetOffset = hasFaceset ? systems.facesetScalingWidth + HUGE_SPACE : 0;
+		const facesetOffset = hasFaceset
+			? systems.facesetScalingWidth * this.textScale + HUGE_SPACE * this.horizontalLayoutScale
+			: 0;
 		this.drawMessageContent(
 			ctx,
 			content.message,
 			contentX + facesetOffset,
 			contentY + HUGE_SPACE,
 			Math.max(0, contentW - facesetOffset),
+			'left',
+			true,
 		);
+		ctx.restore();
 
 		if (facesetImage && options.fPosAbove) {
 			this.drawFaceset(ctx, facesetImage, content, contentX, contentY, contentH);
@@ -895,7 +933,7 @@ class SimulationSkinRenderer {
 		this.setFont(ctx, this.options.tSize);
 		let maxWidth = MEDIUM_SLOT_WIDTH;
 		for (const choice of choices) {
-			const width = this.measureMessage(ctx, choice).width;
+			const width = Math.ceil(this.measureMessageWidth(ctx, choice) / this.horizontalLayoutScale);
 			if (width > maxWidth) {
 				maxWidth = width;
 			}
@@ -915,15 +953,7 @@ class SimulationSkinRenderer {
 			const contentX = rect.x + SMALL_SLOT_PADDING[0] * this.horizontalLayoutScale;
 			const contentWidth =
 				rect.width - (SMALL_SLOT_PADDING[0] + SMALL_SLOT_PADDING[2]) * this.horizontalLayoutScale;
-			const contentHeight = this.measureMessage(ctx, choices[i]).height;
-			this.drawMessageContent(
-				ctx,
-				choices[i],
-				contentX,
-				rect.y + (rect.height - contentHeight) / 2,
-				contentWidth,
-				'center',
-			);
+			this.drawMessageContent(ctx, choices[i], contentX, rect.y + rect.height / 2, contentWidth, 'center', true);
 			rects.push(rect);
 		}
 		return rects;
@@ -958,6 +988,9 @@ class SimulationSkinRenderer {
 		this.horizontalLayoutScale = scaleX / scaleY;
 		this.scaleX = scaleY;
 		this.scaleY = scaleY;
+		this.textScale = Math.min(scaleX, scaleY) / scaleY;
+		this.pixelToUnit = ratio / scaleY;
+		this.strokeWidth = (Math.max(2, Math.round((2 * Math.min(scaleX, scaleY)) / ratio)) * ratio) / scaleY;
 		octx.setTransform(1, 0, 0, 1, 0, 0);
 		octx.clearRect(0, 0, deviceWidth, deviceHeight);
 		octx.imageSmoothingEnabled = false;
@@ -988,6 +1021,9 @@ class SimulationSkinRenderer {
 			}
 		}
 		octx.restore();
+		this.textScale = 1;
+		this.strokeWidth = 3;
+		this.pixelToUnit = 1;
 		ctx.imageSmoothingEnabled = false;
 		ctx.drawImage(offscreen, 0, 0, deviceWidth, deviceHeight, 0, 0, width, height);
 		return regions;

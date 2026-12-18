@@ -1276,6 +1276,8 @@ class MapObjectCommand extends Base {
 			properties,
 			parameters,
 		);
+		this.toStringSetDialogBoxOptionsSimple(texts, `${t('end.arrow.offset')} X`, iterator, properties, parameters);
+		this.toStringSetDialogBoxOptionsSimple(texts, `${t('end.arrow.offset')} Y`, iterator, properties, parameters);
 		return texts;
 	}
 

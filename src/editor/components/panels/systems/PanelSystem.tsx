@@ -80,6 +80,7 @@ const PanelSystem = forwardRef((props, ref) => {
 	const [battlersFrameDuration, setBattlersFrameDuration] = useStateString();
 	const [battlersFrameAttackingDuration, setBattlersFrameAttackingDuration] = useStateString();
 	const [battlersRows, setBattlersRows] = useStateNumber();
+	const [battlersMenuScale, setBattlersMenuScale] = useStateNumber();
 	const [autotilesFrames, setAutotilesFrames] = useStateNumber();
 	const [autotilesFrameDuration, setAutotilesFrameDuration] = useStateNumber();
 	const [dialogBoxbOptions] = useState(new Model.MapObjectCommand());
@@ -140,6 +141,7 @@ const PanelSystem = forwardRef((props, ref) => {
 		setBattlersFrameDuration(systems.battlersFrameDuration);
 		setBattlersFrameAttackingDuration(systems.battlersFrameAttackingDuration);
 		setBattlersRows(systems.battlersRows);
+		setBattlersMenuScale(systems.battlersMenuScale);
 		setAutotilesFrames(systems.autotilesFrames);
 		setAutotilesFrameDuration(systems.autotilesFrameDuration);
 		playCursorSoundSelectorRef.current?.initialize(systems.soundCursor);
@@ -241,6 +243,7 @@ const PanelSystem = forwardRef((props, ref) => {
 		systems.battlersFrameDuration = battlersFrameDuration;
 		systems.battlersFrameAttackingDuration = battlersFrameAttackingDuration;
 		systems.battlersRows = battlersRows;
+		systems.battlersMenuScale = battlersMenuScale;
 		systems.autotilesFrames = autotilesFrames;
 		systems.autotilesFrameDuration = autotilesFrameDuration;
 		playCursorSoundSelectorRef.current!.accept(systems.soundCursor);
@@ -542,6 +545,15 @@ const PanelSystem = forwardRef((props, ref) => {
 							<Flex column spaced>
 								<div>{t('battlers.rows')}:</div>
 								<InputNumber value={battlersRows} onChange={setBattlersRows} min={1} />
+							</Flex>
+							<Flex column spaced>
+								<div>{t('battlers.menu.scale')}:</div>
+								<InputNumber
+									value={battlersMenuScale}
+									onChange={setBattlersMenuScale}
+									min={0.1}
+									decimals
+								/>
 							</Flex>
 							<Flex column spaced>
 								<div>{t('autotiles.frames')}:</div>

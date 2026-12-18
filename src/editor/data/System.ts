@@ -52,6 +52,7 @@ class System extends Serializable {
 	public battlersFrameDuration!: string;
 	public battlersFrameAttackingDuration!: string;
 	public battlersRows!: number;
+	public battlersMenuScale!: number;
 	public autotilesFrames!: number;
 	public autotilesFrameDuration!: number;
 	public soundCursor!: Model.PlaySong;
@@ -187,6 +188,7 @@ class System extends Serializable {
 		['battlersFrameDuration', 'bfd', 'Common.Mathf.random(250, 300)', BINDING.STRING],
 		['battlersFrameAttackingDuration', 'bfad', '200', BINDING.STRING],
 		['battlersRows', 'battlersColumns', 9, BINDING.NUMBER],
+		['battlersMenuScale', 'bms', 1.5, BINDING.NUMBER],
 		['autotilesFrames', 'autotilesFrames', 4, BINDING.NUMBER],
 		['autotilesFrameDuration', 'autotilesFrameDuration', 150, BINDING.NUMBER],
 		['soundCursor', 'scu', undefined, BINDING.OBJECT, Model.PlaySong],
