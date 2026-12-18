@@ -27,6 +27,9 @@ type Props = {
 	triggerCloseAll?: boolean;
 	setTriggerCloseAll?: (v: boolean) => void;
 	onClick?: () => void;
+	openOnClick?: boolean;
+	openedIndex?: number;
+	setOpenedIndex?: (v: number) => void;
 };
 
 function MenuSub({
@@ -43,6 +46,9 @@ function MenuSub({
 	triggerCloseAll,
 	setTriggerCloseAll,
 	onClick,
+	openOnClick = false,
+	openedIndex = -1,
+	setOpenedIndex,
 }: Props) {
 	const [testVisible, setTestVisible] = useState(false);
 	const [subVisible, setSubVisible] = useState(false);
@@ -51,6 +57,9 @@ function MenuSub({
 	const refTitle = useRef<HTMLHeadingElement>(null);
 	const refArrow = useRef<HTMLHeadingElement>(null);
 	const refContent = useRef<HTMLHeadingElement>(null);
+
+	const isClickMode = isRoot && openOnClick;
+	const isClickOpened = isClickMode && openedIndex === index;
 
 	const items = Children.map(children, (child: JSX.Element) =>
 		cloneElement(child, {
@@ -67,6 +76,12 @@ function MenuSub({
 	);
 
 	const handleMouseEnterTitle = () => {
+		if (isClickMode) {
+			if (!disabled && openedIndex !== -1) {
+				setOpenedIndex?.(index);
+			}
+			return;
+		}
 		if (!disabled) {
 			setSubVisible(true);
 			setIsOpen(true);
@@ -74,28 +89,40 @@ function MenuSub({
 	};
 
 	const handleMouseLeaveTitle = () => {
+		if (isClickMode) {
+			return;
+		}
 		setTestVisible(true);
 		setIsOpen(false);
 	};
 
 	const handleMouseOverTitle = () => {
-		if (!disabled) {
+		if (!isClickMode && !disabled) {
 			setSubVisible(true);
 		}
 	};
 
 	const handleMouseLeaveContent = () => {
+		if (isClickMode) {
+			return;
+		}
 		setSubVisible(false);
 		setIsOpen(false);
 	};
 
 	const handleMouseEnterContent = () => {
+		if (isClickMode) {
+			return;
+		}
 		setTestVisible(false);
 		setIsOpen(true);
 	};
 
 	const handleClick = () => {
 		if (!disabled) {
+			if (isClickMode) {
+				setOpenedIndex?.(isClickOpened ? -1 : index);
+			}
 			if (isActivable && setActiveIndex) {
 				setActiveIndex(index);
 			}
@@ -145,7 +172,7 @@ function MenuSub({
 	return (
 		<div ref={refMain} className='menuSub'>
 			<div
-				className={Utils.getClassName({ active, opened: isOpen, disabled }, 'title')}
+				className={Utils.getClassName({ active, opened: isClickMode ? isClickOpened : isOpen, disabled }, 'title')}
 				ref={refTitle}
 				onMouseEnter={handleMouseEnterTitle}
 				onMouseLeave={handleMouseLeaveTitle}
@@ -162,7 +189,7 @@ function MenuSub({
 					className='content'
 					onMouseLeave={handleMouseLeaveContent}
 					onMouseEnter={handleMouseEnterContent}
-					hidden={!subVisible}
+					hidden={isClickMode ? !isClickOpened : !subVisible}
 				>
 					{items}
 				</div>

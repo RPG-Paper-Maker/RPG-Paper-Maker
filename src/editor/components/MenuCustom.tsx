@@ -24,6 +24,7 @@ type Props = {
 	setActiveIndex?: (v: number) => void;
 	allowKeyboard?: boolean;
 	keyboardScopeRef?: RefObject<HTMLElement | null>;
+	openOnClick?: boolean;
 };
 
 function MenuCustom({
@@ -34,6 +35,7 @@ function MenuCustom({
 	setActiveIndex,
 	allowKeyboard = true,
 	keyboardScopeRef,
+	openOnClick = false,
 }: Props) {
 	const getMenu = (list: MenuItemType[]) =>
 		list.map((item, index: number) => {
@@ -148,6 +150,7 @@ function MenuCustom({
 			isActivable={isActivable}
 			activeIndex={activeIndex}
 			setActiveIndex={setActiveIndex}
+			openOnClick={openOnClick}
 		>
 			{getMenu(items)}
 		</Menu>

@@ -1442,7 +1442,7 @@ function MainMenuBar() {
 					</div>
 				)}
 				<div className='mobileHidden noTitleDrag'>
-					<MenuCustom items={items} horizontal allowKeyboard={!dialogsOpen} />
+					<MenuCustom items={items} horizontal allowKeyboard={!dialogsOpen} openOnClick />
 				</div>
 				<Flex one />
 				{hamburgerStates.length > 0 && (
