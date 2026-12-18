@@ -129,6 +129,11 @@ function MapEditorMenuBar() {
 
 	const handleGeneric = (kind: ELEMENT_MAP_KIND, menuIndex: MENU_INDEX_MAP_EDITOR) => {
 		dispatch(setCurrentMapElementKind(kind));
+		if (Scene.Map.currentSelectedMapElementKind !== kind) {
+			Scene.Map.current?.forEachMapPortions((mapPortion) => {
+				mapPortion.removeLastPreview();
+			});
+		}
 		Scene.Map.currentSelectedMapElementKind = kind;
 		Project.current!.settings.mapEditorMenuIndex = menuIndex;
 		Scene.Map.current!.enableView(kind === ELEMENT_MAP_KIND.VIEW);
