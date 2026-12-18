@@ -39,13 +39,19 @@ const createSelectedFields = (selected: boolean): Record<MapObjectLightField, bo
 		boolean
 	>;
 
-const PREVIOUS_MAP_OBJECT_LIGHT_FIELDS = MAP_OBJECT_LIGHT_FIELDS.filter((field) => field !== 'castShadow');
+const NO_DECAY_MAP_OBJECT_LIGHT_FIELDS = MAP_OBJECT_LIGHT_FIELDS.filter((field) => field !== 'decay');
+const PREVIOUS_MAP_OBJECT_LIGHT_FIELDS = NO_DECAY_MAP_OBJECT_LIGHT_FIELDS.filter((field) => field !== 'castShadow');
 const LEGACY_MAP_OBJECT_LIGHT_FIELDS = PREVIOUS_MAP_OBJECT_LIGHT_FIELDS.filter(
 	(field) => field !== 'followOrientation',
 );
 
 const getCommandFields = (remaining: number, action: MODIFY_LIGHT_ACTION) =>
-	[MAP_OBJECT_LIGHT_FIELDS, PREVIOUS_MAP_OBJECT_LIGHT_FIELDS, LEGACY_MAP_OBJECT_LIGHT_FIELDS].find(
+	[
+		MAP_OBJECT_LIGHT_FIELDS,
+		NO_DECAY_MAP_OBJECT_LIGHT_FIELDS,
+		PREVIOUS_MAP_OBJECT_LIGHT_FIELDS,
+		LEGACY_MAP_OBJECT_LIGHT_FIELDS,
+	].find(
 		(fields) =>
 			remaining === fields.length * 2 || (action === MODIFY_LIGHT_ACTION.EDIT && remaining === fields.length * 3),
 	) ?? MAP_OBJECT_LIGHT_FIELDS;

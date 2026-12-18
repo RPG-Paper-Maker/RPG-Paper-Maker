@@ -49,6 +49,7 @@ const MAP_OBJECT_LIGHT_FIELDS = [
 	'targetY',
 	'targetZ',
 	'castShadow',
+	'decay',
 ] as const;
 
 type MapObjectLightField = (typeof MAP_OBJECT_LIGHT_FIELDS)[number];
@@ -338,6 +339,8 @@ function PanelMapObjectLight({
 							<Value>
 								{dynamic('distance', light.distance, DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER_DECIMAL, 0)}
 							</Value>
+							{labelWithTip('decay', t('light.falloff'), t('tooltip.light.falloff'))}
+							<Value>{dynamic('decay', light.decay, DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER_DECIMAL, 0)}</Value>
 						</>
 					)}
 					{!sunlight && isSpot && fixedAim && (

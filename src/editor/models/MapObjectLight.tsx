@@ -32,6 +32,7 @@ class MapObjectLight extends Base {
 	public distance!: DynamicValue;
 	public angle!: DynamicValue;
 	public penumbra!: DynamicValue;
+	public decay!: DynamicValue;
 	public targetX!: DynamicValue;
 	public targetY!: DynamicValue;
 	public targetZ!: DynamicValue;
@@ -114,6 +115,7 @@ class MapObjectLight extends Base {
 			BINDING.DYNAMIC_VALUE,
 			DynamicValue,
 		],
+		['decay', 'dc', DynamicValue.create(DYNAMIC_VALUE_KIND.NUMBER_DECIMAL, 2), BINDING.DYNAMIC_VALUE, DynamicValue],
 	];
 
 	applyDefault() {

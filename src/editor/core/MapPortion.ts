@@ -2257,6 +2257,7 @@ class MapPortion {
 						settings.distance.getFixNumberValue(),
 						THREE.MathUtils.degToRad(settings.angle.getFixNumberValue()),
 						settings.penumbra.getFixNumberValue(),
+						settings.decay.getFixNumberValue(),
 					);
 					spot.target.position.set(
 						settings.targetX.getFixNumberValue() / Project.SQUARE_SIZE,
@@ -2290,6 +2291,7 @@ class MapPortion {
 						settings.color.value as string,
 						settings.intensity.getFixNumberValue(),
 						settings.distance.getFixNumberValue(),
+						settings.decay.getFixNumberValue(),
 					);
 					if (settings.followOrientation.getFixNumberValue() === 1) {
 						const pointParent = new THREE.Group();

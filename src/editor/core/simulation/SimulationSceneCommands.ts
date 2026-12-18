@@ -59,13 +59,15 @@ const LIGHT_PROPERTIES: (keyof Model.MapObjectLight)[] = [
 	'targetY',
 	'targetZ',
 	'castShadow',
+	'decay',
 ];
 
-const PREVIOUS_LIGHT_PROPERTIES = LIGHT_PROPERTIES.filter((property) => property !== 'castShadow');
+const NO_DECAY_LIGHT_PROPERTIES = LIGHT_PROPERTIES.filter((property) => property !== 'decay');
+const PREVIOUS_LIGHT_PROPERTIES = NO_DECAY_LIGHT_PROPERTIES.filter((property) => property !== 'castShadow');
 const LEGACY_LIGHT_PROPERTIES = PREVIOUS_LIGHT_PROPERTIES.filter((property) => property !== 'followOrientation');
 
 const getLightCommandProperties = (remaining: number, action: MODIFY_LIGHT_ACTION) =>
-	[LIGHT_PROPERTIES, PREVIOUS_LIGHT_PROPERTIES, LEGACY_LIGHT_PROPERTIES].find(
+	[LIGHT_PROPERTIES, NO_DECAY_LIGHT_PROPERTIES, PREVIOUS_LIGHT_PROPERTIES, LEGACY_LIGHT_PROPERTIES].find(
 		(properties) =>
 			remaining === properties.length * 2 ||
 			(action === MODIFY_LIGHT_ACTION.EDIT && remaining === properties.length * 3),
