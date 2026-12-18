@@ -60,16 +60,16 @@ class Camera {
 		this.defaultCameraPosition = this.getThreeCamera().position.clone();
 	}
 
-	zoomIn(coef: number) {
+	zoomIn(coef: number, updateTag = true) {
 		this.distance = Math.max(Camera.MIN_ZOOM, this.distance - this.getZoom(coef));
-		if (this.tag) {
+		if (updateTag && this.tag) {
 			this.tag.cameraDistance = this.distance;
 		}
 	}
 
-	zoomOut(coef: number) {
+	zoomOut(coef: number, updateTag = true) {
 		this.distance = Math.min(Camera.MAX_ZOOM, this.distance + this.getZoom(coef));
-		if (this.tag) {
+		if (updateTag && this.tag) {
 			this.tag.cameraDistance = this.distance;
 		}
 	}
@@ -235,8 +235,16 @@ class Camera {
 	}
 
 	onMouseWheelUpdate(updateTag: boolean) {
-		this.horizontalAngle += (Inputs.getPositionX() - Inputs.getPreviousPositionX()) / 2;
-		this.verticalAngle -= (Inputs.getPositionY() - Inputs.getPreviousPositionY()) / 2;
+		this.rotate(
+			Inputs.getPositionX() - Inputs.getPreviousPositionX(),
+			Inputs.getPositionY() - Inputs.getPreviousPositionY(),
+			updateTag,
+		);
+	}
+
+	rotate(dx: number, dy: number, updateTag: boolean) {
+		this.horizontalAngle += dx / 2;
+		this.verticalAngle -= dy / 2;
 		if (this.verticalAngle < 1) {
 			this.verticalAngle = 1;
 		}

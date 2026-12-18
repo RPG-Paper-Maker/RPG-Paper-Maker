@@ -1044,7 +1044,9 @@ function Tree({
 		const handleMouseDownOutside = (e: MouseEvent) => {
 			if (listRef.current && !listRef.current.contains(e.target as globalThis.Node)) {
 				handleSetFocus(false);
-				if (deselectable && !isOpenDialogRef.current) {
+				const isCanvasCameraControl =
+					e.target instanceof HTMLCanvasElement && (e.button !== 0 || e.shiftKey);
+				if (deselectable && !isOpenDialogRef.current && !isCanvasCameraControl) {
 					setCurrentSelectedItemNode(null);
 					setAdditionalSelectedNodes([]);
 					onSelectedItemRef.current?.(null, true);

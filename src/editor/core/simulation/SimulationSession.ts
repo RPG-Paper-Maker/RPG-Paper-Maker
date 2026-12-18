@@ -12,7 +12,8 @@
 import * as THREE from 'three';
 import { ELEMENT_MAP_KIND } from '../../common';
 import { Manager, Model, Scene } from '../../Editor';
-import type { Map as SceneMap } from '../../scenes/Map';
+import type { Map as SceneMap, SimulationCameraOffset } from '../../scenes/Map';
+import { Camera } from '../Camera';
 import { DynamicValue } from '../DynamicValue';
 import { Node as EditorNode } from '../Node';
 import { Position } from '../Position';
@@ -40,6 +41,7 @@ export type SimulationSessionOptions = {
 	singleCommand?: boolean;
 	overrideCommand?: Model.MapObjectCommand;
 	insertNewCommand?: boolean;
+	cameraOffset?: SimulationCameraOffset;
 	onFinished?: () => void;
 };
 
@@ -192,6 +194,26 @@ class SimulationSession {
 		const startNode = startTargetNode ? SimulationFastForward.run(this.ctx, tree, startTargetNode) : null;
 		const boundary = options.singleCommand ? startNode : null;
 		this.interpreter = new SimulationInterpreter(this.ctx, tree, startNode, false, boundary);
+		this.map.simulationCameraOffset = { horizontalAngle: 0, verticalAngle: 0, distance: 0 };
+		if (options.cameraOffset) {
+			this.applyCameraOffset(options.cameraOffset);
+		}
+	}
+
+	private applyCameraOffset(offset: SimulationCameraOffset) {
+		const camera = this.map.camera;
+		const horizontalAngle = camera.horizontalAngle;
+		const verticalAngle = camera.verticalAngle;
+		const distance = camera.distance;
+		camera.horizontalAngle += offset.horizontalAngle;
+		camera.verticalAngle = Math.min(179, Math.max(1, camera.verticalAngle + offset.verticalAngle));
+		camera.distance = Math.min(Camera.MAX_ZOOM, Math.max(Camera.MIN_ZOOM, camera.distance + offset.distance));
+		this.map.simulationCameraOffset = {
+			horizontalAngle: camera.horizontalAngle - horizontalAngle,
+			verticalAngle: camera.verticalAngle - verticalAngle,
+			distance: camera.distance - distance,
+		};
+		camera.update(this.map);
 	}
 
 	private createHero(objectPosition: Position): SimulationObject {

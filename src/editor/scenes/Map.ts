@@ -50,6 +50,12 @@ import { Previewer3D } from './Previewer3D';
 
 const { t } = i18next;
 
+type SimulationCameraOffset = {
+	horizontalAngle: number;
+	verticalAngle: number;
+	distance: number;
+};
+
 class Map extends Base {
 	public static readonly MENU_BAR_HEIGHT = 26;
 
@@ -190,6 +196,7 @@ class Map extends Base {
 	public previewShiftZ = 0;
 	public simulationHiddenObjectKeys = new Set<string>();
 	public simulationActive = false;
+	public simulationCameraOffset: SimulationCameraOffset = { horizontalAngle: 0, verticalAngle: 0, distance: 0 };
 	public viewEnabled = false;
 	public objectDialogActive = false;
 	public previewObjectSquarePosition: Position | null = null;
@@ -1967,6 +1974,24 @@ class Map extends Base {
 		return this.simulationActive;
 	}
 
+	rotateSimulationCamera(dx: number, dy: number) {
+		const horizontalAngle = this.camera.horizontalAngle;
+		const verticalAngle = this.camera.verticalAngle;
+		this.camera.rotate(dx, dy, false);
+		this.simulationCameraOffset.horizontalAngle += this.camera.horizontalAngle - horizontalAngle;
+		this.simulationCameraOffset.verticalAngle += this.camera.verticalAngle - verticalAngle;
+	}
+
+	zoomSimulationCamera(delta: number) {
+		const distance = this.camera.distance;
+		if (delta < 0) {
+			this.camera.zoomIn(0.5, false);
+		} else {
+			this.camera.zoomOut(0.5, false);
+		}
+		this.simulationCameraOffset.distance += this.camera.distance - distance;
+	}
+
 	centerCameraOnObject() {
 		this.cursorObject.syncWithCameraTargetPosition();
 	}
@@ -3055,6 +3080,12 @@ class Map extends Base {
 
 	onMouseMove() {
 		if (this.simulationActive) {
+			if (Inputs.isMouseRightPressed || Inputs.isMouseWheelPressed || (Inputs.isPointerPressed && Inputs.isSHIFT)) {
+				this.rotateSimulationCamera(
+					Inputs.getPositionX() - Inputs.getPreviousPositionX(),
+					Inputs.getPositionY() - Inputs.getPreviousPositionY(),
+				);
+			}
 			return;
 		}
 		if (Project.current!.settings.mapEditorCurrentLayerIndex === LAYER_KIND.ON) {
@@ -3264,6 +3295,8 @@ class Map extends Base {
 					await this.moveCursorSquareDown();
 				}
 			}
+		} else if (this.simulationActive) {
+			this.zoomSimulationCamera(delta);
 		} else {
 			if (this.isZoomLocked) {
 				return;
@@ -3598,3 +3631,4 @@ class Map extends Base {
 }
 
 export { Map };
+export type { SimulationCameraOffset };

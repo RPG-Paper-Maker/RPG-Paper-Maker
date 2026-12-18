@@ -405,6 +405,7 @@ function MapEditor() {
 			}
 			ObjectStatePreview.current?.remove();
 			const hud = new SimulationHudBridge();
+			const cameraOffset = overrideCommand ? { ...Scene.Map.current.simulationCameraOffset } : undefined;
 			const session = SimulationSession.start({
 				map: Scene.Map.current,
 				object: editedObject,
@@ -416,6 +417,7 @@ function MapEditor() {
 				singleCommand: true,
 				overrideCommand,
 				insertNewCommand: info.isNewCommand,
+				cameraOffset,
 			});
 			session.update(0);
 			setPreview({ session, hud });
@@ -525,6 +527,88 @@ function MapEditor() {
 		},
 		[],
 	);
+
+	useEffect(() => {
+		if (!preview && !simulation) {
+			return;
+		}
+		let dragButton: number | null = null;
+		let lastX = 0;
+		let lastY = 0;
+		const getMap = () => {
+			const map = Scene.Map.current;
+			return map && !map.loading && map.simulationActive ? map : null;
+		};
+		const isOverMapThroughOverlay = (e: MouseEvent) => {
+			const target = e.target as HTMLElement | null;
+			if (!target?.closest || !target.closest('.dialogOverlay') || target.closest('.dialog')) {
+				return false;
+			}
+			const canvas = document.getElementById('canvas-map-editor');
+			if (!canvas) {
+				return false;
+			}
+			const rect = canvas.getBoundingClientRect();
+			return (
+				e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom
+			);
+		};
+		const handleMouseDown = (e: MouseEvent) => {
+			if ((e.button !== 1 && e.button !== 2) || !getMap() || !isOverMapThroughOverlay(e)) {
+				return;
+			}
+			e.preventDefault();
+			e.stopPropagation();
+			dragButton = e.button;
+			lastX = e.clientX;
+			lastY = e.clientY;
+		};
+		const handleMouseMove = (e: MouseEvent) => {
+			if (dragButton === null) {
+				return;
+			}
+			const map = getMap();
+			if (!map || (e.buttons & (dragButton === 1 ? 4 : 2)) === 0) {
+				dragButton = null;
+				return;
+			}
+			map.rotateSimulationCamera(e.clientX - lastX, e.clientY - lastY);
+			lastX = e.clientX;
+			lastY = e.clientY;
+		};
+		const handleMouseUp = (e: MouseEvent) => {
+			if (dragButton !== null && e.button === dragButton) {
+				dragButton = null;
+				e.stopPropagation();
+			}
+		};
+		const handleContextMenu = (e: MouseEvent) => {
+			if (getMap() && isOverMapThroughOverlay(e)) {
+				e.preventDefault();
+			}
+		};
+		const handleWheel = (e: WheelEvent) => {
+			const map = getMap();
+			if (!map || !isOverMapThroughOverlay(e)) {
+				return;
+			}
+			e.preventDefault();
+			e.stopPropagation();
+			map.zoomSimulationCamera(e.deltaY);
+		};
+		window.addEventListener('mousedown', handleMouseDown, true);
+		window.addEventListener('mousemove', handleMouseMove, true);
+		window.addEventListener('mouseup', handleMouseUp, true);
+		window.addEventListener('contextmenu', handleContextMenu, true);
+		window.addEventListener('wheel', handleWheel, { capture: true, passive: false });
+		return () => {
+			window.removeEventListener('mousedown', handleMouseDown, true);
+			window.removeEventListener('mousemove', handleMouseMove, true);
+			window.removeEventListener('mouseup', handleMouseUp, true);
+			window.removeEventListener('contextmenu', handleContextMenu, true);
+			window.removeEventListener('wheel', handleWheel, true);
+		};
+	}, [preview, simulation]);
 
 	useEffect(() => {
 		if (simulation && (needsReloadMap || !isOpenMapObject)) {
