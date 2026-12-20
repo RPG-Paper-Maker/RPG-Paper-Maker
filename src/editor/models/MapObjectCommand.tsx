@@ -3003,10 +3003,17 @@ class MapObjectCommand extends Base {
 		while (iterator.i + 1 < this.command.length) {
 			parametersValues.push(this.toStringDynamicValue(iterator, properties, parameters));
 		}
-		const plugin = Base.getByID(Project.current!.scripts.plugins, pluginID) as Plugin | undefined;
-		const command = Base.getByID(plugin?.commands ?? [], commandID) as PluginCommand;
+		const values = parametersValues.length > 0 ? ` (${parametersValues.join(', ')})` : '';
+		const plugin = Project.current!.scripts.plugins.find((p) => p.id === pluginID) as Plugin | undefined;
+		if (!plugin) {
+			return [`${t('plugin.not.found', { id: pluginID })}${values}`];
+		}
+		const command = plugin.commands.find((c) => c.id === commandID) as PluginCommand | undefined;
+		if (!command) {
+			return [`${plugin.name} - ${t('plugin.command.not.found', { id: commandID })}${values}`];
+		}
 		return [
-			`${plugin?.name} - ${command?.name}(${command?.parameters
+			`${plugin.name} - ${command.name}(${command.parameters
 				.map((parameter, index) => parametersValues[index] ?? parameter.toString())
 				.join(',')})`,
 		];

@@ -13,6 +13,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EVENT_COMMAND_KIND } from '../../../common';
 import { Node } from '../../../core/Node';
+import { Project } from '../../../core/Project';
 import { Model } from '../../../Editor';
 import { MapObjectCommand, MapObjectCommandType } from '../../../models';
 import Button from '../../Button';
@@ -106,6 +107,7 @@ function DialogMapObjectCommand({ setIsOpen, model, node, list, isNew, onAccept,
 	const [isOpenCommand, setIsOpenCommand] = useState(false);
 	const [selectedCommand, setSelectedCommand] = useState<EVENT_COMMAND_KIND>();
 	const [tabIndex, setTabIndex] = useState(0);
+	const [pluginCommand, setPluginCommand] = useState<{ pluginID: number; commandID: number }>();
 
 	const initialize = () => {
 		setIsOpenCommand(!isNew);
@@ -118,6 +120,18 @@ function DialogMapObjectCommand({ setIsOpen, model, node, list, isNew, onAccept,
 			setSelectedCommand(kind);
 		} else {
 			handleAcceptCommand(MapObjectCommand.createCommand(kind));
+		}
+	};
+
+	const handleClickPluginCommand = (plugin: Model.Plugin, pluginCommand: Model.PluginCommand) => {
+		if (pluginCommand.parameters.length === 0) {
+			handleAcceptCommand(
+				MapObjectCommand.createCommand(EVENT_COMMAND_KIND.PLUGIN, [plugin.id, pluginCommand.id]),
+			);
+		} else {
+			setPluginCommand({ pluginID: plugin.id, commandID: pluginCommand.id });
+			setIsOpenCommand(true);
+			setSelectedCommand(EVENT_COMMAND_KIND.PLUGIN);
 		}
 	};
 
@@ -332,12 +346,51 @@ function DialogMapObjectCommand({ setIsOpen, model, node, list, isNew, onAccept,
 				<Groupbox title={t('advanced')}>
 					<Flex column spaced>
 						{getButton(EVENT_COMMAND_KIND.SCRIPT)}
-						{getButton(EVENT_COMMAND_KIND.PLUGIN)}
 					</Flex>
 				</Groupbox>
 			</Flex>
 		</Flex>
 	);
+
+	const getPluginsContent = () => {
+		const plugins = (Project.current!.scripts.plugins as Model.Plugin[]).filter(
+			(plugin) => plugin.commands.length > 0,
+		);
+		if (plugins.length === 0) {
+			return (
+				<Flex key={4} className='textSmallDetail'>
+					{t('no.plugin.commands')}
+				</Flex>
+			);
+		}
+		const columns: Model.Plugin[][] = [[], []];
+		plugins.forEach((plugin, index) => columns[index % 2].push(plugin));
+		return (
+			<Flex columnMobile spaced key={4}>
+				{columns.map((column, index) => (
+					<Flex column one spaced key={index}>
+						{column.map((plugin) => (
+							<Groupbox key={plugin.id} title={plugin.name}>
+								<Flex column spaced>
+									{plugin.commands.map((pluginCommand) => (
+										<Button
+											key={pluginCommand.id}
+											icon={MapObjectCommand.getIconKind(EVENT_COMMAND_KIND.PLUGIN)}
+											title={pluginCommand.description || undefined}
+											onClick={() => handleClickPluginCommand(plugin, pluginCommand)}
+										>
+											{pluginCommand.name}
+											{pluginCommand.parameters.length > 0 && '...'}
+										</Button>
+									))}
+								</Flex>
+							</Groupbox>
+						))}
+					</Flex>
+				))}
+			</Flex>
+		);
+	};
 
 	const getDialogCommand = () => {
 		if (!isOpenCommand) {
@@ -472,7 +525,13 @@ function DialogMapObjectCommand({ setIsOpen, model, node, list, isNew, onAccept,
 			case EVENT_COMMAND_KIND.SCRIPT:
 				return <DialogCommandScript {...options} />;
 			case EVENT_COMMAND_KIND.PLUGIN:
-				return <DialogCommandPlugin {...options} />;
+				return (
+					<DialogCommandPlugin
+						{...options}
+						pluginID={pluginCommand?.pluginID}
+						pluginCommandID={pluginCommand?.commandID}
+					/>
+				);
 			default:
 				return null;
 		}
@@ -507,8 +566,15 @@ function DialogMapObjectCommand({ setIsOpen, model, node, list, isNew, onAccept,
 							Model.Base.create(2, t('map')),
 							Model.Base.create(3, t('battle')),
 							Model.Base.create(4, t('structure')),
+							Model.Base.create(5, t('plugins')),
 						]}
-						contents={[getStagingContent(), getMapContent(), getBattleContent(), getStructureContent()]}
+						contents={[
+							getStagingContent(),
+							getMapContent(),
+							getBattleContent(),
+							getStructureContent(),
+							getPluginsContent(),
+						]}
 						defaultIndex={tabIndex}
 						onCurrentIndexChanged={setTabIndex}
 						padding

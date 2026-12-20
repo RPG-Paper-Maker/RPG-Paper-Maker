@@ -84,6 +84,12 @@ class Plugin extends Checkable {
 		return plugin;
 	}
 
+	static getPluginCommand(pluginID: number, commandID: number) {
+		const plugin = Project.current!.scripts.plugins.find((p) => p.id === pluginID) as Plugin | undefined;
+		const command = plugin?.commands.find((c) => c.id === commandID);
+		return { plugin, command };
+	}
+
 	static getGitURL(path: string) {
 		return Paths.join(this.BASE_GIT_URL, path.replaceAll(' ', '%20'));
 	}
