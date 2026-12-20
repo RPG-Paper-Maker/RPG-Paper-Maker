@@ -94,6 +94,7 @@ class CommonSkillItem extends Icon {
 		this.description = Localization.create(-1, '');
 		this.battleMessage = Localization.create(-1, '');
 		this.availableKind = AVAILABLE_KIND.BATTLE;
+		this.targetKind = TARGET_KIND.ENEMY;
 	}
 
 	setNameDescription(name: string, description: string): void {
