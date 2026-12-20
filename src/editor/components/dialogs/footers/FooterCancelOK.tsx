@@ -17,9 +17,10 @@ import Flex from '../../Flex';
 type Props = {
 	onOK: () => void;
 	onCancel: () => void;
+	okText?: string;
 };
 
-function FooterCancelOK({ onOK, onCancel }: Props) {
+function FooterCancelOK({ onOK, onCancel, okText }: Props) {
 	const { t } = useTranslation();
 
 	return (
@@ -27,7 +28,7 @@ function FooterCancelOK({ onOK, onCancel }: Props) {
 			<Flex one />
 			<Button onClick={onCancel}>{t('cancel')}</Button>
 			<Button buttonType={BUTTON_TYPE.PRIMARY} onClick={onOK}>
-				{t('ok')}
+				{okText ?? t('ok')}
 			</Button>
 		</Flex>
 	);

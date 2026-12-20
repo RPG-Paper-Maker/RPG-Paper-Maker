@@ -46,6 +46,7 @@ import Tab from '../Tab';
 import TextArea from '../TextArea';
 import Tree, { TREES_LARGE_MIN_WIDTH, TREES_MIN_WIDTH } from '../Tree';
 import Dialog from './Dialog';
+import '../../styles/DialogPlugin.css';
 import FooterCancelSaveClose from './footers/FooterCancelSaveClose';
 
 const HIDDEN_SOURCE_FILES = ['main.js'];
@@ -509,9 +510,7 @@ function DialogPlugins({ setIsOpen }: Props) {
 					<Value>
 						<Flex column spacedLarge>
 							{pictureBase64 && (
-								<Flex zeroWidth>
-									<img src={pictureBase64} style={{ width: 'fit-content' }} alt='plugin' />
-								</Flex>
+								<img src={pictureBase64} className='pluginPicture' alt='plugin' />
 							)}
 							<Button onClick={handleClickSelectPicture}>{t('select')}...</Button>
 							<input

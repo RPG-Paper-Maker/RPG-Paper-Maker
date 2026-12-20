@@ -11,6 +11,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FaPlug } from 'react-icons/fa';
 import { MdOutlineWifiOff } from 'react-icons/md';
 import { useDispatch } from 'react-redux';
 import {
@@ -33,7 +34,6 @@ import {
 	readOnlineFileArrayBuffer,
 } from '../../../common/Platform';
 
-import { Node } from '../../../core/Node';
 import { Project } from '../../../core/Project';
 import { Model } from '../../../Editor';
 import useStateNumber from '../../../hooks/useStateNumber';
@@ -46,9 +46,9 @@ import InputText from '../../InputText';
 import Loader from '../../Loader';
 import PanelPluginDetails from '../../panels/plugins/PanelPluginDetails';
 import Tab from '../../Tab';
-import Tree, { TREES_MIN_WIDTH } from '../../Tree';
 import Dialog from '../Dialog';
 import FooterCancelOK from '../footers/FooterCancelOK';
+import '../../../styles/DialogPlugin.css';
 
 type Props = {
 	setIsOpen: (b: boolean) => void;
@@ -70,7 +70,8 @@ function DialogPlugin({ setIsOpen, model, isNew, onAccept, onReject }: Props) {
 	const [name, setName] = useStateString();
 	const [importFile, setImportFile] = useState<File>();
 	const [importFolder, setImportFolder] = useState<string>();
-	const [plugins, setPlugins] = useState<Node[]>([]);
+	const [plugins, setPlugins] = useState<Model.Plugin[]>([]);
+	const [pluginsWithPicture, setPluginsWithPicture] = useState<Set<string>>(new Set());
 	const [loadingPlugins, setLoadingPlugins] = useState(true);
 	const [allPluginsJSON, setAllPluginsJSON] = useState<JSONType[][]>([]);
 	const [loadingPlugin, setLoadingPlugin] = useState(false);
@@ -126,14 +127,8 @@ function DialogPlugin({ setIsOpen, model, isNew, onAccept, onReject }: Props) {
 		}
 	};
 
-	const handleClickRefresh = async () => {
-		setLoadingPlugins(true);
-		await loadOnlinePlugins();
-	};
-
-	const handleSelectPlugin = async (node: Node | null) => {
-		if (node && node.content.id > -1) {
-			const plugin = node.content as Model.Plugin;
+	const handleSelectPlugin = async (plugin: Model.Plugin) => {
+		if (!pluginOnlineDisabled) {
 			if (plugin.description === undefined) {
 				setSelectedPlugin(null);
 				setLoadingPlugin(true);
@@ -167,10 +162,15 @@ function DialogPlugin({ setIsOpen, model, isNew, onAccept, onReject }: Props) {
 
 	const handleOnlineTabChanged = (index: number) => {
 		if (!loadingPlugins && allPluginsJSON.length > 0) {
-			setPlugins(
-				Node.createList(
-					allPluginsJSON[index].map((json, index) => Model.Plugin.create(index + 1, json.name as string)),
-					false,
+			const manifests = (
+				index === 0 ? allPluginsJSON.flat() : allPluginsJSON[index - 1]
+			) as PluginsManifestType[];
+			setPlugins(manifests.map((json, index) => Model.Plugin.create(index + 1, json.name)));
+			setPluginsWithPicture(
+				new Set(
+					manifests
+						.filter((json) => json.files?.includes(Paths.FILE_PLUGIN_PICTURE))
+						.map((json) => json.name),
 				),
 			);
 		}
@@ -322,8 +322,8 @@ const inject = Manager.Plugins.inject;
 			) : (
 				<>
 					<Tab
-						titles={Model.Base.mapListIndex([t('battle'), t('menus'), t('map'), t('others')])}
-						contents={[null, null, null, null]}
+						titles={Model.Base.mapListIndex([t('all'), t('battle'), t('menus'), t('map'), t('others')])}
+						contents={[null, null, null, null, null]}
 						disabled={pluginOnlineDisabled}
 						onCurrentIndexChanged={handleOnlineTabChanged}
 						padding
@@ -334,27 +334,47 @@ const inject = Manager.Plugins.inject;
 							<Loader isLoading alone />
 						) : (
 							<>
-								<Flex column spacedLarge>
-									<Flex fillHeight>
-										<Tree
-											list={plugins}
-											minWidth={TREES_MIN_WIDTH}
-											onSelectedItem={handleSelectPlugin}
-											disabled={pluginOnlineDisabled}
-											scrollable
-											cannotAdd
-											cannotDelete
-											cannotDragDrop
-											cannotEdit
-											doNotShowID
-											hideCheck
-										/>
-									</Flex>
-									<Button disabled={pluginOnlineDisabled} onClick={handleClickRefresh}>
-										{t('refresh')}
-									</Button>
-								</Flex>
-								<PanelPluginDetails plugin={selectedPlugin} disabled={pluginOnlineDisabled} />
+								<div className='pluginCardsPanel'>
+									<div className='pluginCards'>
+										{plugins.map((p) => (
+											<div
+												key={p.id}
+												className={Utils.getClassName(
+													{
+														selected: selectedPlugin?.name === p.name,
+														disabled: pluginOnlineDisabled,
+													},
+													'pluginCard',
+												)}
+												title={p.name}
+												onClick={() => {
+													handleSelectPlugin(p).catch(console.error);
+												}}
+											>
+												{pluginsWithPicture.has(p.name) ? (
+													<div
+														className='pluginCardPicture'
+														style={{
+															backgroundImage: `url("${Model.Plugin.getGitURL(
+																Paths.join(p.name, Paths.FILE_PLUGIN_PICTURE),
+															)}")`,
+														}}
+													/>
+												) : (
+													<div className='pluginCardPicture'>
+														<FaPlug />
+													</div>
+												)}
+												<div className='pluginCardName'>{p.name}</div>
+											</div>
+										))}
+									</div>
+								</div>
+								{(selectedPlugin || loadingPlugin) && (
+									<div className='pluginDetailsPanel'>
+										<PanelPluginDetails plugin={selectedPlugin} disabled={pluginOnlineDisabled} />
+									</div>
+								)}
 							</>
 						)}
 					</Flex>
@@ -365,9 +385,9 @@ const inject = Manager.Plugins.inject;
 
 	return (
 		<Dialog
-			title={`${t('set.plugin')}...`}
+			title={t('add.new.plugin')}
 			isOpen
-			footer={<FooterCancelOK onCancel={handleReject} onOK={handleAccept} />}
+			footer={<FooterCancelOK onCancel={handleReject} onOK={handleAccept} okText={t('add')} />}
 			onClose={handleReject}
 			initialWidth={window.innerWidth <= 1200 ? '100%' : '1200px'}
 			initialHeight='calc(100% - 50px)'

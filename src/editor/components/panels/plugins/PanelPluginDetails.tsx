@@ -17,6 +17,7 @@ import { Model } from '../../../Editor';
 import Flex from '../../Flex';
 import Groupbox from '../../Groupbox';
 import Tree from '../../Tree';
+import '../../../styles/DialogPlugin.css';
 
 const TREES_STYLE_HEIGHT = { height: '200px' };
 
@@ -57,9 +58,7 @@ const PanelPluginDetails = forwardRef(
 				<Flex one column scrollable>
 					<Flex one column spacedLarge scrollable>
 						{plugin.pictureBase64 && (
-							<Flex zeroWidth>
-								<img src={plugin.pictureBase64} style={{ width: 'fit-content' }} alt='plugin' />
-							</Flex>
+							<img src={plugin.pictureBase64} className='pluginPicture' alt='plugin' />
 						)}
 						<div className={divClass}>
 							<b>{t('name')}: </b>
