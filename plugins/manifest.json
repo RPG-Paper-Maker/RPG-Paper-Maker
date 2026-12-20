@@ -456,15 +456,6 @@
                 "code.js",
                 "details.json"
             ]
-        },
-        {
-            "name": "Typewriter text",
-            "files": [
-                "CHANGELOG.md",
-                "code.js",
-                "details.json",
-                "README.md"
-            ]
         }
     ]
 ]
