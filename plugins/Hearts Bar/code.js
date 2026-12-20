@@ -1,36 +1,7 @@
 (async () => {
 const pluginName = "Hearts Bar";
 
-// ---------- bazowe adresy Scripts/ ----------
-const bases = [];
-try {
-    const m = String(new Error().stack).match(/((?:https?|file):\/\/[^\s()]*?\/Scripts\/)/);
-    if (m) bases.push(m[1]);
-} catch (e) {}
-try { bases.push(new URL("Scripts/", document.baseURI).href); } catch (e) {}
-
-async function tryImport(file) {
-    for (const b of bases) {
-        try { return await import(b + file); } catch (e) {}
-    }
-    return null;
-}
-
-// ---------- dostęp do silnika (wersja web nie ma globalnego RPM) ----------
-async function loadRPM() {
-    // znane działające moduły, ładowane równolegle (są już w cache silnika)
-    const names = ["Core", "Manager", "Scene", "Common", "Graphic"];
-    const mods = await Promise.all(names.map(n => tryImport(n + "/index.js")));
-    const R = {};
-    names.forEach((n, i) => { if (mods[i]) R[n] = mods[i][n] || mods[i]; });
-    return (R.Manager && R.Scene) ? R : null;
-}
-
-const R = await loadRPM();
-if (!R) {
-    console.error("[HeartsBar] Nie udało się wczytać modułów silnika (RPM). Plugin nieaktywny.");
-    return;
-}
+const R = { Core, Manager, Scene, Common, Graphic, Datas: Data };
 const inject = R.Manager.Plugins.inject;
 const HEART = "\u2764\uFE0E"; // ❤︎ (wariant tekstowy, nie emoji)
 
@@ -186,12 +157,7 @@ function getHeroHP() {
 }
 
 // ---------- common reaction ----------
-// Silnik trzyma dane w module Scripts/index.js ({ Data, Model, ... }), nie w R.Datas.
-let engineIndex = null;
-async function loadEngineIndex() {
-    if (!engineIndex) engineIndex = await tryImport("index.js");
-    return engineIndex;
-}
+const engineIndex = { Data };
 
 // Obiekt, na którym uruchamiamy reakcję (bohater na mapie)
 function pickHeroObject() {
@@ -371,10 +337,4 @@ try {
 
 console.log("[HeartsBar] załadowany, zarejestrowano:", registered.join(", "));
 
-// ---------- w tle: moduł silnika z danymi (potrzebny tylko do common reaction) ----------
-loadEngineIndex().then(m => {
-    if (!(m && m.Data && m.Data.CommonEvents)) {
-        console.warn("[HeartsBar] Nie znaleziono Data.CommonEvents w Scripts/index.js. Klucze:", m ? Object.keys(m) : null);
-    }
-});
 })();
