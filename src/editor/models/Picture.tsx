@@ -9,6 +9,7 @@
         http://rpg-paper-maker.com/index.php/eula.
 */
 
+import { ReactNode } from 'react';
 import { BINDING, Constants, JSONType, Paths, PICTURE_KIND } from '../common';
 import { CollisionSquare } from '../core/CollisionSquare';
 import { LocalFile } from '../core/LocalFile';
@@ -17,6 +18,7 @@ import { Point } from '../core/Point';
 import { Project } from '../core/Project';
 import { Rectangle } from '../core/Rectangle';
 import { BindingType } from '../core/Serializable';
+import PictureThumbnail from '../components/PictureThumbnail';
 import { Asset } from './Asset';
 import { TerrainSound } from './TerrainSound';
 
@@ -157,6 +159,10 @@ class Picture extends Asset {
 			return this.getPath();
 		}
 		return Constants.IS_DESKTOP ? this.getPathNoCache() : ((await LocalFile.readFile(this.getPath())) ?? '');
+	}
+
+	getDropdownIcon(): ReactNode {
+		return <PictureThumbnail picture={this} width={16} height={16} reserveSpace />;
 	}
 
 	async loadPicture() {

@@ -31,6 +31,8 @@ type Props = {
 	setMax?: (m?: number) => void;
 	canEditMinMax?: boolean;
 	noStructure?: boolean;
+	disabled?: boolean;
+	onUpdated?: () => void;
 };
 
 function DynamicValueSelectorExtra({
@@ -42,6 +44,8 @@ function DynamicValueSelectorExtra({
 	setMax,
 	canEditMinMax = false,
 	noStructure = false,
+	disabled = false,
+	onUpdated,
 }: Props) {
 	const [nodes, setNodes] = useState<Node[]>([]);
 	const [, setTrigger] = useStateBool();
@@ -75,6 +79,7 @@ function DynamicValueSelectorExtra({
 				value.customList = CustomStructure.fromNode(nodes[0]);
 				break;
 		}
+		onUpdated?.();
 	};
 
 	useEffect(() => {
@@ -123,7 +128,9 @@ function DynamicValueSelectorExtra({
 		switch (kind) {
 			case DYNAMIC_VALUE_KIND.CUSTOM_STRUCTURE:
 			case DYNAMIC_VALUE_KIND.CUSTOM_LIST:
-				return noStructure ? null : <TreeCustomStructure list={nodes} onListUpdated={handleStructureUpdated} />;
+				return noStructure ? null : (
+					<TreeCustomStructure list={nodes} onListUpdated={handleStructureUpdated} disabled={disabled} />
+				);
 			case DYNAMIC_VALUE_KIND.NUMBER_DECIMAL:
 				return canEditMinMax ? (
 					<Flex column>
@@ -165,6 +172,9 @@ function DynamicValueSelectorExtra({
 									<DynamicValueSelector
 										value={value.x}
 										optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER}
+										disabled={disabled}
+										onChangeKind={onUpdated}
+										onChangeValue={onUpdated}
 									/>
 								)}
 							</Value>
@@ -174,6 +184,9 @@ function DynamicValueSelectorExtra({
 									<DynamicValueSelector
 										value={value.y}
 										optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER}
+										disabled={disabled}
+										onChangeKind={onUpdated}
+										onChangeValue={onUpdated}
 									/>
 								)}
 							</Value>
@@ -185,6 +198,9 @@ function DynamicValueSelectorExtra({
 											<DynamicValueSelector
 												value={value.z}
 												optionsType={DYNAMIC_VALUE_OPTIONS_TYPE.NUMBER}
+												disabled={disabled}
+												onChangeKind={onUpdated}
+												onChangeValue={onUpdated}
 											/>
 										)}
 									</Value>

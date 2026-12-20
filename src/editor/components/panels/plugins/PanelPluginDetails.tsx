@@ -9,17 +9,16 @@
         http://rpg-paper-maker.com/index.php/eula.
 */
 
-import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useState } from 'react';
+import { Fragment, forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Utils } from '../../../common';
-import { Node } from '../../../core/Node';
 import { Model } from '../../../Editor';
 import Flex from '../../Flex';
+import Form, { Label, Value } from '../../Form';
 import Groupbox from '../../Groupbox';
-import Tree from '../../Tree';
+import TooltipInformation from '../../TooltipInformation';
+import PluginParameterValue from './PluginParameterValue';
 import '../../../styles/DialogPlugin.css';
-
-const TREES_STYLE_HEIGHT = { height: '200px' };
 
 type Props = {
 	plugin: Model.Plugin | null;
@@ -32,14 +31,12 @@ const PanelPluginDetails = forwardRef(
 	({ plugin, triggerUpdateParameters, onParametersUpdated, disabled = false }: Props, ref) => {
 		const { t } = useTranslation();
 
-		const [parameters, setParameters] = useState<Node[]>([]);
+		const [version, setVersion] = useState(0);
 
 		const divClass = useMemo(() => Utils.getClassName({ disabledLabel: disabled }), [disabled]);
 
 		const initialize = () => {
-			if (plugin) {
-				setParameters(Node.createList(plugin.parameters, false));
-			}
+			setVersion((v) => v + 1);
 		};
 
 		const accept = () => {};
@@ -108,20 +105,33 @@ const PanelPluginDetails = forwardRef(
 						)}
 						{plugin.parameters.length > 0 && (
 							<Groupbox title={t('parameters')} disabled={disabled}>
-								<Flex one style={TREES_STYLE_HEIGHT}>
-									<Tree
-										constructorType={Model.PluginParameter}
-										list={parameters}
-										disabled={disabled}
-										onListUpdated={onParametersUpdated}
-										cannotDelete
-										cannotAdd
-										cannotDragDrop
-										byIndex
-										doNotShowID
-										doNotOpenDialog
-									/>
-								</Flex>
+								<Form>
+									{plugin.parameters.map((parameter, index) => (
+										<Fragment key={`${version}-${index}`}>
+											<Label disabled={disabled}>
+												<Flex spaced centerV>
+													{parameter.name}
+													{parameter.description && (
+														<TooltipInformation
+															text={parameter.description}
+															disabled={disabled}
+														/>
+													)}
+												</Flex>
+											</Label>
+											<Value>
+												<PluginParameterValue
+													parameter={parameter}
+													defaultParameter={
+														parameter.defaultParameter ?? plugin.defaultParameters[index]
+													}
+													disabled={disabled}
+													onUpdated={onParametersUpdated}
+												/>
+											</Value>
+										</Fragment>
+									))}
+								</Form>
 							</Groupbox>
 						)}
 						{plugin.commands.length > 0 && (

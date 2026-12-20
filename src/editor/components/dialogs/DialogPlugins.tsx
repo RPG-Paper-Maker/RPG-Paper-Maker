@@ -26,6 +26,7 @@ import {
 	readPublicFile,
 	removeFolder,
 	renameFile,
+	writeJSON,
 } from '../../common/Platform';
 import { LocalFile } from '../../core/LocalFile';
 import { Node } from '../../core/Node';
@@ -355,6 +356,15 @@ function DialogPlugins({ setIsOpen }: Props) {
 	};
 
 	const save = async () => {
+		for (const plugin of Project.current!.scripts.plugins) {
+			if (!plugin.saved) {
+				const json = {} as JSONType;
+				plugin.writeDetails(json);
+				const path = Paths.join(Project.current!.getPath(), Paths.PLUGINS_TEMP, plugin.name);
+				await createFolder(path);
+				await writeJSON(Paths.join(path, Paths.FILE_PLUGIN_DETAILS), json);
+			}
+		}
 		await removeFolder(Paths.join(Project.current!.getPath(), Paths.PLUGINS));
 		await copyFolder(
 			Paths.join(Project.current!.getPath(), Paths.PLUGINS_TEMP),

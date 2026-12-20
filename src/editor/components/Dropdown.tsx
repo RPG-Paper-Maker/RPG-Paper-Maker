@@ -160,17 +160,30 @@ function Dropdown({
 	useLayoutEffect(() => {
 		const container = containerRef.current;
 		const dropdown = dropdownContainerRef.current;
-		if (container && dropdown && !noWidthChange) {
-			const v = `${Math.max(
-				container.getBoundingClientRect().width,
-				dropdown.getBoundingClientRect().width + DROPDOWN_SPACE_ARROW,
-			)}px`;
+		if (!container || !dropdown || noWidthChange) {
+			return;
+		}
+		const updateWidth = (contentWidth: number) => {
+			const v = `${Math.max(container.getBoundingClientRect().width, contentWidth + DROPDOWN_SPACE_ARROW)}px`;
 			if (fillWidth) {
 				container.style.minWidth = v;
 			} else if (width === undefined) {
 				container.style.width = v;
 			}
+		};
+		if (container.getBoundingClientRect().width > 0) {
+			updateWidth(dropdown.getBoundingClientRect().width);
+			return;
 		}
+		const observer = new ResizeObserver(() => {
+			if (container.getBoundingClientRect().width > 0) {
+				observer.disconnect();
+				const elements = Array.from(dropdown.querySelectorAll<HTMLElement>('.element'));
+				updateWidth(Math.max(0, ...elements.map((element) => element.scrollWidth)));
+			}
+		});
+		observer.observe(container);
+		return () => observer.disconnect();
 	}, [fillWidth]);
 
 	useLayoutEffect(() => {
@@ -313,7 +326,7 @@ function Dropdown({
 						onClick={() => handleClickOption(option)}
 						title={name}
 					>
-						{option.getDropdownIcon()}
+						{firstOpened && option.getDropdownIcon()}
 						{name}
 					</Flex>
 				</Flex>

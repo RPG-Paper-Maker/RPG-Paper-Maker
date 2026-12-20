@@ -48,6 +48,7 @@ type Props = {
 	isTextarea?: boolean;
 	disableParametersProperties?: boolean;
 	disableDynamic?: boolean;
+	optionsKind?: DYNAMIC_VALUE_KIND[];
 };
 
 function DynamicValueSelector({
@@ -66,6 +67,7 @@ function DynamicValueSelector({
 	isTextarea = false,
 	disableParametersProperties = false,
 	disableDynamic = false,
+	optionsKind,
 }: Props) {
 	const { t } = useTranslation();
 	const localVariables = useContext(LocalVariablesContext);
@@ -165,6 +167,9 @@ function DynamicValueSelector({
 	);
 
 	const getOptionsKind = () => {
+		if (optionsKind) {
+			return [...optionsKind];
+		}
 		let list: DYNAMIC_VALUE_KIND[] = [];
 		switch (optionsType) {
 			case DYNAMIC_VALUE_OPTIONS_TYPE.PARAMETER:
