@@ -953,6 +953,7 @@
 	"change.name": "Изменить имя",
 	"equipment.id": "ID экипировки",
 	"apply.only.if.in.inventory": "Применять только если в инвентаре",
+	"ignore.equipment.restrictions": "Игнорировать ограничения экипировки",
 	"modify.currency": "Изменить валюту",
 	"display.an.animation": "Воспроизвести анимацию",
 	"animation.id": "ID анимации",

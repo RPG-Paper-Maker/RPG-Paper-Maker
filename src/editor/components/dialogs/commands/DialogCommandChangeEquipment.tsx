@@ -40,6 +40,7 @@ function DialogCommandChangeEquipment({ commandKind, setIsOpen, list, onAccept, 
 	const [weaponID] = useStateDynamicValue();
 	const [armorID] = useStateDynamicValue();
 	const [isApplyOnlyIfInInventory, setIsApplyOnlyIfInInventory] = useStateBool();
+	const [isIgnoreRestrictions, setIsIgnoreRestrictions] = useStateBool();
 	const [, setTrigger] = useStateBool();
 
 	const weaponArmorID = weaponArmorKind === 0 ? weaponID : armorID;
@@ -58,10 +59,12 @@ function DialogCommandChangeEquipment({ commandKind, setIsOpen, list, onAccept, 
 			(isWeapon ? weaponID : armorID).updateCommand(list, iterator);
 			panelSelectionHeroRef.current?.initialize(list, iterator);
 			setIsApplyOnlyIfInInventory(Utils.initializeBoolCommand(list, iterator));
+			setIsIgnoreRestrictions(Utils.initializeBoolCommand(list, iterator));
 		} else {
 			equipmentID.updateToDefaultDatabase(Project.current!.battleSystem.equipments);
 			panelSelectionHeroRef.current?.initialize();
 			setIsApplyOnlyIfInInventory(false);
+			setIsIgnoreRestrictions(false);
 		}
 		setTimeout(() => {
 			setInitialized(true);
@@ -103,6 +106,7 @@ function DialogCommandChangeEquipment({ commandKind, setIsOpen, list, onAccept, 
 		(weaponArmorKind === 0 ? weaponID : armorID).getCommand(newList);
 		panelSelectionHeroRef.current?.getCommand(newList);
 		newList.push(Utils.boolToNum(isApplyOnlyIfInInventory));
+		newList.push(Utils.boolToNum(isIgnoreRestrictions));
 		onAccept(Model.MapObjectCommand.createCommand(commandKind, newList));
 	};
 
@@ -159,6 +163,9 @@ function DialogCommandChangeEquipment({ commandKind, setIsOpen, list, onAccept, 
 				</Groupbox>
 				<Checkbox isChecked={isApplyOnlyIfInInventory} onChange={setIsApplyOnlyIfInInventory}>
 					{t('apply.only.if.in.inventory')}
+				</Checkbox>
+				<Checkbox isChecked={isIgnoreRestrictions} onChange={setIsIgnoreRestrictions}>
+					{t('ignore.equipment.restrictions')}
 				</Checkbox>
 			</Flex>
 		</Dialog>

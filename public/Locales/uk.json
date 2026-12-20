@@ -953,6 +953,7 @@
 	"change.name": "Змінити назву",
 	"equipment.id": "№ спорядження",
 	"apply.only.if.in.inventory": "Застосувати тільки якщо в інвентарі",
+	"ignore.equipment.restrictions": "Ігнорувати обмеження спорядження",
 	"modify.currency": "Змінити валюту",
 	"display.an.animation": "Показати анімацію",
 	"animation.id": "№ анімації",

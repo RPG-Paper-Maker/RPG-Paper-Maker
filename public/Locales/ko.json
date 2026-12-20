@@ -954,6 +954,7 @@
 	"change.name": "이름 변경",
 	"equipment.id": "장비 ID",
 	"apply.only.if.in.inventory": "인벤토리에 있는 경우에만 적용",
+	"ignore.equipment.restrictions": "장비 제한 무시",
 	"modify.currency": "소지금 변경",
 	"display.an.animation": "애니메이션 표시",
 	"animation.id": "애니메이션 ID",

@@ -959,6 +959,7 @@
 	"change.name": "Change name",
 	"equipment.id": "Equipment ID",
 	"apply.only.if.in.inventory": "Apply only if in inventory",
+	"ignore.equipment.restrictions": "Ignore equipment restrictions",
 	"modify.currency": "Modify currency",
 	"display.an.animation": "Display an animation",
 	"animation.id": "Animation ID",

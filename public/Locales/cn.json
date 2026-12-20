@@ -954,6 +954,7 @@
 	"change.name": "更改名称",
 	"equipment.id": "装备 ID",
 	"apply.only.if.in.inventory": "仅当在物品栏中时应用",
+	"ignore.equipment.restrictions": "忽略装备限制",
 	"modify.currency": "修改货币",
 	"display.an.animation": "显示动画",
 	"animation.id": "动画 ID",

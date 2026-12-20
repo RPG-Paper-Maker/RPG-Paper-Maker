@@ -953,6 +953,7 @@
 	"change.name": "Cambia nome",
 	"equipment.id": "ID equipaggiamento",
 	"apply.only.if.in.inventory": "Applica solo se nell'inventario",
+	"ignore.equipment.restrictions": "Ignora le restrizioni di equipaggiamento",
 	"modify.currency": "Modifica valuta",
 	"display.an.animation": "Mostra un'animazione",
 	"animation.id": "ID animazione",

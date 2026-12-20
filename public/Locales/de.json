@@ -953,6 +953,7 @@
 	"change.name": "Ändere Name",
 	"equipment.id": "Ausrüstungs-ID",
 	"apply.only.if.in.inventory": "Nur anwenden, wenn im Bestand",
+	"ignore.equipment.restrictions": "Ausrüstungsbeschränkungen ignorieren",
 	"modify.currency": "Modifiziere Währung",
 	"display.an.animation": "Zeige eine Animation",
 	"animation.id": "Animations ID",

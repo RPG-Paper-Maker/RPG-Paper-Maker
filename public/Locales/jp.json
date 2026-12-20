@@ -953,6 +953,7 @@
 	"change.name": "名前の変更",
 	"equipment.id": "装備ID",
 	"apply.only.if.in.inventory": "所持している場合のみ適用",
+	"ignore.equipment.restrictions": "装備制限を無視",
 	"modify.currency": "通貨の増減",
 	"display.an.animation": "アニメーションの表示",
 	"animation.id": "アニメーションID",

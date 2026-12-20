@@ -953,6 +953,7 @@
 	"change.name": "Zmień nazwę",
 	"equipment.id": "Ekwipunek ID",
 	"apply.only.if.in.inventory": "Zastosuj tylko gdy jest w plecaku",
+	"ignore.equipment.restrictions": "Ignoruj ograniczenia ekwipunku",
 	"modify.currency": "Modyfikuj walutę",
 	"display.an.animation": "Wyświetl animację",
 	"animation.id": "Animacja ID",

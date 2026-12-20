@@ -2526,6 +2526,9 @@ class MapObjectCommand extends Base {
 		if (Utils.initializeBoolCommand(this.command, iterator)) {
 			options.push(t('apply.only.if.in.inventory'));
 		}
+		if (Utils.initializeBoolCommand(this.command, iterator)) {
+			options.push(t('ignore.equipment.restrictions'));
+		}
 		const texts = [
 			`${t('equipment.id')} ${equipment} ${t('with').toLowerCase()} ${t(
 				isWeapon ? 'weapon.id' : 'armor.id',
