@@ -15,7 +15,7 @@ import { Utils } from '../../../common';
 import { Model } from '../../../Editor';
 import Flex from '../../Flex';
 import Groupbox from '../../Groupbox';
-import PluginParametersForm from './PluginParametersForm';
+import PluginParametersLayout from './PluginParametersLayout';
 import '../../../styles/DialogPlugin.css';
 
 type Props = {
@@ -50,8 +50,8 @@ const PanelPluginDetails = forwardRef(
 
 		return (
 			plugin && (
-				<Flex one column scrollable>
-					<Flex one column spacedLarge scrollable>
+				<div className='pluginDetailsScroll'>
+					<Flex column spacedLarge>
 						{plugin.pictureBase64 && (
 							<img src={plugin.pictureBase64} className='pluginPicture' alt='plugin' />
 						)}
@@ -102,15 +102,14 @@ const PanelPluginDetails = forwardRef(
 							</div>
 						)}
 						{plugin.parameters.length > 0 && (
-							<Groupbox title={t('parameters')} disabled={disabled}>
-								<PluginParametersForm
-									parameters={plugin.parameters}
-									defaultParameters={plugin.defaultParameters}
-									version={version}
-									disabled={disabled}
-									onUpdated={onParametersUpdated}
-								/>
-							</Groupbox>
+							<PluginParametersLayout
+								parameters={plugin.parameters}
+								defaultParameters={plugin.defaultParameters}
+								layout={plugin.layout}
+								version={version}
+								disabled={disabled}
+								onUpdated={onParametersUpdated}
+							/>
 						)}
 						{plugin.commands.length > 0 && (
 							<Groupbox title={t('commands')} disabled={disabled}>
@@ -131,7 +130,7 @@ const PanelPluginDetails = forwardRef(
 							</Groupbox>
 						)}
 					</Flex>
-				</Flex>
+				</div>
 			)
 		);
 	},

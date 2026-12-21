@@ -2190,5 +2190,20 @@
 	"tooltip.toolbar.icon": "PNG quadrado de {{min}}×{{min}} a {{max}}×{{max}} pixels, com fundo transparente. Apenas sua forma é usada: ela é desenhada na cor da barra de ferramentas como os outros ícones.",
 	"plugin.toolbar.icon.required": "O plugin \"{{name}}\" é mostrado na barra de ferramentas mas não tem ícone. Selecione um ícone ou desmarque \"Mostrar na barra de ferramentas\".",
 	"plugin.toolbar.icon.invalid": "O ícone da barra de ferramentas deve ser um PNG quadrado de {{min}}×{{min}} a {{max}}×{{max}} pixels.",
-	"plugin.no.parameters": "Este plugin não tem parâmetros."
+	"plugin.no.parameters": "Este plugin não tem parâmetros.",
+	"edit.layout": "Editar layout",
+	"parameters.layout": "Layout dos parâmetros",
+	"layout.form": "Formulário",
+	"layout.row": "Linha",
+	"layout.grid": "Grade",
+	"layout.groupbox": "Grupo",
+	"layout.drop.elements.here": "Solte elementos aqui",
+	"layout.drop.parameters.here": "Solte parâmetros aqui",
+	"layout.palette.tooltip": "Arraste para o layout ou clique para adicionar no final",
+	"default.layout": "Layout padrão",
+	"custom.layout": "Layout personalizado",
+	"reset.to.default": "Restaurar padrão",
+	"layout.editor": "Editor",
+	"preview": "Pré-visualização",
+	"layout.parameter": "Parâmetro"
 }

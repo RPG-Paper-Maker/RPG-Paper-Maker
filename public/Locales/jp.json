@@ -2190,5 +2190,20 @@
 	"tooltip.toolbar.icon": "{{min}}×{{min}}～{{max}}×{{max}} ピクセルの正方形 PNG（背景透過）。形状のみが使用され、他のアイコンと同じくツールバーの色で描画されます。",
 	"plugin.toolbar.icon.required": "プラグイン「{{name}}」はツールバーに表示されますが、アイコンがありません。アイコンを選択するか、「ツールバーに表示」のチェックを外してください。",
 	"plugin.toolbar.icon.invalid": "ツールバーアイコンは {{min}}×{{min}}～{{max}}×{{max}} ピクセルの正方形 PNG である必要があります。",
-	"plugin.no.parameters": "このプラグインにはパラメータがありません。"
+	"plugin.no.parameters": "このプラグインにはパラメータがありません。",
+	"edit.layout": "レイアウトを編集",
+	"parameters.layout": "パラメータのレイアウト",
+	"layout.form": "フォーム",
+	"layout.row": "行",
+	"layout.grid": "グリッド",
+	"layout.groupbox": "グループ",
+	"layout.drop.elements.here": "ここに要素をドロップ",
+	"layout.drop.parameters.here": "ここにパラメータをドロップ",
+	"layout.palette.tooltip": "レイアウトにドラッグ、またはクリックで末尾に追加",
+	"default.layout": "デフォルトのレイアウト",
+	"custom.layout": "カスタムレイアウト",
+	"reset.to.default": "デフォルトに戻す",
+	"layout.editor": "エディター",
+	"preview": "プレビュー",
+	"layout.parameter": "パラメータ"
 }

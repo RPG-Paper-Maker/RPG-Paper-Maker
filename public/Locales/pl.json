@@ -2190,5 +2190,20 @@
 	"tooltip.toolbar.icon": "Kwadratowy PNG od {{min}}×{{min}} do {{max}}×{{max}} pikseli, z przezroczystym tłem. Używany jest tylko jego kształt: jest rysowany w kolorze paska narzędzi jak inne ikony.",
 	"plugin.toolbar.icon.required": "Wtyczka \"{{name}}\" jest pokazana na pasku narzędzi, ale nie ma ikony. Wybierz ikonę lub odznacz \"Pokaż na pasku narzędzi\".",
 	"plugin.toolbar.icon.invalid": "Ikona paska narzędzi musi być kwadratowym PNG od {{min}}×{{min}} do {{max}}×{{max}} pikseli.",
-	"plugin.no.parameters": "Ta wtyczka nie ma parametrów."
+	"plugin.no.parameters": "Ta wtyczka nie ma parametrów.",
+	"edit.layout": "Edytuj układ",
+	"parameters.layout": "Układ parametrów",
+	"layout.form": "Formularz",
+	"layout.row": "Wiersz",
+	"layout.grid": "Siatka",
+	"layout.groupbox": "Grupa",
+	"layout.drop.elements.here": "Upuść elementy tutaj",
+	"layout.drop.parameters.here": "Upuść parametry tutaj",
+	"layout.palette.tooltip": "Przeciągnij do układu lub kliknij, aby dodać na końcu",
+	"default.layout": "Układ domyślny",
+	"custom.layout": "Układ własny",
+	"reset.to.default": "Przywróć domyślny",
+	"layout.editor": "Edytor",
+	"preview": "Podgląd",
+	"layout.parameter": "Parametr"
 }

@@ -2190,5 +2190,20 @@
 	"tooltip.toolbar.icon": "Квадратный PNG от {{min}}×{{min}} до {{max}}×{{max}} пикселей с прозрачным фоном. Используется только его форма: она рисуется цветом панели инструментов, как и другие значки.",
 	"plugin.toolbar.icon.required": "Плагин \"{{name}}\" показан на панели инструментов, но у него нет значка. Выберите значок или снимите флажок \"Показывать на панели инструментов\".",
 	"plugin.toolbar.icon.invalid": "Значок панели инструментов должен быть квадратным PNG от {{min}}×{{min}} до {{max}}×{{max}} пикселей.",
-	"plugin.no.parameters": "У этого плагина нет параметров."
+	"plugin.no.parameters": "У этого плагина нет параметров.",
+	"edit.layout": "Изменить макет",
+	"parameters.layout": "Макет параметров",
+	"layout.form": "Форма",
+	"layout.row": "Строка",
+	"layout.grid": "Сетка",
+	"layout.groupbox": "Группа",
+	"layout.drop.elements.here": "Перетащите элементы сюда",
+	"layout.drop.parameters.here": "Перетащите параметры сюда",
+	"layout.palette.tooltip": "Перетащите в макет или нажмите, чтобы добавить в конец",
+	"default.layout": "Макет по умолчанию",
+	"custom.layout": "Свой макет",
+	"reset.to.default": "Сбросить",
+	"layout.editor": "Редактор",
+	"preview": "Предпросмотр",
+	"layout.parameter": "Параметр"
 }

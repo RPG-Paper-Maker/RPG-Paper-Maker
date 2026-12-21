@@ -2190,5 +2190,20 @@
 	"tooltip.toolbar.icon": "Quadratisches PNG von {{min}}×{{min}} bis {{max}}×{{max}} Pixel mit transparentem Hintergrund. Nur die Form wird verwendet: Sie wird wie die anderen Symbole in der Farbe der Werkzeugleiste gezeichnet.",
 	"plugin.toolbar.icon.required": "Das Plugin \"{{name}}\" wird in der Werkzeugleiste angezeigt, hat aber kein Symbol. Wählen Sie ein Symbol oder deaktivieren Sie \"In der Werkzeugleiste anzeigen\".",
 	"plugin.toolbar.icon.invalid": "Das Werkzeugleisten-Symbol muss ein quadratisches PNG von {{min}}×{{min}} bis {{max}}×{{max}} Pixel sein.",
-	"plugin.no.parameters": "Dieses Plugin hat keine Parameter."
+	"plugin.no.parameters": "Dieses Plugin hat keine Parameter.",
+	"edit.layout": "Layout bearbeiten",
+	"parameters.layout": "Parameter-Layout",
+	"layout.form": "Formular",
+	"layout.row": "Zeile",
+	"layout.grid": "Raster",
+	"layout.groupbox": "Gruppe",
+	"layout.drop.elements.here": "Elemente hier ablegen",
+	"layout.drop.parameters.here": "Parameter hier ablegen",
+	"layout.palette.tooltip": "In das Layout ziehen oder klicken, um am Ende hinzuzufügen",
+	"default.layout": "Standard-Layout",
+	"custom.layout": "Eigenes Layout",
+	"reset.to.default": "Zurücksetzen",
+	"layout.editor": "Editor",
+	"preview": "Vorschau",
+	"layout.parameter": "Parameter"
 }

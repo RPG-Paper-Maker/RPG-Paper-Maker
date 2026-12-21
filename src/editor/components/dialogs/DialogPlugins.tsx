@@ -31,6 +31,7 @@ import {
 } from '../../common/Platform';
 import { LocalFile } from '../../core/LocalFile';
 import { Node } from '../../core/Node';
+import { PluginLayoutNode } from '../../core/PluginLayout';
 import { Project } from '../../core/Project';
 import { Model } from '../../Editor';
 import useStateBool from '../../hooks/useStateBool';
@@ -51,6 +52,7 @@ import TextArea from '../TextArea';
 import TooltipInformation from '../TooltipInformation';
 import Tree, { TREES_LARGE_MIN_WIDTH, TREES_MIN_WIDTH } from '../Tree';
 import Dialog from './Dialog';
+import DialogPluginLayout from './DialogPluginLayout';
 import FooterCancelSaveClose from './footers/FooterCancelSaveClose';
 
 const HIDDEN_SOURCE_FILES = ['main.js'];
@@ -147,6 +149,8 @@ function DialogPlugins({ setIsOpen }: Props) {
 	const [autoUpdate, setAutoUpdate] = useStateBool();
 	const [folders, setFolders] = useState<Node[]>([]);
 	const [triggerNewItem, setTriggerNewItem] = useStateBool();
+	const [isDialogLayoutOpen, setIsDialogLayoutOpen] = useState(false);
+	const [hasCustomLayout, setHasCustomLayout] = useStateBool();
 
 	const initialize = async () => {
 		setIsLoading(true);
@@ -205,6 +209,7 @@ function DialogPlugins({ setIsOpen }: Props) {
 				setAutoUpdate(plugin.autoUpdate);
 				setPictureBase64(plugin.pictureBase64);
 				setShowInToolbar(plugin.showInToolbar);
+				setHasCustomLayout(plugin.layout !== null);
 				setToolbarIconBase64(plugin.toolbarIconBase64 ?? '');
 				setSelectedPlugin(plugin);
 				setIsLoading(false);
@@ -375,6 +380,13 @@ function DialogPlugins({ setIsOpen }: Props) {
 		);
 		setTriggerUpdateParameters((b) => !b);
 		updateParametersDefaults(selectedPlugin!);
+		unsavePlugin();
+	};
+
+	const handleAcceptLayout = (layout: PluginLayoutNode[] | null) => {
+		selectedPlugin!.layout = layout;
+		setHasCustomLayout(layout !== null);
+		setTriggerUpdateParameters((b) => !b);
 		unsavePlugin();
 	};
 
@@ -698,15 +710,28 @@ function DialogPlugins({ setIsOpen }: Props) {
 				</Form>
 				<Flex one>
 					<Groupbox title={t('parameters')} fillWidth>
-						<Tree
-							constructorType={Model.PluginDefaultParameter}
-							list={defaultParameters}
-							onListUpdated={handleDefaultParametersUpdated}
-							byIndex
-							doNotShowID
-							cannotUpdateListSize
-							canBeEmpty
-						/>
+						<Flex column spaced fillWidth fillHeight>
+							<Tree
+								constructorType={Model.PluginDefaultParameter}
+								list={defaultParameters}
+								onListUpdated={handleDefaultParametersUpdated}
+								byIndex
+								doNotShowID
+								cannotUpdateListSize
+								canBeEmpty
+							/>
+							<Flex spaced centerV>
+								<Button
+									onClick={() => setIsDialogLayoutOpen(true)}
+									disabled={defaultParameters.length === 0}
+								>
+									{t('edit.layout')}...
+								</Button>
+								<span className='textSmallDetail'>
+									{hasCustomLayout ? t('custom.layout') : t('default.layout')}
+								</span>
+							</Flex>
+						</Flex>
 					</Groupbox>
 				</Flex>
 				<Flex one>
@@ -787,7 +812,7 @@ function DialogPlugins({ setIsOpen }: Props) {
 				/>
 			}
 			onClose={handleCancel}
-			initialWidth={window.innerWidth <= 1200 ? '100%' : '1200px'}
+			initialWidth={window.innerWidth <= 1000 ? '100%' : 'calc(100% - 50px)'}
 			initialHeight='calc(100% - 50px)'
 			isLoading={isLoading}
 		>
@@ -798,6 +823,13 @@ function DialogPlugins({ setIsOpen }: Props) {
 				lazyLoadingContent
 				hideScroll
 			/>
+			{isDialogLayoutOpen && selectedPlugin && (
+				<DialogPluginLayout
+					plugin={selectedPlugin}
+					setIsOpen={setIsDialogLayoutOpen}
+					onAccept={handleAcceptLayout}
+				/>
+			)}
 		</Dialog>
 	);
 }

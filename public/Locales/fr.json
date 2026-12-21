@@ -2190,5 +2190,20 @@
 	"tooltip.toolbar.icon": "PNG carré de {{min}}×{{min}} à {{max}}×{{max}} pixels, avec un fond transparent. Seule sa forme est utilisée : elle est dessinée dans la couleur de la barre d'outils comme les autres icônes.",
 	"plugin.toolbar.icon.required": "Le plugin \"{{name}}\" est affiché dans la barre d'outils mais n'a pas d'icône. Sélectionnez une icône ou décochez \"Afficher dans la barre d'outils\".",
 	"plugin.toolbar.icon.invalid": "L'icône de la barre d'outils doit être un PNG carré de {{min}}×{{min}} à {{max}}×{{max}} pixels.",
-	"plugin.no.parameters": "Ce plugin n'a aucun paramètre."
+	"plugin.no.parameters": "Ce plugin n'a aucun paramètre.",
+	"edit.layout": "Modifier la disposition",
+	"parameters.layout": "Disposition des paramètres",
+	"layout.form": "Formulaire",
+	"layout.row": "Ligne",
+	"layout.grid": "Grille",
+	"layout.groupbox": "Groupe",
+	"layout.drop.elements.here": "Déposez des éléments ici",
+	"layout.drop.parameters.here": "Déposez des paramètres ici",
+	"layout.palette.tooltip": "Glissez dans la disposition, ou cliquez pour ajouter à la fin",
+	"default.layout": "Disposition par défaut",
+	"custom.layout": "Disposition personnalisée",
+	"reset.to.default": "Réinitialiser",
+	"layout.editor": "Éditeur",
+	"preview": "Aperçu",
+	"layout.parameter": "Paramètre"
 }

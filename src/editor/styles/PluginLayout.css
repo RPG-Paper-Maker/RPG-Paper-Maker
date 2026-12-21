@@ -1,0 +1,310 @@
+/*
+    RPG Paper Maker Copyright (C) 2017-2026 Wano
+
+    RPG Paper Maker engine is under proprietary license.
+    This source code is also copyrighted.
+
+    Use Commercial edition for commercial use of your games.
+    See RPG Paper Maker EULA here:
+        http://rpg-paper-maker.com/index.php/eula.
+*/
+
+.pluginLayoutColumn {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+
+.pluginLayoutRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 10px 20px;
+	min-width: 0;
+
+	> * {
+		flex: 1 1 420px;
+	}
+}
+
+.pluginLayoutGrid {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 10px 20px;
+
+	> .pluginLayoutGridItem {
+		flex: 0 1 calc((100% - (var(--plugin-layout-columns) - 1) * 20px) / var(--plugin-layout-columns) - 0.1px);
+	}
+}
+
+.pluginLayoutGroupbox > fieldset {
+	box-sizing: border-box;
+	margin-left: 0;
+	margin-right: 0;
+}
+
+.pluginLayoutPreview {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	overflow: auto;
+	scrollbar-gutter: stable;
+	padding-right: 12px;
+}
+
+.pluginLayoutPaletteItem {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	border: 1px dashed var(--primary-color);
+	border-radius: 4px;
+	cursor: grab;
+	user-select: none;
+
+	svg {
+		width: 18px;
+		height: 18px;
+		color: var(--primary-color);
+	}
+
+	&:hover {
+		background-color: var(--hover-main-bg-color);
+	}
+}
+
+.pluginLayoutEditor {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 8px;
+	border: 1px solid var(--lighter-bg-color);
+	border-radius: 4px;
+	background-color: var(--darkest-bg-color);
+}
+
+.pluginLayoutEditorNode {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border: 1px solid var(--lighter-bg-color);
+	border-radius: 4px;
+	background-color: var(--main-bg-color);
+
+	&.form {
+		border-left: 3px solid var(--primary-color);
+	}
+}
+
+.pluginLayoutEditorNode.parameter {
+	flex-direction: row;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 6px;
+	border: 1px solid var(--primary-color);
+	background-color: transparent;
+	cursor: grab;
+	user-select: none;
+	touch-action: none;
+
+	span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	svg {
+		width: 14px;
+		height: 14px;
+		flex-shrink: 0;
+		color: var(--primary-color);
+	}
+
+	&:hover {
+		background-color: var(--hover-main-bg-color);
+	}
+}
+
+.pluginLayoutEditorBody.horizontal > .pluginLayoutEditorNode {
+	flex: 1 1 180px;
+}
+
+.pluginLayoutEditorHeader {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 3px 6px;
+	border-bottom: 1px solid var(--lighter-bg-color);
+	min-height: 26px;
+}
+
+.pluginLayoutEditorHeader .inputWrapper {
+	flex: 1 1 60px;
+	min-width: 40px;
+
+	input {
+		width: 100%;
+		min-width: 0;
+	}
+}
+
+.pluginLayoutEditorHandle {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	cursor: grab;
+	user-select: none;
+	white-space: nowrap;
+	font-weight: bold;
+
+	svg {
+		width: 16px;
+		height: 16px;
+		flex-shrink: 0;
+	}
+}
+
+.pluginLayoutEditorDelete {
+	display: flex;
+	cursor: pointer;
+	opacity: 0.6;
+
+	&:hover {
+		opacity: 1;
+	}
+}
+
+.pluginLayoutEditorBody {
+	display: flex;
+	padding: 6px;
+	min-width: 0;
+
+	&.vertical {
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	&.horizontal {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: stretch;
+		gap: 8px;
+	}
+
+	&.grid {
+		display: grid;
+		grid-template-columns: repeat(var(--plugin-layout-columns), minmax(min-content, 1fr));
+		align-items: start;
+		gap: 8px;
+
+		> .pluginLayoutPlaceholder {
+			grid-column: 1 / -1;
+		}
+	}
+}
+
+.pluginLayoutChip {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	padding: 2px 6px;
+	border: 1px solid var(--primary-color);
+	border-radius: 4px;
+	background-color: transparent;
+	cursor: grab;
+	user-select: none;
+	transition: background-color 0.15s;
+
+	span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	svg {
+		width: 14px;
+		height: 14px;
+		flex-shrink: 0;
+		color: var(--primary-color);
+	}
+
+	&:hover {
+		background-color: var(--hover-main-bg-color);
+	}
+}
+
+.pluginLayoutPlaceholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 1;
+	min-height: 36px;
+	padding: 6px;
+	border: 1px dashed var(--lighter-bg-color);
+	border-radius: 4px;
+	color: var(--grey-color);
+	font-size: 0.85em;
+
+	&.active {
+		border-color: var(--primary-color);
+		color: var(--primary-color);
+	}
+}
+
+.pluginLayoutEditor.dragging .pluginLayoutPlaceholder:not(.active) {
+	border-color: var(--grey-color);
+}
+
+.pluginLayoutGhost {
+	opacity: 0.45;
+	border-style: dashed;
+	cursor: default;
+}
+
+.pluginLayoutDialogBody {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+
+	.tab,
+	.tab > .tabContent,
+	.tab > .tabContent > *,
+	.tab > .tabContent > * > * {
+		min-height: 0;
+	}
+
+	.tab > .tabTitles {
+		flex-shrink: 0;
+	}
+}
+
+.pluginLayoutDragFloat {
+	position: fixed;
+	z-index: 100000;
+	padding: 2px 8px;
+	border: 1px solid var(--primary-color);
+	border-radius: 4px;
+	background-color: var(--darkest-bg-color);
+	opacity: 0.85;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+body.pluginLayoutDraggingCursor,
+body.pluginLayoutDraggingCursor * {
+	cursor: grabbing !important;
+	user-select: none;
+}
+
+.pluginLayoutChip,
+.pluginLayoutEditorHandle,
+.pluginLayoutPaletteItem {
+	touch-action: none;
+}

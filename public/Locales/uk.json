@@ -2190,5 +2190,20 @@
 	"tooltip.toolbar.icon": "Квадратний PNG від {{min}}×{{min}} до {{max}}×{{max}} пікселів із прозорим тлом. Використовується лише його форма: вона малюється кольором панелі інструментів, як і інші значки.",
 	"plugin.toolbar.icon.required": "Плагін \"{{name}}\" показано на панелі інструментів, але він не має значка. Виберіть значок або зніміть позначку \"Показувати на панелі інструментів\".",
 	"plugin.toolbar.icon.invalid": "Значок панелі інструментів має бути квадратним PNG від {{min}}×{{min}} до {{max}}×{{max}} пікселів.",
-	"plugin.no.parameters": "Цей плагін не має параметрів."
+	"plugin.no.parameters": "Цей плагін не має параметрів.",
+	"edit.layout": "Змінити макет",
+	"parameters.layout": "Макет параметрів",
+	"layout.form": "Форма",
+	"layout.row": "Рядок",
+	"layout.grid": "Сітка",
+	"layout.groupbox": "Група",
+	"layout.drop.elements.here": "Перетягніть елементи сюди",
+	"layout.drop.parameters.here": "Перетягніть параметри сюди",
+	"layout.palette.tooltip": "Перетягніть у макет або натисніть, щоб додати в кінець",
+	"default.layout": "Макет за замовчуванням",
+	"custom.layout": "Власний макет",
+	"reset.to.default": "Скинути",
+	"layout.editor": "Редактор",
+	"preview": "Попередній перегляд",
+	"layout.parameter": "Параметр"
 }

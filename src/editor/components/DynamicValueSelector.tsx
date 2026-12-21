@@ -45,6 +45,7 @@ type Props = {
 	max?: number;
 	addNoneOption?: boolean;
 	fillWidth?: boolean;
+	inputWidthType?: INPUT_TYPE_WIDTH;
 	isTextarea?: boolean;
 	disableParametersProperties?: boolean;
 	disableDynamic?: boolean;
@@ -64,6 +65,7 @@ function DynamicValueSelector({
 	max,
 	addNoneOption = false,
 	fillWidth = false,
+	inputWidthType,
 	isTextarea = false,
 	disableParametersProperties = false,
 	disableDynamic = false,
@@ -632,7 +634,7 @@ function DynamicValueSelector({
 					<InputNumber
 						value={valueNumber}
 						onChange={handleChangeNumber}
-						widthType={fillWidth ? INPUT_TYPE_WIDTH.FILL : INPUT_TYPE_WIDTH.LARGE}
+						widthType={inputWidthType ?? (fillWidth ? INPUT_TYPE_WIDTH.FILL : INPUT_TYPE_WIDTH.LARGE)}
 						decimals={kind === DYNAMIC_VALUE_KIND.NUMBER_DECIMAL}
 						disabled={disabled}
 						min={min}
@@ -668,7 +670,7 @@ function DynamicValueSelector({
 					<InputText
 						value={valueText}
 						onChange={handleChangeText}
-						widthType={fillWidth ? INPUT_TYPE_WIDTH.FILL : INPUT_TYPE_WIDTH.NORMAL}
+						widthType={inputWidthType ?? (fillWidth ? INPUT_TYPE_WIDTH.FILL : INPUT_TYPE_WIDTH.NORMAL)}
 						disabled={disabled}
 					/>
 				);

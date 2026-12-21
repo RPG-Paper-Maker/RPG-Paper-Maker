@@ -10,7 +10,7 @@
 */
 
 import { useRef, useState } from 'react';
-import { DYNAMIC_VALUE_KIND, DYNAMIC_VALUE_OPTIONS_TYPE, JSONType } from '../../../common';
+import { DYNAMIC_VALUE_KIND, DYNAMIC_VALUE_OPTIONS_TYPE, INPUT_TYPE_WIDTH, JSONType } from '../../../common';
 import { DynamicValue } from '../../../core/DynamicValue';
 import { Model } from '../../../Editor';
 import useStateBool from '../../../hooks/useStateBool';
@@ -129,7 +129,7 @@ function PluginParameterValue({ parameter, defaultParameter, disabled = false, o
 				disabled={disabled}
 				onChangeKind={handleChangeKind}
 				onChangeValue={handleChangeValue}
-				fillWidth
+				inputWidthType={INPUT_TYPE_WIDTH.NORMAL}
 			/>
 			{picture && (
 				<Flex>

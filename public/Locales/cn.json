@@ -2191,5 +2191,20 @@
 	"tooltip.toolbar.icon": "正方形 PNG，尺寸为 {{min}}×{{min}} 到 {{max}}×{{max}} 像素，背景透明。只使用其形状：它会像其他图标一样以工具栏颜色绘制。",
 	"plugin.toolbar.icon.required": "插件“{{name}}”显示在工具栏中，但没有工具栏图标。请选择一个图标或取消勾选“在工具栏中显示”。",
 	"plugin.toolbar.icon.invalid": "工具栏图标必须是 {{min}}×{{min}} 到 {{max}}×{{max}} 像素的正方形 PNG。",
-	"plugin.no.parameters": "此插件没有参数。"
+	"plugin.no.parameters": "此插件没有参数。",
+	"edit.layout": "编辑布局",
+	"parameters.layout": "参数布局",
+	"layout.form": "表单",
+	"layout.row": "行",
+	"layout.grid": "网格",
+	"layout.groupbox": "分组框",
+	"layout.drop.elements.here": "将元素拖放到此处",
+	"layout.drop.parameters.here": "将参数拖放到此处",
+	"layout.palette.tooltip": "拖入布局，或点击添加到末尾",
+	"default.layout": "默认布局",
+	"custom.layout": "自定义布局",
+	"reset.to.default": "恢复默认",
+	"layout.editor": "编辑器",
+	"preview": "预览",
+	"layout.parameter": "参数"
 }

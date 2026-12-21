@@ -2194,5 +2194,20 @@
 	"tooltip.toolbar.icon": "Square PNG from {{min}}×{{min}} to {{max}}×{{max}} pixels, with a transparent background. Only its shape is used: it is drawn in the toolbar color like the other icons.",
 	"plugin.toolbar.icon.required": "The plugin \"{{name}}\" is shown in the toolbar but has no toolbar icon. Select an icon or uncheck \"Show in toolbar\".",
 	"plugin.toolbar.icon.invalid": "The toolbar icon must be a square PNG from {{min}}×{{min}} to {{max}}×{{max}} pixels.",
-	"plugin.no.parameters": "This plugin has no parameters."
+	"plugin.no.parameters": "This plugin has no parameters.",
+	"edit.layout": "Edit layout",
+	"parameters.layout": "Parameters layout",
+	"layout.form": "Form",
+	"layout.row": "Row",
+	"layout.grid": "Grid",
+	"layout.groupbox": "Groupbox",
+	"layout.drop.elements.here": "Drop elements here",
+	"layout.drop.parameters.here": "Drop parameters here",
+	"layout.palette.tooltip": "Drag into the layout, or click to add at the end",
+	"default.layout": "Default layout",
+	"custom.layout": "Custom layout",
+	"reset.to.default": "Reset to default",
+	"layout.editor": "Editor",
+	"preview": "Preview",
+	"layout.parameter": "Parameter"
 }

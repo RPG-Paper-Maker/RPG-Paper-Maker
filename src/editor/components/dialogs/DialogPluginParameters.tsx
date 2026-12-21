@@ -9,13 +9,14 @@
         http://rpg-paper-maker.com/index.php/eula.
 */
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { JSONType } from '../../common';
 import { writeJSON } from '../../common/Platform';
+import { getPluginLayoutColumns, getPluginLayoutWidthForColumns, resolvePluginLayout } from '../../core/PluginLayout';
 import { Model } from '../../Editor';
 import Flex from '../Flex';
-import PluginParametersForm from '../panels/plugins/PluginParametersForm';
+import PluginParametersLayout from '../panels/plugins/PluginParametersLayout';
 import Dialog from './Dialog';
 import FooterCancelOK from './footers/FooterCancelOK';
 
@@ -35,6 +36,15 @@ function DialogPluginParameters({ plugin, setIsOpen }: Props) {
 			return copy;
 		}),
 	);
+
+	const initialWidth = useMemo(() => {
+		const columns = getPluginLayoutColumns(resolvePluginLayout(plugin.layout, parameters));
+		if (columns <= 1) {
+			return undefined;
+		}
+		const width = getPluginLayoutWidthForColumns(columns) + 60;
+		return window.innerWidth <= width ? '100%' : `${width}px`;
+	}, []);
 
 	const handleAccept = async () => {
 		setIsLoading(true);
@@ -56,11 +66,16 @@ function DialogPluginParameters({ plugin, setIsOpen }: Props) {
 			isOpen
 			footer={<FooterCancelOK onCancel={handleReject} onOK={handleAccept} />}
 			onClose={handleReject}
+			initialWidth={initialWidth}
 			isLoading={isLoading}
 			initialHeight='calc(100% - 50px)'
 		>
 			{parameters.length > 0 ? (
-				<PluginParametersForm parameters={parameters} defaultParameters={plugin.defaultParameters} />
+				<PluginParametersLayout
+					parameters={parameters}
+					defaultParameters={plugin.defaultParameters}
+					layout={plugin.layout}
+				/>
 			) : (
 				<Flex className='textSmallDetail'>{t('plugin.no.parameters')}</Flex>
 			)}

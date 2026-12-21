@@ -182,6 +182,8 @@ class Utils {
 		return btoa(binary); // Convert to Base64
 	};
 
+	static base64ToUint8Array = (base64: string): Uint8Array => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+
 	static sleep = (ms: number): Promise<void> => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 	static createDoubleTapHandler(

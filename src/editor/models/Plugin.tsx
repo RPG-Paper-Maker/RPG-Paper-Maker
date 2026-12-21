@@ -34,6 +34,7 @@ import {
 } from '../common/Platform';
 import DialogPlugin from '../components/dialogs/models/DialogPlugin';
 import { LocalFile } from '../core/LocalFile';
+import { PluginLayoutNode, readPluginLayout } from '../core/PluginLayout';
 import { Project } from '../core/Project';
 import { BindingType } from '../core/Serializable';
 import { DIALOG_OPTIONS } from './Base';
@@ -61,6 +62,7 @@ class Plugin extends Checkable {
 	public pictureBase64!: string;
 	public showInToolbar!: boolean;
 	public toolbarIconBase64?: string;
+	public layout: PluginLayoutNode[] | null = null;
 	public saved = true;
 
 	public static bindings: BindingType[] = [
@@ -202,10 +204,25 @@ class Plugin extends Checkable {
 					newParameters.push(currentParameter ?? parameter);
 				}
 				json.parameters = newParameters;
+				if (jsonOld?.showInToolbar !== undefined) {
+					json.showInToolbar = jsonOld.showInToolbar;
+				}
+				if (jsonOld?.layout !== undefined) {
+					json.layout = jsonOld.layout;
+				}
+				const pathToolbarIcon = this.getPathToolbarIcon(temp);
+				const toolbarIcon = Constants.IS_DESKTOP
+					? await IO.readFile(pathToolbarIcon, false, true)
+					: await LocalFile.readFile(pathToolbarIcon);
 				await removeFolder(
 					Paths.join(Project.current!.getPath(), temp ? Paths.PLUGINS_TEMP : Paths.PLUGINS, this.name),
 				);
 				await Plugin.copyOnlineFolder('', this.name, pluginManifest as PluginsManifestType, temp);
+				if (toolbarIcon) {
+					await (Constants.IS_DESKTOP
+						? IO.createFile(pathToolbarIcon, Utils.base64ToUint8Array(toolbarIcon.split(',')[1] ?? ''))
+						: LocalFile.createFile(pathToolbarIcon, toolbarIcon));
+				}
 				await writeJSON(pathDetails, json);
 				notifySuccess(i18next.t('plugin.successfully.updated', { name: this.name, oldVersion, newVersion }));
 			}
@@ -222,6 +239,7 @@ class Plugin extends Checkable {
 
 	copy(plugin: Plugin): void {
 		super.copy(plugin, Plugin.bindings);
+		this.layout = plugin.layout ? structuredClone(plugin.layout) : null;
 		this.type = plugin.type;
 		this.autoUpdate = plugin.autoUpdate;
 	}
@@ -234,6 +252,7 @@ class Plugin extends Checkable {
 
 	readDetails(json: JSONType) {
 		super.readSimple(json, Plugin.bindings);
+		this.layout = readPluginLayout(json.layout);
 	}
 
 	writeSimple(json: JSONType) {
@@ -248,6 +267,9 @@ class Plugin extends Checkable {
 
 	writeDetails(json: JSONType) {
 		super.writeSimple(json, Plugin.bindings);
+		if (this.layout) {
+			json.layout = this.layout;
+		}
 	}
 }
 
