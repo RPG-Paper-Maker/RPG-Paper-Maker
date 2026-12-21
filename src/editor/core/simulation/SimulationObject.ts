@@ -144,6 +144,7 @@ class SimulationObject {
 		this.frequencyValue = frequency ? frequency.value.getFixNumberValue() : 0;
 		this.moveFrequencyTick = 0;
 		this.lastBuildKey = '';
+		this.pendingTextureKey = null;
 		this.build();
 		this.updateMeshOffset();
 	}
@@ -671,63 +672,66 @@ class SimulationObject {
 		if (id === 0) {
 			return;
 		}
-		const key = `character-${id}`;
-		if (this.pendingTextureKey === key) {
-			return;
-		}
-		this.pendingTextureKey = key;
-		void MapElement.Sprite.loadCharacterTexture(this.map, id).then(() => {
-			if (this.pendingTextureKey !== key) {
-				return;
-			}
-			this.pendingTextureKey = null;
-			if (this.disposed) {
-				return;
-			}
-			this.lastBuildKey = '';
-			this.build();
-		});
+		this.ensureTexture(
+			`character-${id}`,
+			() => MapElement.Sprite.loadCharacterTexture(this.map, id),
+			() => !!this.map.texturesCharacters[id],
+		);
 	}
 
 	private ensureObject3DTexture(id: number) {
-		const key = `object3d-${id}`;
+		this.ensureTexture(
+			`object3d-${id}`,
+			() =>
+				Promise.all([
+					MapElement.Object3D.loadObject3DTexture(this.map, id),
+					MapElement.Object3D.loadShapeOBJ(id),
+				]),
+			() => this.isObject3DReady(id),
+		);
+	}
+
+	private ensureAutotileTexture(id: number) {
+		this.ensureTexture(
+			`autotile-${id}`,
+			() => MapElement.Autotiles.loadAutotileTexture(this.map, id),
+			() => this.isAutotileReady(id),
+		);
+	}
+
+	private ensureTexture(key: string, load: () => Promise<unknown>, isReady: () => boolean) {
 		if (this.pendingTextureKey === key) {
 			return;
 		}
 		this.pendingTextureKey = key;
-		void Promise.all([
-			MapElement.Object3D.loadObject3DTexture(this.map, id),
-			MapElement.Object3D.loadShapeOBJ(id),
-		]).then(() => {
-			if (this.pendingTextureKey !== key) {
+		void load().then(() => {
+			if (this.pendingTextureKey !== key || this.disposed || !isReady()) {
 				return;
 			}
 			this.pendingTextureKey = null;
-			if (this.disposed) {
-				return;
-			}
 			this.lastBuildKey = '';
 			this.build();
 		});
 	}
 
-	private ensureAutotileTexture(id: number) {
-		const key = `autotile-${id}`;
-		if (this.pendingTextureKey === key) {
-			return;
+	private isObject3DReady(id: number): boolean {
+		const object = Project.current!.specialElements.getObject3DByID(id);
+		if (!object) {
+			return false;
 		}
-		this.pendingTextureKey = key;
-		void MapElement.Autotiles.loadAutotileTexture(this.map, id).then(() => {
-			if (this.pendingTextureKey !== key) {
-				return;
-			}
-			this.pendingTextureKey = null;
-			if (this.disposed) {
-				return;
-			}
-			this.lastBuildKey = '';
-			this.build();
-		});
+		if (object.shapeKind === SHAPE_KIND.CUSTOM && object.gltfID !== -1 && object.pictureID === -1) {
+			return !!Project.current!.shapes.getByID(CUSTOM_SHAPE_KIND.GLTF, object.gltfID)?.gltfScene;
+		}
+		return MapElement.Object3D.getObject3DTexture(this.map, id) !== null;
+	}
+
+	private isAutotileReady(id: number): boolean {
+		const autotile = Project.current!.specialElements.getAutotileByID(id);
+		if (!autotile) {
+			return false;
+		}
+		const bundles = MapElement.Autotiles.getAutotileTexture(this.map, id);
+		return !!bundles?.some((entry) => entry.isInTexture(autotile.pictureID, this.state.rectTileset));
 	}
 
 	update(elapsedTime: number, faceAngle: number) {
