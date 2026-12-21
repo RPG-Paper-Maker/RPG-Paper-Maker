@@ -9,9 +9,12 @@
         http://rpg-paper-maker.com/index.php/eula.
 */
 
+import i18next from 'i18next';
+import { toast } from 'react-toastify';
 import * as THREE from 'three';
 import { Paths, Utils } from '../common';
 import { readPublicFile } from '../common/Platform';
+import { TOASTER_OPTIONS } from '../common/ToasterUtils';
 import { ShadowTint } from './ShadowTint';
 
 export type LightingOverride = {
@@ -32,6 +35,7 @@ class GL {
 	private static lastFrameTime = 0;
 	private static lastFrameRequest = -1;
 	private static lastFrameDecision = true;
+	private static gpuLostWarned = false;
 
 	static shouldRenderFrame(time: number): boolean {
 		if (time === this.lastFrameRequest) {
@@ -526,7 +530,24 @@ gl_FragColor.rgb = mix(
 					`Context: ${JSON.stringify(gl.getContextAttributes())}\n` +
 					`Generated shader fingerprints - vertex: ${shaderFingerprint(vertShader)}; ` +
 					`fragment: ${shaderFingerprint(fragShader)}.\n`;
-				console.error(msg);
+				const fragSource = gl.getShaderSource(fragShader) ?? '';
+				const shadowCount = (name: string): string =>
+					new RegExp(`#define ${name} (\\d+)`).exec(fragSource)?.[1] ?? '?';
+				const advancedShadows = ShadowTint.advanced;
+				msg +=
+					`Advanced shadows: ${advancedShadows ? 'on' : 'off'} | Shadow casting lights - ` +
+					`directional: ${shadowCount('NUM_DIR_LIGHT_SHADOWS')}, spot: ${shadowCount('NUM_SPOT_LIGHT_SHADOWS')}, ` +
+					`point: ${shadowCount('NUM_POINT_LIGHT_SHADOWS')}.\n`;
+				const advice = advancedShadows ? ` ${i18next.t('warning.gpu.advanced.shadows')}` : '';
+				if (!vertCompiled && !fragCompiled && !programLog && !vertLog && !fragLog) {
+					console.warn(`GPU process lost while compiling shaders.\n\n${msg}`);
+					if (!GL.gpuLostWarned) {
+						GL.gpuLostWarned = true;
+						toast.warn(`${i18next.t('warning.gpu.lost')}${advice}`, TOASTER_OPTIONS);
+					}
+					return;
+				}
+				console.error(`${i18next.t('error.shader.driver')}${advice}\n\n${msg}`);
 			};
 			this.renderer.domElement.addEventListener('webglcontextlost', (event) => {
 				event.preventDefault();
