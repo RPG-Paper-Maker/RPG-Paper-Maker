@@ -72,6 +72,7 @@ class Scripts extends Serializable {
 				if (jsonDetails) {
 					plugin.readDetails(jsonDetails);
 				}
+				await plugin.loadToolbarIcon();
 				this.plugins.push(plugin);
 			}
 		}

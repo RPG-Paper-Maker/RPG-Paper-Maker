@@ -2187,5 +2187,12 @@
 	"silhouette.mountains": "Behind mountains and raised floors",
 	"tooltip.silhouette.mountains": "Also shows the silhouette behind mountains, including floors and autotiles raised above the hero (bridges, ceilings).",
 	"move.camera.only.walls": "Walls only",
-	"tooltip.move.camera.only.walls": "The camera only moves closer when a wall hides the hero, not for mountains, 3D objects or sprites."
+	"tooltip.move.camera.only.walls": "The camera only moves closer when a wall hides the hero, not for mountains, 3D objects or sprites.",
+	"toolbar": "Toolbar",
+	"show.in.toolbar": "Show in toolbar",
+	"toolbar.icon": "Toolbar icon",
+	"tooltip.toolbar.icon": "Square PNG from {{min}}×{{min}} to {{max}}×{{max}} pixels, with a transparent background. Only its shape is used: it is drawn in the toolbar color like the other icons.",
+	"plugin.toolbar.icon.required": "The plugin \"{{name}}\" is shown in the toolbar but has no toolbar icon. Select an icon or uncheck \"Show in toolbar\".",
+	"plugin.toolbar.icon.invalid": "The toolbar icon must be a square PNG from {{min}}×{{min}} to {{max}}×{{max}} pixels.",
+	"plugin.no.parameters": "This plugin has no parameters."
 }

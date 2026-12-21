@@ -2184,5 +2184,12 @@
 	"silhouette.mountains": "在山和高处地面后面",
 	"tooltip.silhouette.mountains": "在山后面也显示剪影，包括主角上方的地面和自动图块（桥、天花板）。",
 	"move.camera.only.walls": "仅墙壁",
-	"tooltip.move.camera.only.walls": "仅当墙壁挡住主角时镜头才会拉近，山、3D物体或精灵不会触发。"
+	"tooltip.move.camera.only.walls": "仅当墙壁挡住主角时镜头才会拉近，山、3D物体或精灵不会触发。",
+	"toolbar": "工具栏",
+	"show.in.toolbar": "在工具栏中显示",
+	"toolbar.icon": "工具栏图标",
+	"tooltip.toolbar.icon": "正方形 PNG，尺寸为 {{min}}×{{min}} 到 {{max}}×{{max}} 像素，背景透明。只使用其形状：它会像其他图标一样以工具栏颜色绘制。",
+	"plugin.toolbar.icon.required": "插件“{{name}}”显示在工具栏中，但没有工具栏图标。请选择一个图标或取消勾选“在工具栏中显示”。",
+	"plugin.toolbar.icon.invalid": "工具栏图标必须是 {{min}}×{{min}} 到 {{max}}×{{max}} 像素的正方形 PNG。",
+	"plugin.no.parameters": "此插件没有参数。"
 }

@@ -2183,5 +2183,12 @@
 	"silhouette.mountains": "Hinter Bergen und erhöhten Böden",
 	"tooltip.silhouette.mountains": "Zeigt die Silhouette auch hinter Bergen, einschließlich Böden und Autotiles über dem Helden (Brücken, Decken).",
 	"move.camera.only.walls": "Nur Wände",
-	"tooltip.move.camera.only.walls": "Die Kamera rückt nur näher, wenn eine Wand den Helden verdeckt, nicht bei Bergen, 3D-Objekten oder Sprites."
+	"tooltip.move.camera.only.walls": "Die Kamera rückt nur näher, wenn eine Wand den Helden verdeckt, nicht bei Bergen, 3D-Objekten oder Sprites.",
+	"toolbar": "Werkzeugleiste",
+	"show.in.toolbar": "In der Werkzeugleiste anzeigen",
+	"toolbar.icon": "Werkzeugleisten-Symbol",
+	"tooltip.toolbar.icon": "Quadratisches PNG von {{min}}×{{min}} bis {{max}}×{{max}} Pixel mit transparentem Hintergrund. Nur die Form wird verwendet: Sie wird wie die anderen Symbole in der Farbe der Werkzeugleiste gezeichnet.",
+	"plugin.toolbar.icon.required": "Das Plugin \"{{name}}\" wird in der Werkzeugleiste angezeigt, hat aber kein Symbol. Wählen Sie ein Symbol oder deaktivieren Sie \"In der Werkzeugleiste anzeigen\".",
+	"plugin.toolbar.icon.invalid": "Das Werkzeugleisten-Symbol muss ein quadratisches PNG von {{min}}×{{min}} bis {{max}}×{{max}} Pixel sein.",
+	"plugin.no.parameters": "Dieses Plugin hat keine Parameter."
 }

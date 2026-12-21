@@ -43,6 +43,24 @@
 			margin-right: 0;
 		}
 
+		.toolbarPluginIcon {
+			display: block;
+			flex-shrink: 0;
+			width: 24px;
+			height: 24px;
+			background-color: var(--primary-color);
+			mask-size: contain;
+			mask-repeat: no-repeat;
+			mask-position: center;
+			-webkit-mask-size: contain;
+			-webkit-mask-repeat: no-repeat;
+			-webkit-mask-position: center;
+		}
+
+		&.disabled .toolbarPluginIcon {
+			background-color: #999999ce;
+		}
+
 		&.separator {
 			padding: 0.5px;
 			height: 20px;

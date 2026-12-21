@@ -32,6 +32,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Constants } from '../common';
 import { Project } from '../core/Project';
 import { updateLegacyCount } from '../data/Legacy';
+import { Model } from '../Editor';
 import {
 	RootState,
 	setLegacyCount,
@@ -64,6 +65,7 @@ import '../styles/Toolbar.css';
 import Menu from './Menu';
 import MenuItem from './MenuItem';
 import DialogLegacy from './dialogs/DialogLegacy';
+import DialogPluginParameters from './dialogs/DialogPluginParameters';
 
 function Toolbar() {
 	const { t } = useTranslation();
@@ -119,6 +121,7 @@ function Toolbar() {
 	const legacyCount = useSelector((state: RootState) => state.projects.legacyCount);
 
 	const [isDialogLegacyOpen, setIsDialogLegacyOpen] = useState(false);
+	const [toolbarPlugin, setToolbarPlugin] = useState<Model.Plugin | null>(null);
 	const [legacyBubblePosition, setLegacyBubblePosition] = useState<{ top: number; right: number } | null>(null);
 	const [isLegacyBubbleClosed, setIsLegacyBubbleClosed] = useState(false);
 	const legacyWarningRef = useRef<HTMLButtonElement>(null);
@@ -130,6 +133,12 @@ function Toolbar() {
 	const canSave = isInMap && !currentTreeMapTag.saved;
 
 	const canSaveAll = isProjectOpened && !Project.current?.treeMaps.isAllMapsSaved();
+
+	const toolbarPlugins = isProjectOpened
+		? (Project.current?.scripts.plugins ?? []).filter(
+				(plugin) => plugin.checked && plugin.showInToolbar && plugin.toolbarIconBase64,
+			)
+		: [];
 
 	const handleNewProject = () => {
 		dispatch(triggerNewProject(true));
@@ -331,6 +340,25 @@ function Toolbar() {
 							</MenuItem>
 						)}
 					</>
+					<>
+						{toolbarPlugins.map((plugin) => (
+							<MenuItem
+								key={plugin.id}
+								icon={
+									<span
+										className='toolbarPluginIcon'
+										style={{
+											maskImage: `url("${plugin.toolbarIconBase64}")`,
+											WebkitMaskImage: `url("${plugin.toolbarIconBase64}")`,
+										}}
+									/>
+								}
+								onClick={() => setToolbarPlugin(plugin)}
+							>
+								{plugin.name}
+							</MenuItem>
+						))}
+					</>
 					<MenuItem separator></MenuItem>
 					<MenuItem icon={<AiOutlinePicture />} onClick={handlePicturesManager} disabled={!isProjectOpened}>
 						{t('pictures.manager.tool')}
@@ -397,6 +425,16 @@ function Toolbar() {
 			</div>
 			<div className='toolbarMobileSeparator'></div>
 			{isDialogLegacyOpen && <DialogLegacy setIsOpen={setIsDialogLegacyOpen} />}
+			{toolbarPlugin && (
+				<DialogPluginParameters
+					plugin={toolbarPlugin}
+					setIsOpen={(b) => {
+						if (!b) {
+							setToolbarPlugin(null);
+						}
+					}}
+				/>
+			)}
 		</>
 	);
 }

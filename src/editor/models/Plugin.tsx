@@ -33,6 +33,7 @@ import {
 	writeJSON,
 } from '../common/Platform';
 import DialogPlugin from '../components/dialogs/models/DialogPlugin';
+import { LocalFile } from '../core/LocalFile';
 import { Project } from '../core/Project';
 import { BindingType } from '../core/Serializable';
 import { DIALOG_OPTIONS } from './Base';
@@ -58,6 +59,8 @@ class Plugin extends Checkable {
 	public autoUpdate = true;
 	public code!: string;
 	public pictureBase64!: string;
+	public showInToolbar!: boolean;
+	public toolbarIconBase64?: string;
 	public saved = true;
 
 	public static bindings: BindingType[] = [
@@ -71,6 +74,7 @@ class Plugin extends Checkable {
 		['defaultParameters', 'defaultParameters', [], BINDING.LIST, PluginDefaultParameter],
 		['parameters', 'parameters', [], BINDING.LIST, PluginParameter],
 		['commands', 'commands', [], BINDING.LIST, PluginCommand],
+		['showInToolbar', 'showInToolbar', false, BINDING.BOOLEAN],
 	];
 
 	static getBindings(additionnalBinding: BindingType[]) {
@@ -142,6 +146,21 @@ class Plugin extends Checkable {
 
 	getPathCode(): string {
 		return Paths.join(Project.current!.getPath(), Paths.PLUGINS, this.name, Paths.FILE_PLUGIN_CODE);
+	}
+
+	getPathToolbarIcon(temp = false): string {
+		return Paths.join(
+			Project.current!.getPath(),
+			temp ? Paths.PLUGINS_TEMP : Paths.PLUGINS,
+			this.name,
+			Paths.FILE_PLUGIN_TOOLBAR_ICON,
+		);
+	}
+
+	async loadToolbarIcon(temp = false) {
+		const path = this.getPathToolbarIcon(temp);
+		this.toolbarIconBase64 =
+			(Constants.IS_DESKTOP ? await IO.readFile(path, false, true) : await LocalFile.readFile(path)) ?? '';
 	}
 
 	applyDefault() {

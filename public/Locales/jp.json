@@ -2183,5 +2183,12 @@
 	"silhouette.mountains": "山と高い床の後ろ",
 	"tooltip.silhouette.mountains": "山の後ろ、主人公より高い床やオートタイル（橋、天井）の後ろでもシルエットを表示します。",
 	"move.camera.only.walls": "壁のみ",
-	"tooltip.move.camera.only.walls": "壁が主人公を隠したときだけカメラが近づきます。山、3Dオブジェクト、スプライトでは動きません。"
+	"tooltip.move.camera.only.walls": "壁が主人公を隠したときだけカメラが近づきます。山、3Dオブジェクト、スプライトでは動きません。",
+	"toolbar": "ツールバー",
+	"show.in.toolbar": "ツールバーに表示",
+	"toolbar.icon": "ツールバーアイコン",
+	"tooltip.toolbar.icon": "{{min}}×{{min}}～{{max}}×{{max}} ピクセルの正方形 PNG（背景透過）。形状のみが使用され、他のアイコンと同じくツールバーの色で描画されます。",
+	"plugin.toolbar.icon.required": "プラグイン「{{name}}」はツールバーに表示されますが、アイコンがありません。アイコンを選択するか、「ツールバーに表示」のチェックを外してください。",
+	"plugin.toolbar.icon.invalid": "ツールバーアイコンは {{min}}×{{min}}～{{max}}×{{max}} ピクセルの正方形 PNG である必要があります。",
+	"plugin.no.parameters": "このプラグインにはパラメータがありません。"
 }

@@ -2183,5 +2183,12 @@
 	"silhouette.mountains": "Detrás de montañas y suelos elevados",
 	"tooltip.silhouette.mountains": "También muestra la silueta detrás de montañas, incluidos suelos y autotiles por encima del héroe (puentes, techos).",
 	"move.camera.only.walls": "Solo paredes",
-	"tooltip.move.camera.only.walls": "La cámara solo se acerca cuando una pared oculta al héroe, no para montañas, objetos 3D o sprites."
+	"tooltip.move.camera.only.walls": "La cámara solo se acerca cuando una pared oculta al héroe, no para montañas, objetos 3D o sprites.",
+	"toolbar": "Barra de herramientas",
+	"show.in.toolbar": "Mostrar en la barra de herramientas",
+	"toolbar.icon": "Icono de la barra de herramientas",
+	"tooltip.toolbar.icon": "PNG cuadrado de {{min}}×{{min}} a {{max}}×{{max}} píxeles, con fondo transparente. Solo se usa su forma: se dibuja con el color de la barra de herramientas como los demás iconos.",
+	"plugin.toolbar.icon.required": "El plugin \"{{name}}\" se muestra en la barra de herramientas pero no tiene icono. Selecciona un icono o desmarca \"Mostrar en la barra de herramientas\".",
+	"plugin.toolbar.icon.invalid": "El icono de la barra de herramientas debe ser un PNG cuadrado de {{min}}×{{min}} a {{max}}×{{max}} píxeles.",
+	"plugin.no.parameters": "Este plugin no tiene parámetros."
 }

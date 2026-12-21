@@ -9,15 +9,13 @@
         http://rpg-paper-maker.com/index.php/eula.
 */
 
-import { Fragment, forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useState } from 'react';
+import { forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Utils } from '../../../common';
 import { Model } from '../../../Editor';
 import Flex from '../../Flex';
-import Form, { Label, Value } from '../../Form';
 import Groupbox from '../../Groupbox';
-import TooltipInformation from '../../TooltipInformation';
-import PluginParameterValue from './PluginParameterValue';
+import PluginParametersForm from './PluginParametersForm';
 import '../../../styles/DialogPlugin.css';
 
 type Props = {
@@ -105,33 +103,13 @@ const PanelPluginDetails = forwardRef(
 						)}
 						{plugin.parameters.length > 0 && (
 							<Groupbox title={t('parameters')} disabled={disabled}>
-								<Form>
-									{plugin.parameters.map((parameter, index) => (
-										<Fragment key={`${version}-${index}`}>
-											<Label disabled={disabled}>
-												<Flex spaced centerV>
-													{parameter.name}
-													{parameter.description && (
-														<TooltipInformation
-															text={parameter.description}
-															disabled={disabled}
-														/>
-													)}
-												</Flex>
-											</Label>
-											<Value>
-												<PluginParameterValue
-													parameter={parameter}
-													defaultParameter={
-														parameter.defaultParameter ?? plugin.defaultParameters[index]
-													}
-													disabled={disabled}
-													onUpdated={onParametersUpdated}
-												/>
-											</Value>
-										</Fragment>
-									))}
-								</Form>
+								<PluginParametersForm
+									parameters={plugin.parameters}
+									defaultParameters={plugin.defaultParameters}
+									version={version}
+									disabled={disabled}
+									onUpdated={onParametersUpdated}
+								/>
 							</Groupbox>
 						)}
 						{plugin.commands.length > 0 && (

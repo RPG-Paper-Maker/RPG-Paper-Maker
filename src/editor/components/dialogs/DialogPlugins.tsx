@@ -15,6 +15,7 @@ import CodeMirror from '@uiw/react-codemirror';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AiOutlinePlus } from 'react-icons/ai';
+import { useDispatch } from 'react-redux';
 import { Constants, INPUT_TYPE_WIDTH, IO, ITERATOR, JSONType, Paths, PLUGIN_TYPE_KIND, Utils } from '../../common';
 import {
 	checkFileExists,
@@ -35,6 +36,8 @@ import { Model } from '../../Editor';
 import useStateBool from '../../hooks/useStateBool';
 import useStateNumber from '../../hooks/useStateNumber';
 import useStateString from '../../hooks/useStateString';
+import { showWarning } from '../../store';
+import '../../styles/DialogPlugin.css';
 import Button from '../Button';
 import Checkbox from '../Checkbox';
 import Dropdown from '../Dropdown';
@@ -45,12 +48,25 @@ import InputText from '../InputText';
 import PanelPluginDetails from '../panels/plugins/PanelPluginDetails';
 import Tab from '../Tab';
 import TextArea from '../TextArea';
+import TooltipInformation from '../TooltipInformation';
 import Tree, { TREES_LARGE_MIN_WIDTH, TREES_MIN_WIDTH } from '../Tree';
 import Dialog from './Dialog';
-import '../../styles/DialogPlugin.css';
 import FooterCancelSaveClose from './footers/FooterCancelSaveClose';
 
 const HIDDEN_SOURCE_FILES = ['main.js'];
+const TOOLBAR_ICON_MIN_SIZE = 16;
+const TOOLBAR_ICON_MAX_SIZE = 128;
+
+const getImageSize = (src: string) =>
+	new Promise<{ width: number; height: number } | null>((resolve) => {
+		const image = new Image();
+		image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+		image.onerror = () => resolve(null);
+		image.src = src;
+	});
+
+const isToolbarIconSizeValid = (size: { width: number; height: number } | null) =>
+	!!size && size.width === size.height && size.width >= TOOLBAR_ICON_MIN_SIZE && size.width <= TOOLBAR_ICON_MAX_SIZE;
 
 const isSourceFileVisible = (file: string) => !file.endsWith('.map') && !HIDDEN_SOURCE_FILES.includes(file);
 
@@ -61,7 +77,9 @@ const manifestToTreeMapTag = (manifest: JSONType, foldersID: ITERATOR, filesID: 
 			nodes.push(
 				...(manifest[key] as string[])
 					.filter(isSourceFileVisible)
-					.map((file) => Node.create(Model.TreeMapTag.create(filesID.i++, file, true, Paths.join(path, file)))),
+					.map((file) =>
+						Node.create(Model.TreeMapTag.create(filesID.i++, file, true, Paths.join(path, file))),
+					),
 			);
 		} else {
 			const folder = Node.create(Model.TreeMapTag.create(foldersID.i--, key));
@@ -102,6 +120,9 @@ function DialogPlugins({ setIsOpen }: Props) {
 	const { t } = useTranslation();
 
 	const importPictureInputRef = useRef<HTMLInputElement>(null);
+	const importToolbarIconInputRef = useRef<HTMLInputElement>(null);
+
+	const dispatch = useDispatch();
 
 	const [isLoading, setIsLoading] = useState(false);
 	const [plugins, setPlugins] = useState<Node[]>([]);
@@ -109,6 +130,8 @@ function DialogPlugins({ setIsOpen }: Props) {
 	const [code, setCode] = useStateString();
 	const [triggerUpdate, setTriggerUpdate] = useStateBool();
 	const [pictureBase64, setPictureBase64] = useStateString();
+	const [showInToolbar, setShowInToolbar] = useStateBool();
+	const [toolbarIconBase64, setToolbarIconBase64] = useStateString();
 	const [name, setName] = useStateString();
 	const [author, setAuthor] = useStateString();
 	const [description, setDescription] = useStateString();
@@ -165,6 +188,9 @@ function DialogPlugins({ setIsOpen }: Props) {
 							(await LocalFile.readFile(Paths.join(path, Paths.FILE_PLUGIN_PICTURE))) ?? '';
 					}
 				}
+				if (plugin.toolbarIconBase64 === undefined) {
+					await plugin.loadToolbarIcon(true);
+				}
 				setCode(plugin.code);
 				setName(plugin.name);
 				setAuthor(plugin.author);
@@ -178,6 +204,8 @@ function DialogPlugins({ setIsOpen }: Props) {
 				setCommands(Node.createList(plugin.commands));
 				setAutoUpdate(plugin.autoUpdate);
 				setPictureBase64(plugin.pictureBase64);
+				setShowInToolbar(plugin.showInToolbar);
+				setToolbarIconBase64(plugin.toolbarIconBase64 ?? '');
 				setSelectedPlugin(plugin);
 				setIsLoading(false);
 			} else {
@@ -248,6 +276,49 @@ function DialogPlugins({ setIsOpen }: Props) {
 				console.error('Error converting file to Base64:', error);
 			};
 		}
+	};
+
+	const handleChangeShowInToolbar = (b: boolean) => {
+		setShowInToolbar(b);
+		selectedPlugin!.showInToolbar = b;
+		unsavePlugin();
+	};
+
+	const handleClickSelectToolbarIcon = () => {
+		importToolbarIconInputRef.current?.click();
+	};
+
+	const handleImportToolbarIconChange = async () => {
+		if (!importToolbarIconInputRef.current) {
+			return;
+		}
+		const file = Array.from(importToolbarIconInputRef.current.files || [])[0];
+		importToolbarIconInputRef.current.value = '';
+		if (!file) {
+			return;
+		}
+		setIsLoading(true);
+		const buffer = new Uint8Array(await file.arrayBuffer());
+		const base64 = `data:image/png;base64,${Utils.uint8ArrayToBase64(buffer)}`;
+		if (!file.name.toLowerCase().endsWith('.png') || !isToolbarIconSizeValid(await getImageSize(base64))) {
+			setIsLoading(false);
+			dispatch(
+				showWarning(
+					t('plugin.toolbar.icon.invalid', { min: TOOLBAR_ICON_MIN_SIZE, max: TOOLBAR_ICON_MAX_SIZE }),
+				),
+			);
+			return;
+		}
+		const path = selectedPlugin!.getPathToolbarIcon(true);
+		if (Constants.IS_DESKTOP) {
+			await IO.createFile(path, buffer);
+		} else {
+			await LocalFile.createFile(path, base64);
+		}
+		selectedPlugin!.toolbarIconBase64 = base64;
+		setToolbarIconBase64(base64);
+		unsavePlugin();
+		setIsLoading(false);
 	};
 
 	const handleChangeName = async (s: string) => {
@@ -357,6 +428,17 @@ function DialogPlugins({ setIsOpen }: Props) {
 
 	const save = async () => {
 		for (const plugin of Project.current!.scripts.plugins) {
+			if (plugin.showInToolbar) {
+				if (plugin.toolbarIconBase64 === undefined) {
+					await plugin.loadToolbarIcon(true);
+				}
+				if (!plugin.toolbarIconBase64) {
+					dispatch(showWarning(t('plugin.toolbar.icon.required', { name: plugin.name })));
+					return false;
+				}
+			}
+		}
+		for (const plugin of Project.current!.scripts.plugins) {
 			if (!plugin.saved) {
 				const json = {} as JSONType;
 				plugin.writeDetails(json);
@@ -374,6 +456,7 @@ function DialogPlugins({ setIsOpen }: Props) {
 		Project.current!.scripts.plugins.forEach((plugin) => {
 			plugin.saved = true;
 		});
+		return true;
 	};
 
 	const handleSave = async () => {
@@ -385,7 +468,10 @@ function DialogPlugins({ setIsOpen }: Props) {
 
 	const handleSaveAndClose = async () => {
 		setIsLoading(true);
-		await save();
+		if (!(await save())) {
+			setIsLoading(false);
+			return;
+		}
 		await removeFolder(Paths.join(Project.current!.getPath(), Paths.PLUGINS_TEMP));
 		setIsLoading(false);
 		setIsOpen(false);
@@ -519,15 +605,54 @@ function DialogPlugins({ setIsOpen }: Props) {
 					<Label>{t('picture')}</Label>
 					<Value>
 						<Flex column spacedLarge>
-							{pictureBase64 && (
-								<img src={pictureBase64} className='pluginPicture' alt='plugin' />
-							)}
+							{pictureBase64 && <img src={pictureBase64} className='pluginPicture' alt='plugin' />}
 							<Button onClick={handleClickSelectPicture}>{t('select')}...</Button>
 							<input
 								ref={importPictureInputRef}
 								type='file'
 								hidden
 								onChange={handleImportPictureChange}
+								accept='.png'
+							/>
+						</Flex>
+					</Value>
+					<Label>{t('toolbar')}</Label>
+					<Value>
+						<Checkbox isChecked={showInToolbar} onChange={handleChangeShowInToolbar}>
+							{t('show.in.toolbar')}
+						</Checkbox>
+					</Value>
+					<Label disabled={!showInToolbar}>
+						<Flex spaced centerV>
+							{t('toolbar.icon')}
+							<TooltipInformation
+								text={t('tooltip.toolbar.icon', {
+									min: TOOLBAR_ICON_MIN_SIZE,
+									max: TOOLBAR_ICON_MAX_SIZE,
+								})}
+								disabled={!showInToolbar}
+							/>
+						</Flex>
+					</Label>
+					<Value>
+						<Flex spacedLarge centerV>
+							{toolbarIconBase64 && (
+								<span
+									className='pluginToolbarIcon'
+									style={{
+										maskImage: `url("${toolbarIconBase64}")`,
+										WebkitMaskImage: `url("${toolbarIconBase64}")`,
+									}}
+								/>
+							)}
+							<Button onClick={handleClickSelectToolbarIcon} disabled={!showInToolbar}>
+								{t('select')}...
+							</Button>
+							<input
+								ref={importToolbarIconInputRef}
+								type='file'
+								hidden
+								onChange={handleImportToolbarIconChange}
 								accept='.png'
 							/>
 						</Flex>
@@ -662,7 +787,7 @@ function DialogPlugins({ setIsOpen }: Props) {
 				/>
 			}
 			onClose={handleCancel}
-			initialWidth={window.innerWidth <= 1000 ? '100%' : '1000px'}
+			initialWidth={window.innerWidth <= 1200 ? '100%' : '1200px'}
 			initialHeight='calc(100% - 50px)'
 			isLoading={isLoading}
 		>

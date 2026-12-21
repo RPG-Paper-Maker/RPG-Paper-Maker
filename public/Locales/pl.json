@@ -2183,5 +2183,12 @@
 	"silhouette.mountains": "Za górami i podwyższonymi podłogami",
 	"tooltip.silhouette.mountains": "Pokazuje sylwetkę także za górami, w tym za podłogami i autotile'ami nad bohaterem (mosty, sufity).",
 	"move.camera.only.walls": "Tylko ściany",
-	"tooltip.move.camera.only.walls": "Kamera przybliża się tylko, gdy ściana zasłania bohatera, nie przy górach, obiektach 3D ani sprite'ach."
+	"tooltip.move.camera.only.walls": "Kamera przybliża się tylko, gdy ściana zasłania bohatera, nie przy górach, obiektach 3D ani sprite'ach.",
+	"toolbar": "Pasek narzędzi",
+	"show.in.toolbar": "Pokaż na pasku narzędzi",
+	"toolbar.icon": "Ikona paska narzędzi",
+	"tooltip.toolbar.icon": "Kwadratowy PNG od {{min}}×{{min}} do {{max}}×{{max}} pikseli, z przezroczystym tłem. Używany jest tylko jego kształt: jest rysowany w kolorze paska narzędzi jak inne ikony.",
+	"plugin.toolbar.icon.required": "Wtyczka \"{{name}}\" jest pokazana na pasku narzędzi, ale nie ma ikony. Wybierz ikonę lub odznacz \"Pokaż na pasku narzędzi\".",
+	"plugin.toolbar.icon.invalid": "Ikona paska narzędzi musi być kwadratowym PNG od {{min}}×{{min}} do {{max}}×{{max}} pikseli.",
+	"plugin.no.parameters": "Ta wtyczka nie ma parametrów."
 }

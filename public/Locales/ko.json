@@ -2186,5 +2186,12 @@
 	"silhouette.mountains": "산과 높은 바닥 뒤",
 	"tooltip.silhouette.mountains": "산 뒤, 주인공보다 높은 바닥과 오토타일(다리, 천장) 뒤에서도 실루엣을 표시합니다.",
 	"move.camera.only.walls": "벽만",
-	"tooltip.move.camera.only.walls": "벽이 주인공을 가릴 때만 카메라가 가까워지며, 산, 3D 오브젝트, 스프라이트에는 반응하지 않습니다."
+	"tooltip.move.camera.only.walls": "벽이 주인공을 가릴 때만 카메라가 가까워지며, 산, 3D 오브젝트, 스프라이트에는 반응하지 않습니다.",
+	"toolbar": "도구 모음",
+	"show.in.toolbar": "도구 모음에 표시",
+	"toolbar.icon": "도구 모음 아이콘",
+	"tooltip.toolbar.icon": "{{min}}×{{min}}에서 {{max}}×{{max}} 픽셀 사이의 정사각형 PNG(투명 배경). 모양만 사용되며, 다른 아이콘처럼 도구 모음 색상으로 그려집니다.",
+	"plugin.toolbar.icon.required": "플러그인 \"{{name}}\"이(가) 도구 모음에 표시되지만 아이콘이 없습니다. 아이콘을 선택하거나 \"도구 모음에 표시\"를 해제하세요.",
+	"plugin.toolbar.icon.invalid": "도구 모음 아이콘은 {{min}}×{{min}}에서 {{max}}×{{max}} 픽셀 사이의 정사각형 PNG여야 합니다.",
+	"plugin.no.parameters": "이 플러그인에는 매개변수가 없습니다."
 }
