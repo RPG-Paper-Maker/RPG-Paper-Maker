@@ -2117,7 +2117,7 @@ class MapPortion {
 									}
 								});
 								this.objectsGltfMeshes.push(clone);
-								const stopAnimation = objectData.stopAnimationIndex;
+								const stopAnimation = state.stopAnimation ? objectData.stopAnimationIndex : -1;
 								if (stopAnimation >= 0 && stopAnimation < shape.gltfAnimations.length) {
 									const mixer = new THREE.AnimationMixer(clone);
 									const action = mixer.clipAction(shape.gltfAnimations[stopAnimation]);

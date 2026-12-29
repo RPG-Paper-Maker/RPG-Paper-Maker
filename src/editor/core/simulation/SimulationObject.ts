@@ -76,6 +76,10 @@ class SimulationObject {
 	private previewFrameBounds = new THREE.Vector4(0, 0, 1, 1);
 	private gltfAnimationMixer: THREE.AnimationMixer | null = null;
 	private gltfAnimationElapsedTime = 0;
+	private gltfAnimations: THREE.AnimationClip[] = [];
+	private gltfMoveAnimationIndex = -1;
+	private gltfStopAnimationIndex = -1;
+	private gltfCurrentAnimationIndex = -2;
 	private lights: { light: THREE.Light; settings: Model.MapObjectLight }[] = [];
 	private standaloneLights: THREE.Group | null = null;
 	private standaloneLightsBasePosition: THREE.Vector3 | null = null;
@@ -466,14 +470,13 @@ class SimulationObject {
 					});
 					const group = new THREE.Group();
 					group.add(clone);
-					const stopAnimation = objectData.stopAnimationIndex;
-					if (stopAnimation >= 0 && stopAnimation < shape.gltfAnimations.length) {
+					if (shape.gltfAnimations.length > 0) {
 						this.gltfAnimationMixer = new THREE.AnimationMixer(clone);
-						const action = this.gltfAnimationMixer.clipAction(shape.gltfAnimations[stopAnimation]);
-						action.setLoop(THREE.LoopRepeat, Infinity);
-						action.play();
-						const duration = shape.gltfAnimations[stopAnimation].duration;
-						action.time = duration > 0 ? this.gltfAnimationElapsedTime % duration : 0;
+						this.gltfAnimations = shape.gltfAnimations;
+						this.gltfMoveAnimationIndex = objectData.moveAnimationIndex;
+						this.gltfStopAnimationIndex = objectData.stopAnimationIndex;
+						this.gltfCurrentAnimationIndex = -2;
+						this.updateGltfAnimation();
 					}
 					mesh = group as unknown as THREE.Mesh;
 					this.meshIsFace = false;
@@ -739,6 +742,7 @@ class SimulationObject {
 			return;
 		}
 		this.updateLights();
+		this.updateGltfAnimation();
 		this.gltfAnimationMixer?.update(elapsedTime / 1000);
 		this.gltfAnimationElapsedTime += elapsedTime / 1000;
 		if (this.moveFrequencyTick > 0) {
@@ -889,9 +893,36 @@ void main() {`,
 		}
 	}
 
+	private updateGltfAnimation() {
+		if (!this.gltfAnimationMixer) {
+			return;
+		}
+		const index = this.moving
+			? this.moveAnimation
+				? this.gltfMoveAnimationIndex
+				: -1
+			: this.stopAnimation
+				? this.gltfStopAnimationIndex
+				: -1;
+		if (index === this.gltfCurrentAnimationIndex) {
+			return;
+		}
+		this.gltfCurrentAnimationIndex = index;
+		this.gltfAnimationMixer.stopAllAction();
+		if (index >= 0 && index < this.gltfAnimations.length) {
+			const action = this.gltfAnimationMixer.clipAction(this.gltfAnimations[index]);
+			action.setLoop(THREE.LoopRepeat, Infinity);
+			action.play();
+			const duration = this.gltfAnimations[index].duration;
+			action.time = duration > 0 ? this.gltfAnimationElapsedTime % duration : 0;
+		}
+	}
+
 	private removeMesh() {
 		this.gltfAnimationMixer?.stopAllAction();
 		this.gltfAnimationMixer = null;
+		this.gltfAnimations = [];
+		this.gltfCurrentAnimationIndex = -2;
 		if (this.mesh) {
 			this.map.scene.remove(this.mesh);
 			this.mesh = null;
