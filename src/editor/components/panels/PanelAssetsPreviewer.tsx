@@ -158,6 +158,10 @@ function PanelAssetsPreviewer({
 	const importFileInputRef = useRef<HTMLInputElement>(null);
 	const importFolderInputRef = useRef<HTMLInputElement | null>(null);
 	const dragCounterRef = useRef(0);
+	const hasInitiatedRef = useRef(false);
+	if (isInitiating) {
+		hasInitiatedRef.current = true;
+	}
 
 	const dispatch = useDispatch();
 
@@ -517,7 +521,7 @@ function PanelAssetsPreviewer({
 			<Flex columnMobile one spacedLarge fillHeight>
 				<Flex column>
 					<Flex one zeroHeight>
-						{list.length > 0 && (
+						{(list.length > 0 || (itemsAvailable && hasInitiatedRef.current)) && (
 							<Tree
 								constructorType={constructorType}
 								list={list}
