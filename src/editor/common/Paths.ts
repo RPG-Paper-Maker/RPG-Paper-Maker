@@ -68,6 +68,7 @@ class Paths {
 	public static readonly TUTORIAL = 'Tutorial';
 	public static readonly DEPLOY = 'Deploy';
 	public static readonly BUILD = 'build';
+	public static readonly PROTECTED = 'Protected';
 	public static readonly TEMP = 'temp';
 	public static readonly INDEX = 'index';
 	public static readonly TEMP_UNDO_REDO = 'temp-undo-redo';

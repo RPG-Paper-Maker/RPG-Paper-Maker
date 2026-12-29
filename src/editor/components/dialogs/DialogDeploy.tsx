@@ -27,6 +27,7 @@ import {
 	removeFolder,
 	writeJSON,
 } from '../../common/Platform';
+import { writeProtectedAsset } from '../../core/AssetProtection';
 import { LocalFile } from '../../core/LocalFile';
 import { Project } from '../../core/Project';
 import { Serializable } from '../../core/Serializable';
@@ -272,6 +273,9 @@ function DialogDeploy({ setIsOpen }: Props) {
 
 	const copyBRDLC = async (path: string) => {
 		const promises: Promise<void>[] = [];
+		if (protectData) {
+			await createFolder(Paths.join(path, Paths.BUILD, Paths.PROTECTED));
+		}
 		const pictures = Project.current!.pictures.clone();
 		await copyBRDLCKind(path, pictures.list, promises, pictures, Paths.FILE_PICTURES, true);
 		const songs = Project.current!.songs.clone();
@@ -297,7 +301,13 @@ function DialogDeploy({ setIsOpen }: Props) {
 		for (const list of assets.values()) {
 			for (const asset of list) {
 				if (protectData && shouldProtect) {
-					asset.base64 = (await readFile(asset.getPath(), true)) ?? '';
+					const base64 = await readFile(asset.getPath(), true);
+					if (base64) {
+						asset.protectedName = await writeProtectedAsset(
+							Paths.join(path, Paths.BUILD, Paths.PROTECTED),
+							base64,
+						);
+					}
 				} else {
 					if ((asset.isBR || !!asset.dlc) && asset.id >= 1) {
 						const src = asset.getPath();
