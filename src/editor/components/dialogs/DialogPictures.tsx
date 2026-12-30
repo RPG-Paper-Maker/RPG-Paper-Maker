@@ -12,7 +12,7 @@
 import { ReactNode, useLayoutEffect, useMemo, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch } from 'react-redux';
-import { Constants, PICTURE_KIND } from '../../common';
+import { ArrayUtils, Constants, PICTURE_KIND } from '../../common';
 import { DynamicValue } from '../../core/DynamicValue';
 import { Node } from '../../core/Node';
 import { Project } from '../../core/Project';
@@ -152,7 +152,13 @@ function DialogPictures({
 		setIsInitiating(true);
 		setNewDynamicPictureID(dynamicPictureID?.clone());
 		setIsSelectedLeftList(true);
-		setPictures(Node.createList(Project.current!.pictures.getList(selectedKind!), isSelectionMode));
+		const list = Project.current!.pictures.getList(selectedKind!);
+		setPictures(
+			Node.createList(
+				isSelectionMode ? list : list.filter((picture) => !picture.isTilesetPlaceholder()),
+				isSelectionMode,
+			),
+		);
 		let rect = new Rectangle();
 		let rectT = new Rectangle();
 		if (pictureID !== undefined) {
@@ -266,7 +272,16 @@ function DialogPictures({
 
 	const handleListUpdated = () => {
 		if (kind === undefined && selectedKind) {
-			Project.current!.pictures.list.set(selectedKind, Node.createListFromNodes(pictures));
+			const list = Node.createListFromNodes<Model.Picture>(pictures);
+			if (!isSelectionMode) {
+				const placeholder = Project.current!.pictures
+					.getList(selectedKind)
+					.find((picture) => picture.isTilesetPlaceholder());
+				if (placeholder) {
+					ArrayUtils.insertAt(list, 1, placeholder);
+				}
+			}
+			Project.current!.pictures.list.set(selectedKind, list);
 		}
 	};
 

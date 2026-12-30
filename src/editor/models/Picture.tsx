@@ -136,8 +136,12 @@ class Picture extends Asset {
 		return 4 + (this.isStopAnimation ? 4 : 0) + (this.isClimbAnimation ? 4 : 0);
 	}
 
+	isTilesetPlaceholder(): boolean {
+		return this.kind === PICTURE_KIND.CHARACTERS && this.id === 0;
+	}
+
 	getPath(local = false): string {
-		return this.id === -1 || !this.name
+		return this.id === -1 || this.isTilesetPlaceholder() || !this.name
 			? ''
 			: Paths.join(
 					local ? Picture.getLocalFolder(this.kind) : Picture.getFolder(this.kind, this.isBR, this.dlc),
