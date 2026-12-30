@@ -57,7 +57,6 @@ class Project {
 	public battleSystem = new Data.BattleSystem();
 	public titleScreenGameOver = new Data.TitleScreenGameOver();
 	public scripts = new Data.Scripts();
-	public dlcs = new Data.DLCs();
 	public currentMapObjectStates: Node[] = [];
 	public currentMapObjectEvents: Node[] = [];
 	public currentMapObjectProperties: Node[] = [];
@@ -260,7 +259,6 @@ class Project {
 		await this.battleSystem.load();
 		await this.titleScreenGameOver.load();
 		await this.scripts.load();
-		await this.dlcs.load();
 		this.loaded = true;
 	}
 
@@ -293,7 +291,6 @@ class Project {
 			this.battleSystem.save(),
 			this.titleScreenGameOver.save(),
 			this.scripts.save(),
-			this.dlcs.save(),
 		]);
 	}
 }

@@ -96,7 +96,6 @@ class Paths {
 	public static readonly FILE_VARIABLES = 'variables.json';
 	public static readonly FILE_SETTINGS = 'settings.json';
 	public static readonly FILE_SETTINGS_GAME = 'settings-game.json';
-	public static readonly FILE_DLCS = 'dlcs.json';
 	public static readonly FILE_ANIMATIONS = 'animations.json';
 	public static readonly FILE_STATUS = 'status.json';
 	public static readonly FILE_SCRIPTS = 'scripts.json';
@@ -142,7 +141,6 @@ class Paths {
 		Paths.FILE_SPECIAL_ELEMENTS,
 		Paths.FILE_VARIABLES,
 		Paths.FILE_SETTINGS,
-		Paths.FILE_DLCS,
 		Paths.FILE_ANIMATIONS,
 		Paths.FILE_STATUS,
 		Paths.FILE_SCRIPTS,

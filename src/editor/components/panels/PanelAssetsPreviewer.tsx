@@ -218,6 +218,24 @@ function PanelAssetsPreviewer({
 		}
 	};
 
+	const getTextRight = (node: Node): ReactNode => {
+		const { dlc, name } = node.content as Model.Asset;
+		if (!dlc) {
+			return undefined;
+		}
+		return (
+			<Flex
+				one
+				className='textEllipsis'
+				style={{ display: 'block' }}
+				title={`${Model.Base.STRING_START}[${dlc}] ${name}`}
+			>
+				{Model.Base.STRING_START}
+				<span style={{ color: 'var(--green-color)' }}>[{dlc}]</span> {name}
+			</Flex>
+		);
+	};
+
 	const canDeleteRight = (node: Node | null) => !!node && !(node.content as Model.Asset).isBR;
 
 	const handleDeleteRight = async (node: Node) => {
@@ -257,7 +275,9 @@ function PanelAssetsPreviewer({
 		const files = await getAllFilesFromFolder(getFolder(true, ''));
 		const customNames = await getFiles(getFolder(false, ''));
 		const dlcNames: [string, string][] = [];
-		for (const dlc of Project.current!.dlcs.list) {
+		const dlcs = Constants.IS_DESKTOP ? await IO.getFolders(Project.current!.systems.PATH_DLCS) : [];
+		dlcs.sort((a, b) => a.localeCompare(b));
+		for (const dlc of dlcs) {
 			const path = getFolder(false, dlc);
 			if (await checkFileExists(path)) {
 				const names = await getFiles(path);
@@ -491,11 +511,15 @@ function PanelAssetsPreviewer({
 		if (!itemsAvailable) {
 			return;
 		}
-		const handleFocus = () => {
+		const handleUpdate = () => {
 			void handleRefresh().catch(console.error);
 		};
-		window.addEventListener('focus', handleFocus);
-		return () => window.removeEventListener('focus', handleFocus);
+		window.addEventListener('focus', handleUpdate);
+		window.addEventListener('dlcs-updated', handleUpdate);
+		return () => {
+			window.removeEventListener('focus', handleUpdate);
+			window.removeEventListener('dlcs-updated', handleUpdate);
+		};
 	}, [handleRefresh, itemsAvailable]);
 
 	const importTypesLabel = getImportTypesLabel();
@@ -594,6 +618,7 @@ function PanelAssetsPreviewer({
 										canDelete={canDeleteRight}
 										onDeleteItem={handleDeleteRight}
 										doNotShowID
+										getText={getTextRight}
 										noFirstSelection
 										canBeEmpty
 									/>
