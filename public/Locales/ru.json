@@ -1223,6 +1223,8 @@
 	"antialiasing": "Antialiasing",
 	"skyboxes": "Скайбокс",
 	"icons.size": "Размер иконки",
+	"status.icons.scale": "Масштаб иконок статусов",
+	"status.icons.spacing": "Расстояние между иконками статусов",
 	"facesets.size": "Размер Фейсета",
 	"dont.change.orientation": "Не меняйте ориентацию",
 	"switch.texture": "Сменить текстуру",

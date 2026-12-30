@@ -89,6 +89,8 @@ const PanelSystem = forwardRef((props, ref) => {
 	const [facesetScalingWidth, setFacesetScalingWidth] = useStateNumber();
 	const [facesetScalingHeight, setFacesetScalingHeight] = useStateNumber();
 	const [iconsSize, setIconsSize] = useStateNumber();
+	const [statusIconsScale, setStatusIconsScale] = useStateNumber();
+	const [statusIconsSpacing, setStatusIconsSpacing] = useStateNumber();
 	const [saveSlots, setSaveSlots] = useStateNumber();
 	const [priceSoldItem] = useStateDynamicValue();
 	const [enterNameTable, setEnterNameTable] = useState<string[][]>([]);
@@ -154,6 +156,8 @@ const PanelSystem = forwardRef((props, ref) => {
 		setFacesetScalingWidth(systems.facesetScalingWidth);
 		setFacesetScalingHeight(systems.facesetScalingHeight);
 		setIconsSize(systems.iconsSize);
+		setStatusIconsScale(systems.statusIconsScale);
+		setStatusIconsSpacing(systems.statusIconsSpacing);
 		setSaveSlots(systems.saveSlots);
 		priceSoldItem.copy(systems.priceSoldItem);
 		setEnterNameTable(systems.enterNameTable);
@@ -256,6 +260,8 @@ const PanelSystem = forwardRef((props, ref) => {
 		systems.facesetScalingWidth = facesetScalingWidth;
 		systems.facesetScalingHeight = facesetScalingHeight;
 		systems.iconsSize = iconsSize;
+		systems.statusIconsScale = statusIconsScale;
+		systems.statusIconsSpacing = statusIconsSpacing;
 		systems.saveSlots = saveSlots;
 		systems.priceSoldItem.copy(priceSoldItem);
 		systems.enterNameTable = enterNameTable;
@@ -636,6 +642,21 @@ const PanelSystem = forwardRef((props, ref) => {
 									{t('icons.size')} ({t('in.px')}):
 								</div>
 								<InputNumber value={iconsSize} onChange={setIconsSize} />
+							</Flex>
+							<Flex column spaced>
+								<div>{t('status.icons.scale')}:</div>
+								<InputNumber
+									value={statusIconsScale}
+									onChange={setStatusIconsScale}
+									min={0.1}
+									decimals
+								/>
+							</Flex>
+							<Flex column spaced>
+								<div>
+									{t('status.icons.spacing')} ({t('in.px')}):
+								</div>
+								<InputNumber value={statusIconsSpacing} onChange={setStatusIconsSpacing} min={0} />
 							</Flex>
 							<Flex column spaced>
 								<div>{t('max.number.save.slots')}:</div>

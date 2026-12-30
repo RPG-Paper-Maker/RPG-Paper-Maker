@@ -65,6 +65,8 @@ class System extends Serializable {
 	public facesetScalingWidth!: number;
 	public facesetScalingHeight!: number;
 	public iconsSize!: number;
+	public statusIconsScale!: number;
+	public statusIconsSpacing!: number;
 	public saveSlots!: number;
 	public priceSoldItem!: DynamicValue;
 	public enterNameTable!: string[][];
@@ -201,6 +203,8 @@ class System extends Serializable {
 		['facesetScalingWidth', 'facesetScalingWidth', 128, BINDING.NUMBER],
 		['facesetScalingHeight', 'facesetScalingHeight', 128, BINDING.NUMBER],
 		['iconsSize', 'iconsSize', 16, BINDING.NUMBER],
+		['statusIconsScale', 'statusIconsScale', 1.5, BINDING.NUMBER],
+		['statusIconsSpacing', 'statusIconsSpacing', 8, BINDING.NUMBER],
 		['saveSlots', 'saveSlots', 4, BINDING.NUMBER],
 		[
 			'priceSoldItem',

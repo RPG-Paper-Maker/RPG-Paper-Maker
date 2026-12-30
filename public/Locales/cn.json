@@ -1224,6 +1224,8 @@
 	"antialiasing": "抗锯齿",
 	"skyboxes": "天空盒",
 	"icons.size": "图标大小",
+	"status.icons.scale": "状态图标缩放",
+	"status.icons.spacing": "状态图标间距",
 	"facesets.size": "头像大小",
 	"dont.change.orientation": "不更改朝向",
 	"switch.texture": "切换纹理",

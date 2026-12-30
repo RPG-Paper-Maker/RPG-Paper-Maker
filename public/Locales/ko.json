@@ -1224,6 +1224,8 @@
 	"antialiasing": "안티앨리어싱",
 	"skyboxes": "스카이박스",
 	"icons.size": "아이콘 크기",
+	"status.icons.scale": "상태 아이콘 크기 배율",
+	"status.icons.spacing": "상태 아이콘 간격",
 	"facesets.size": "페이스셋 크기",
 	"dont.change.orientation": "방향 변경 안 함",
 	"switch.texture": "텍스처 교체",

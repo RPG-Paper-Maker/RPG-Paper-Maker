@@ -1223,6 +1223,8 @@
 	"antialiasing": "Antialiasing",
 	"skyboxes": "Skyboxes",
 	"icons.size": "Tamaño de ícono",
+	"status.icons.scale": "Escala de los íconos de estado",
+	"status.icons.spacing": "Espaciado de los íconos de estado",
 	"facesets.size": "Tamaño del conjunto de caras",
 	"dont.change.orientation": "No cambie la orientación",
 	"switch.texture": "Cambiar textura",

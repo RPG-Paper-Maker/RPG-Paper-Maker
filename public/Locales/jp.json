@@ -1223,6 +1223,8 @@
 	"antialiasing": "アンチエイリアス",
 	"skyboxes": "スカイボックス",
 	"icons.size": "アイコンサイズ",
+	"status.icons.scale": "ステートアイコンの拡大率",
+	"status.icons.spacing": "ステートアイコンの間隔",
 	"facesets.size": "顔グラフィックサイズ",
 	"dont.change.orientation": "向きを変更しない",
 	"switch.texture": "テクスチャの切り替え",

@@ -1223,6 +1223,8 @@
 	"antialiasing": "Antialiasing",
 	"skyboxes": "Skyboxes",
 	"icons.size": "Розмір значка",
+	"status.icons.scale": "Масштаб значків статусів",
+	"status.icons.spacing": "Відстань між значками статусів",
 	"facesets.size": "Розмір фасетки",
 	"dont.change.orientation": "Не змінюйте орієнтацію",
 	"switch.texture": "Змінити текстуру",
