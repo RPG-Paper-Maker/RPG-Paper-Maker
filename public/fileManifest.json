@@ -625,6 +625,7 @@
       "Common": {
         "files": [
           "ArrayUtils.ts",
+          "AssetProtection.ts",
           "Constants.ts",
           "Enum.ts",
           "index.ts",
@@ -833,6 +834,7 @@
           "SpinBox.ts",
           "Statistic.ts",
           "StatisticProgression.ts",
+          "StatusList.ts",
           "Text.ts",
           "TextIcon.ts",
           "TimeCurrencies.ts",
