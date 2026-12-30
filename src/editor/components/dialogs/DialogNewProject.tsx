@@ -40,6 +40,7 @@ import { EngineSettings } from '../../data/EngineSettings';
 import { getEngineUpdate, type EngineUpdate } from '../../data/EngineVersion';
 import { Model, Scene } from '../../Editor';
 import { MapObjectCommandType } from '../../models';
+import { ProjectUpdater } from '../../projectUpdater/ProjectUpdater';
 import { RootState, setCurrentProject, setCurrentTreeMapTag, setProjects } from '../../store';
 import Button from '../Button';
 import Checkbox from '../Checkbox';
@@ -229,6 +230,7 @@ function DialogNewProject({ setIsOpen, onAccept }: Props) {
 		Scene.Map.currentSelectedMapElementKind = ELEMENT_MAP_KIND.FLOOR;
 		if (selectedDLCProject) {
 			await copyFolder(selectedDLCProject.path, project.getPath());
+			await ProjectUpdater.updateDLCProject();
 		} else if (projectType === PROJECT_TYPE.TUTORIAL) {
 			await copyPublicFolder([Paths.TUTORIAL], project.getPath());
 		} else {

@@ -80,6 +80,25 @@ class ProjectUpdater {
 		const projectPath = Project.current!.getPath();
 		callback(0, 100, `Copying project to ${projectPath}_${currentVersion}...`);
 		await copyFolder(projectPath, `${projectPath}_${currentVersion}`);
+		await this.applyUpdates(currentVersion, callback);
+		await Project.current!.scripts.loadSimple();
+		const localPlugins = Project.current!.scripts.getLocalPlugins();
+		return localPlugins.length > 0 ? localPlugins.join(', ') : null;
+	}
+
+	static async updateDLCProject() {
+		const json = await readJSON(Paths.join(Project.current!.getPath(), Paths.FILE_SETTINGS));
+		const version = json?.pv as string | undefined;
+		if (version && this.isIncompatibleVersion(version)) {
+			await this.applyUpdates(version);
+		}
+	}
+
+	static async applyUpdates(
+		currentVersion: string,
+		callback?: (current: number, total: number, label?: string, extraPercent?: number) => void,
+	) {
+		const projectPath = Project.current!.getPath();
 		const versions = [];
 		for (let i = this.versions.length - 1; i >= 0; i--) {
 			const newVersion = this.versions[i];
@@ -93,7 +112,7 @@ class ProjectUpdater {
 			const updaterClass = module[className];
 			if (updaterClass && typeof updaterClass.update === 'function') {
 				const label = `Updating to version ${newVersion}...`;
-				callback(index, versions.length, label);
+				callback?.(index, versions.length, label);
 				const data =
 					newVersion === '3.2.14'
 						? {
@@ -101,13 +120,13 @@ class ProjectUpdater {
 							}
 						: undefined;
 				await updaterClass.update((percent: number) => {
-					callback(index, versions.length, label, percent);
+					callback?.(index, versions.length, label, percent);
 				}, data);
 			} else {
 				throw new Error(`Update method not found in ${className}`);
 			}
 		}
-		callback(1, 1);
+		callback?.(1, 1);
 		const backupsPath = Paths.join(projectPath, Paths.BACKUPS);
 		if (await checkFileExists(backupsPath)) {
 			await removeFolder(backupsPath);
@@ -117,9 +136,6 @@ class ProjectUpdater {
 			json.pv = Project.VERSION;
 			await writeJSON(Paths.join(projectPath, Paths.FILE_SETTINGS), json);
 		}
-		await Project.current!.scripts.loadSimple();
-		const localPlugins = Project.current!.scripts.getLocalPlugins();
-		return localPlugins.length > 0 ? localPlugins.join(', ') : null;
 	}
 
 	static async updateMapFolder(folder: string, callback: (json: JSONType, mapName: string) => void) {
