@@ -25,7 +25,10 @@ import {
 } from '../common';
 import {
 	createFile,
+	copyFolder,
 	createFolder,
+	getFolders,
+	readFile,
 	readJSON,
 	readOnlineFile,
 	readOnlineFileArrayBuffer,
@@ -57,6 +60,7 @@ class Plugin extends Checkable {
 	public defaultParameters: PluginDefaultParameter[] = [];
 	public parameters: PluginParameter[] = [];
 	public commands: PluginCommand[] = [];
+	public dlc = '';
 	public autoUpdate = true;
 	public code!: string;
 	public pictureBase64!: string;
@@ -98,6 +102,41 @@ class Plugin extends Checkable {
 
 	static getGitURL(path: string) {
 		return Paths.join(this.BASE_GIT_URL, path.replaceAll(' ', '%20'));
+	}
+
+	static getDLCPluginPath(dlc: string, name = ''): string {
+		return Paths.join(window.env.appPath, Paths.DLCS, dlc, Paths.PLUGINS, name);
+	}
+
+	static async getDLCPlugins(): Promise<Plugin[]> {
+		const plugins: Plugin[] = [];
+		if (!Constants.IS_DESKTOP) {
+			return plugins;
+		}
+		const dlcs = await getFolders(Paths.join(window.env.appPath, Paths.DLCS));
+		dlcs.sort((a, b) => a.localeCompare(b));
+		for (const dlc of dlcs) {
+			const names = await getFolders(this.getDLCPluginPath(dlc));
+			names.sort((a, b) => a.localeCompare(b));
+			for (const name of names) {
+				const path = this.getDLCPluginPath(dlc, name);
+				const json = await readJSON(Paths.join(path, Paths.FILE_PLUGIN_DETAILS));
+				if (!json) {
+					continue;
+				}
+				const plugin = Plugin.create(plugins.length + 1, name);
+				plugin.readDetails(json);
+				plugin.name = name;
+				plugin.type = PLUGIN_TYPE_KIND.DLC;
+				plugin.dlc = dlc;
+				plugin.parameters.forEach((parameter, index) => {
+					parameter.defaultParameter = plugin.defaultParameters[index];
+				});
+				plugin.pictureBase64 = (await readFile(Paths.join(path, Paths.FILE_PLUGIN_PICTURE), true)) ?? '';
+				plugins.push(plugin);
+			}
+		}
+		return plugins;
 	}
 
 	static async getManifest(): Promise<JSONType[][] | null> {
@@ -142,6 +181,10 @@ class Plugin extends Checkable {
 		}
 	}
 
+	getFolderPath(temp = false): string {
+		return Paths.join(Project.current!.getPath(), temp ? Paths.PLUGINS_TEMP : Paths.PLUGINS, this.name);
+	}
+
 	getPath(): string {
 		return Paths.join(Project.current!.getPath(), Paths.PLUGINS, this.name, Paths.FILE_PLUGIN_DETAILS);
 	}
@@ -169,64 +212,81 @@ class Plugin extends Checkable {
 		super.applyDefault(Plugin.bindings);
 	}
 
-	async checkUpdate(manifest?: JSONType[][] | null, temp = false) {
+	async checkUpdate(manifest?: JSONType[][] | null, temp = false): Promise<boolean> {
+		if (this.type === PLUGIN_TYPE_KIND.DLC) {
+			return await this.checkDLCUpdate(temp);
+		}
 		const content = await readOnlineFile(Plugin.getGitURL(Paths.join(this.name, Paths.FILE_PLUGIN_DETAILS)));
+		if (!content) {
+			return false;
+		}
+		manifest = manifest ?? (await Plugin.getManifest());
 		if (!manifest) {
-			manifest = await Plugin.getManifest();
-			if (!manifest) {
-				return;
-			}
+			return false;
 		}
-		if (content) {
-			const json = JSON.parse(content);
-			const pathDetails = Paths.join(
-				Project.current!.getPath(),
-				temp ? Paths.PLUGINS_TEMP : Paths.PLUGINS,
-				this.name,
-				Paths.FILE_PLUGIN_DETAILS,
-			);
-			const jsonOld = await readJSON(pathDetails);
-			const newVersion = json.version ?? '1.0.0';
-			const oldVersion = jsonOld?.version ?? '1.0.0';
-			if (newVersion !== oldVersion) {
-				const pluginManifest = manifest[json.category ?? PLUGIN_CATEGORY_KIND.BATTLE]?.find(
-					(p) => p.name === this.name,
-				);
-				if (!pluginManifest) {
-					return;
-				}
-				// Keep the old parameters + add the new ones
-				const newParameters = [] as JSONType[];
-				for (const parameter of json.parameters ?? []) {
-					const currentParameter = (jsonOld?.parameters as JSONType[])?.find(
-						(p) => p.name === parameter.name,
-					);
-					newParameters.push(currentParameter ?? parameter);
-				}
-				json.parameters = newParameters;
-				if (jsonOld?.showInToolbar !== undefined) {
-					json.showInToolbar = jsonOld.showInToolbar;
-				}
-				if (jsonOld?.layout !== undefined) {
-					json.layout = jsonOld.layout;
-				}
-				const pathToolbarIcon = this.getPathToolbarIcon(temp);
-				const toolbarIcon = Constants.IS_DESKTOP
-					? await IO.readFile(pathToolbarIcon, false, true)
-					: await LocalFile.readFile(pathToolbarIcon);
-				await removeFolder(
-					Paths.join(Project.current!.getPath(), temp ? Paths.PLUGINS_TEMP : Paths.PLUGINS, this.name),
-				);
-				await Plugin.copyOnlineFolder('', this.name, pluginManifest as PluginsManifestType, temp);
-				if (toolbarIcon) {
-					await (Constants.IS_DESKTOP
-						? IO.createFile(pathToolbarIcon, Utils.base64ToUint8Array(toolbarIcon.split(',')[1] ?? ''))
-						: LocalFile.createFile(pathToolbarIcon, toolbarIcon));
-				}
-				await writeJSON(pathDetails, json);
-				notifySuccess(i18next.t('plugin.successfully.updated', { name: this.name, oldVersion, newVersion }));
-			}
+		const json = JSON.parse(content) as JSONType;
+		const pluginManifest = manifest[(json.category as number) ?? PLUGIN_CATEGORY_KIND.BATTLE]?.find(
+			(p) => p.name === this.name,
+		);
+		if (!pluginManifest) {
+			return false;
 		}
+		return await this.applyUpdate(json, temp, () =>
+			Plugin.copyOnlineFolder('', this.name, pluginManifest as PluginsManifestType, temp),
+		);
+	}
+
+	private async checkDLCUpdate(temp: boolean): Promise<boolean> {
+		if (!Constants.IS_DESKTOP || !this.dlc) {
+			return false;
+		}
+		const path = Plugin.getDLCPluginPath(this.dlc, this.name);
+		const json = await readJSON(Paths.join(path, Paths.FILE_PLUGIN_DETAILS));
+		if (!json) {
+			return false;
+		}
+		return await this.applyUpdate(json, temp, () => copyFolder(path, this.getFolderPath(temp)));
+	}
+
+	private async applyUpdate(json: JSONType, temp: boolean, copyFiles: () => Promise<void>): Promise<boolean> {
+		const path = this.getFolderPath(temp);
+		const pathDetails = Paths.join(path, Paths.FILE_PLUGIN_DETAILS);
+		const jsonOld = await readJSON(pathDetails);
+		const newVersion = (json.version as string) ?? '1.0.0';
+		const oldVersion = (jsonOld?.version as string) ?? '1.0.0';
+		if (newVersion === oldVersion) {
+			return false;
+		}
+		// Keep the old parameters + add the new ones
+		const newParameters = [] as JSONType[];
+		for (const parameter of (json.parameters as JSONType[]) ?? []) {
+			const currentParameter = (jsonOld?.parameters as JSONType[])?.find((p) => p.name === parameter.name);
+			newParameters.push(currentParameter ?? parameter);
+		}
+		json.parameters = newParameters;
+		json.name = this.name;
+		if (jsonOld?.showInToolbar !== undefined) {
+			json.showInToolbar = jsonOld.showInToolbar;
+		}
+		if (jsonOld?.layout !== undefined) {
+			json.layout = jsonOld.layout;
+		}
+		const pathToolbarIcon = this.getPathToolbarIcon(temp);
+		const toolbarIcon = await readFile(pathToolbarIcon, true);
+		await removeFolder(path);
+		await copyFiles();
+		if (toolbarIcon) {
+			await (Constants.IS_DESKTOP
+				? IO.createFile(pathToolbarIcon, Utils.base64ToUint8Array(toolbarIcon.split(',')[1] ?? ''))
+				: LocalFile.createFile(pathToolbarIcon, toolbarIcon));
+		}
+		await writeJSON(pathDetails, json);
+		this.readDetails(json);
+		this.code = (await readFile(Paths.join(path, Paths.FILE_PLUGIN_CODE))) ?? '';
+		this.pictureBase64 = (await readFile(Paths.join(path, Paths.FILE_PLUGIN_PICTURE), true)) ?? '';
+		await this.loadToolbarIcon(temp);
+		notifySuccess(i18next.t('plugin.successfully.updated', { name: this.name, oldVersion, newVersion }));
+		return true;
 	}
 
 	getDialog(options: DIALOG_OPTIONS): ReactNode {
@@ -241,12 +301,14 @@ class Plugin extends Checkable {
 		super.copy(plugin, Plugin.bindings);
 		this.layout = plugin.layout ? structuredClone(plugin.layout) : null;
 		this.type = plugin.type;
+		this.dlc = plugin.dlc;
 		this.autoUpdate = plugin.autoUpdate;
 	}
 
 	readSimple(json: JSONType) {
 		super.read(json);
 		this.type = (json.type as PLUGIN_TYPE_KIND) ?? PLUGIN_TYPE_KIND.EMPTY;
+		this.dlc = (json.dlc as string) ?? '';
 		this.autoUpdate = (json.au as boolean) ?? true;
 	}
 
@@ -259,6 +321,9 @@ class Plugin extends Checkable {
 		super.write(json);
 		if (this.type !== PLUGIN_TYPE_KIND.EMPTY) {
 			json.type = this.type;
+		}
+		if (this.dlc) {
+			json.dlc = this.dlc;
 		}
 		if (!this.autoUpdate) {
 			json.au = this.autoUpdate;

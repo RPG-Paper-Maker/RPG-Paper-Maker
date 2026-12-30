@@ -1010,6 +1010,8 @@
 	"create.empty": "Створити пустий",
 	"import.from.local.plugin": "Імпортувати з локального плагіну",
 	"add.from.online.plugins.list": "Додати з онлайн-списку",
+	"add.from.dlcs": "Додати з DLC",
+	"no.dlc.plugins": "У встановлених DLC плагінів не знайдено",
 	"custom.structure": "Користувацька структура",
 	"custom.list": "Користувацький список",
 	"turn": "Хід",

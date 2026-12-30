@@ -9,7 +9,7 @@
         http://rpg-paper-maker.com/index.php/eula.
 */
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaPlug } from 'react-icons/fa';
 import { MdOutlineWifiOff } from 'react-icons/md';
@@ -25,6 +25,7 @@ import {
 	Utils,
 } from '../../../common';
 import {
+	copyFolder,
 	createFile,
 	createFolder,
 	loadZip,
@@ -76,6 +77,10 @@ function DialogPlugin({ setIsOpen, model, isNew, onAccept, onReject }: Props) {
 	const [allPluginsJSON, setAllPluginsJSON] = useState<JSONType[][]>([]);
 	const [loadingPlugin, setLoadingPlugin] = useState(false);
 	const [selectedPlugin, setSelectedPlugin] = useState<Model.Plugin | null>(null);
+	const [dlcPlugins, setDLCPlugins] = useState<Model.Plugin[]>([]);
+	const [loadingDLCPlugins, setLoadingDLCPlugins] = useState(true);
+	const [selectedDLCPlugin, setSelectedDLCPlugin] = useState<Model.Plugin | null>(null);
+	const [dlcTabIndex, setDLCTabIndex] = useStateNumber();
 	const [connexionIssue, setConnexionIssue] = useState(false);
 
 	const dispatch = useDispatch();
@@ -94,6 +99,7 @@ function DialogPlugin({ setIsOpen, model, isNew, onAccept, onReject }: Props) {
 		setConnexionIssue(false);
 		setLoadingPlugins(true);
 		loadOnlinePlugins().catch(console.error);
+		loadDLCPlugins().catch(console.error);
 	};
 
 	const handleChangeName = (name: string) => {
@@ -125,6 +131,20 @@ function DialogPlugin({ setIsOpen, model, isNew, onAccept, onReject }: Props) {
 			setConnexionIssue(true);
 			setSelectedPlugin(null);
 		}
+	};
+
+	const loadDLCPlugins = async () => {
+		setSelectedDLCPlugin(null);
+		setLoadingDLCPlugins(true);
+		try {
+			setDLCPlugins(await Model.Plugin.getDLCPlugins());
+		} finally {
+			setLoadingDLCPlugins(false);
+		}
+	};
+
+	const handleDLCTabChanged = (index: number) => {
+		setDLCTabIndex(index);
 	};
 
 	const handleSelectPlugin = async (plugin: Model.Plugin) => {
@@ -270,6 +290,27 @@ const inject = Manager.Plugins.inject;
 					return;
 				}
 			}
+			case PLUGIN_TYPE_KIND.DLC: {
+				if (!selectedDLCPlugin) {
+					dispatch(showWarning(t('you.need.select.plugin.import')));
+					return;
+				}
+				if (Project.current!.scripts.plugins.some((plugin) => plugin.name === selectedDLCPlugin.name)) {
+					dispatch(showWarning(t('plugin.name.already.exists')));
+					return;
+				}
+				setIsLoading(true);
+				const id = plugin.id;
+				plugin.copy(selectedDLCPlugin);
+				plugin.id = id;
+				plugin.checked = true;
+				plugin.pictureBase64 = selectedDLCPlugin.pictureBase64;
+				const path = plugin.getFolderPath(true);
+				await copyFolder(Model.Plugin.getDLCPluginPath(plugin.dlc, plugin.name), path);
+				plugin.code = (await readFile(Paths.join(path, Paths.FILE_PLUGIN_CODE))) ?? '';
+				setIsLoading(false);
+				break;
+			}
 		}
 		plugin.saved = false;
 		onAccept();
@@ -312,6 +353,83 @@ const inject = Manager.Plugins.inject;
 		</Flex>
 	);
 
+	const getCategoryTitles = () => Model.Base.mapListIndex([t('all'), t('battle'), t('menus'), t('map'), t('others')]);
+
+	const getPluginCards = (
+		list: Model.Plugin[],
+		selected: Model.Plugin | null,
+		disabled: boolean,
+		getPicture: (plugin: Model.Plugin) => string,
+		onSelect: (plugin: Model.Plugin) => void,
+	): ReactNode => (
+		<div className='pluginCardsPanel'>
+			<div className='pluginCards'>
+				{list.map((p) => {
+					const picture = getPicture(p);
+					return (
+						<div
+							key={p.id}
+							className={Utils.getClassName(
+								{ selected: selected?.name === p.name && selected.dlc === p.dlc, disabled },
+								'pluginCard',
+							)}
+							title={p.dlc ? `[${p.dlc}] ${p.name}` : p.name}
+							onClick={() => onSelect(p)}
+						>
+							{picture ? (
+								<div className='pluginCardPicture' style={{ backgroundImage: `url("${picture}")` }} />
+							) : (
+								<div className='pluginCardPicture'>
+									<FaPlug />
+								</div>
+							)}
+							<div className='pluginCardName'>{p.name}</div>
+						</div>
+					);
+				})}
+			</div>
+		</div>
+	);
+
+	const getDLCContent = () => (
+		<Flex key={3} column spacedLarge fillWidth fillHeight>
+			{loadingDLCPlugins ? (
+				<Flex fillWidth fillHeight centerH>
+					<Loader isLoading alone />
+				</Flex>
+			) : dlcPlugins.length === 0 ? (
+				<Flex spaced fillWidth fillHeight centerH centerV>
+					<FaPlug />
+					{t('no.dlc.plugins')}
+				</Flex>
+			) : (
+				<>
+					<Tab
+						titles={getCategoryTitles()}
+						contents={[null, null, null, null, null]}
+						onCurrentIndexChanged={handleDLCTabChanged}
+						padding
+						scrollableContent
+					/>
+					<Flex columnMobile spacedLarge fillWidth fillHeight>
+						{getPluginCards(
+							dlcPlugins.filter((p) => dlcTabIndex === 0 || p.category === dlcTabIndex - 1),
+							selectedDLCPlugin,
+							false,
+							(p) => p.pictureBase64,
+							setSelectedDLCPlugin,
+						)}
+						{selectedDLCPlugin && (
+							<div className='pluginDetailsPanel'>
+								<PanelPluginDetails plugin={selectedDLCPlugin} />
+							</div>
+						)}
+					</Flex>
+				</>
+			)}
+		</Flex>
+	);
+
 	const getOnlineContent = () => (
 		<Flex key={2} column spacedLarge fillWidth fillHeight>
 			{connexionIssue ? (
@@ -322,7 +440,7 @@ const inject = Manager.Plugins.inject;
 			) : (
 				<>
 					<Tab
-						titles={Model.Base.mapListIndex([t('all'), t('battle'), t('menus'), t('map'), t('others')])}
+						titles={getCategoryTitles()}
 						contents={[null, null, null, null, null]}
 						disabled={pluginOnlineDisabled}
 						onCurrentIndexChanged={handleOnlineTabChanged}
@@ -334,42 +452,18 @@ const inject = Manager.Plugins.inject;
 							<Loader isLoading alone />
 						) : (
 							<>
-								<div className='pluginCardsPanel'>
-									<div className='pluginCards'>
-										{plugins.map((p) => (
-											<div
-												key={p.id}
-												className={Utils.getClassName(
-													{
-														selected: selectedPlugin?.name === p.name,
-														disabled: pluginOnlineDisabled,
-													},
-													'pluginCard',
-												)}
-												title={p.name}
-												onClick={() => {
-													handleSelectPlugin(p).catch(console.error);
-												}}
-											>
-												{pluginsWithPicture.has(p.name) ? (
-													<div
-														className='pluginCardPicture'
-														style={{
-															backgroundImage: `url("${Model.Plugin.getGitURL(
-																Paths.join(p.name, Paths.FILE_PLUGIN_PICTURE),
-															)}")`,
-														}}
-													/>
-												) : (
-													<div className='pluginCardPicture'>
-														<FaPlug />
-													</div>
-												)}
-												<div className='pluginCardName'>{p.name}</div>
-											</div>
-										))}
-									</div>
-								</div>
+								{getPluginCards(
+									plugins,
+									selectedPlugin,
+									pluginOnlineDisabled,
+									(p) =>
+										pluginsWithPicture.has(p.name)
+											? Model.Plugin.getGitURL(Paths.join(p.name, Paths.FILE_PLUGIN_PICTURE))
+											: '',
+									(p) => {
+										handleSelectPlugin(p).catch(console.error);
+									},
+								)}
 								{(selectedPlugin || loadingPlugin) && (
 									<div className='pluginDetailsPanel'>
 										<PanelPluginDetails plugin={selectedPlugin} disabled={pluginOnlineDisabled} />
@@ -398,8 +492,14 @@ const inject = Manager.Plugins.inject;
 					t('create.empty'),
 					t('import.from.local.plugin'),
 					t('add.from.online.plugins.list'),
+					...(Constants.IS_DESKTOP ? [t('add.from.dlcs')] : []),
 				])}
-				contents={[getNewContent(), getImportContent(), getOnlineContent()]}
+				contents={[
+					getNewContent(),
+					getImportContent(),
+					getOnlineContent(),
+					...(Constants.IS_DESKTOP ? [getDLCContent()] : []),
+				]}
 				defaultIndex={PLUGIN_TYPE_KIND.ONLINE}
 				onCurrentIndexChanged={(index) => setType(index)}
 				padding

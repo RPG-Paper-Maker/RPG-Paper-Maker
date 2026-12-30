@@ -1010,6 +1010,8 @@
 	"create.empty": "Utwórz pusty",
 	"import.from.local.plugin": "Importuj loklanie wtyczki",
 	"add.from.online.plugins.list": "Dodaj z internetowej listy wtyczek",
+	"add.from.dlcs": "Dodaj z dodatków",
+	"no.dlc.plugins": "Nie znaleziono wtyczek w zainstalowanych dodatkach",
 	"custom.structure": "Własna struktura",
 	"custom.list": "Własna list",
 	"turn": "Tura",

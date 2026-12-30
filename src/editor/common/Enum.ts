@@ -724,6 +724,7 @@ export enum PLUGIN_TYPE_KIND {
 	EMPTY,
 	LOCAL,
 	ONLINE,
+	DLC,
 }
 
 export enum PLUGIN_CATEGORY_KIND {

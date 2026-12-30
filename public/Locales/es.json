@@ -1010,6 +1010,8 @@
 	"create.empty": "Crea un complemento vacío",
 	"import.from.local.plugin": "Importar desde un complemento local",
 	"add.from.online.plugins.list": "Agregar de la lista en línea",
+	"add.from.dlcs": "Agregar desde los DLC",
+	"no.dlc.plugins": "No se encontraron complementos en los DLC instalados",
 	"custom.structure": "Estructura personalizada",
 	"custom.list": "Listado personalizado",
 	"turn": "Vuelta",

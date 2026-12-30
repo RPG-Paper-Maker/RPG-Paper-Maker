@@ -1011,6 +1011,8 @@
 	"create.empty": "빈 항목 생성",
 	"import.from.local.plugin": "로컬 플러그인에서 가져오기",
 	"add.from.online.plugins.list": "온라인 플러그인 목록에서 추가",
+	"add.from.dlcs": "DLC에서 추가",
+	"no.dlc.plugins": "설치된 DLC에 플러그인이 없습니다",
 	"custom.structure": "사용자 정의 구조",
 	"custom.list": "사용자 정의 목록",
 	"turn": "턴",

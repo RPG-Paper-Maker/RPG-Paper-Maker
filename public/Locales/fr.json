@@ -1010,6 +1010,8 @@
 	"create.empty": "Créer un plugin vide",
 	"import.from.local.plugin": "Importer depuis un plugin local",
 	"add.from.online.plugins.list": "Ajouter depuis la liste en ligne",
+	"add.from.dlcs": "Ajouter depuis les DLCs",
+	"no.dlc.plugins": "Aucun plugin trouvé dans les DLCs installés",
 	"custom.structure": "Structure personnalisée",
 	"custom.list": "Liste personnalisée",
 	"turn": "Tour",

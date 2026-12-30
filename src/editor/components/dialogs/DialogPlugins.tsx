@@ -403,8 +403,17 @@ function DialogPlugins({ setIsOpen }: Props) {
 
 	const handleClickCheckUpdate = async () => {
 		setIsLoading(true);
-		await selectedPlugin!.checkUpdate(undefined, true);
-		unsavePlugin();
+		const plugin = selectedPlugin!;
+		if (!plugin.saved) {
+			const json = {} as JSONType;
+			plugin.writeDetails(json);
+			await writeJSON(Paths.join(plugin.getFolderPath(true), Paths.FILE_PLUGIN_DETAILS), json);
+		}
+		if (await plugin.checkUpdate(undefined, true)) {
+			await handleSelectPlugin(Node.create(plugin));
+			setTriggerUpdateParameters((b) => !b);
+			unsavePlugin();
+		}
 		setIsLoading(false);
 	};
 
@@ -562,7 +571,8 @@ function DialogPlugins({ setIsOpen }: Props) {
 							lazyLoadingContent
 							hideScroll
 						/>
-						{selectedPlugin.type === PLUGIN_TYPE_KIND.ONLINE && (
+						{(selectedPlugin.type === PLUGIN_TYPE_KIND.ONLINE ||
+							(selectedPlugin.type === PLUGIN_TYPE_KIND.DLC && Constants.IS_DESKTOP)) && (
 							<Flex spacedLarge>
 								<Flex one />
 								<Checkbox isChecked={autoUpdate} onChange={handleChangeAutoUpdate}>

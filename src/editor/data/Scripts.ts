@@ -28,7 +28,7 @@ class Scripts extends Serializable {
 			if (
 				plugin.type === PLUGIN_TYPE_KIND.EMPTY ||
 				plugin.type === PLUGIN_TYPE_KIND.LOCAL ||
-				(plugin.type === PLUGIN_TYPE_KIND.ONLINE && !plugin.autoUpdate)
+				!plugin.autoUpdate
 			) {
 				plugins.push(plugin.name);
 			}
@@ -37,6 +37,11 @@ class Scripts extends Serializable {
 	}
 
 	async checkUpdates() {
+		for (const plugin of this.plugins) {
+			if (plugin.type === PLUGIN_TYPE_KIND.DLC && plugin.autoUpdate) {
+				await plugin.checkUpdate();
+			}
+		}
 		const manifest = await Model.Plugin.getManifest();
 		if (manifest) {
 			for (const plugin of this.plugins) {

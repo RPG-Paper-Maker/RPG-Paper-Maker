@@ -1016,6 +1016,8 @@
 	"create.empty": "Create empty",
 	"import.from.local.plugin": "Import from local plugin",
 	"add.from.online.plugins.list": "Add from online plugins list",
+	"add.from.dlcs": "Add from DLCs",
+	"no.dlc.plugins": "No plugins found in the installed DLCs",
 	"custom.structure": "Custom structure",
 	"custom.list": "Custom list",
 	"turn": "Turn",

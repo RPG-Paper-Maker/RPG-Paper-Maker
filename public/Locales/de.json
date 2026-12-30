@@ -1010,6 +1010,8 @@
 	"create.empty": "Erstelle leeres",
 	"import.from.local.plugin": "Importiere von lokalen Plugin",
 	"add.from.online.plugins.list": "Von Online-Plugin-Liste hinzufügen",
+	"add.from.dlcs": "Aus DLCs hinzufügen",
+	"no.dlc.plugins": "Keine Plugins in den installierten DLCs gefunden",
 	"custom.structure": "Benutzerdefinierte Struktur",
 	"custom.list": "Benutzerdefinierte Liste",
 	"turn": "Zug",

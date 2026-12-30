@@ -1011,6 +1011,8 @@
 	"create.empty": "创建空白内容",
 	"import.from.local.plugin": "从本地插件导入",
 	"add.from.online.plugins.list": "从在线插件列表添加",
+	"add.from.dlcs": "从 DLC 添加",
+	"no.dlc.plugins": "已安装的 DLC 中没有插件",
 	"custom.structure": "自定义结构",
 	"custom.list": "自定义列表",
 	"turn": "回合",

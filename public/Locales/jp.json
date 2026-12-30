@@ -1010,6 +1010,8 @@
 	"create.empty": "空作成",
 	"import.from.local.plugin": "ローカルプラグインからインポート",
 	"add.from.online.plugins.list": "オンラインプラグインリストから追加",
+	"add.from.dlcs": "DLCから追加",
+	"no.dlc.plugins": "インストール済みのDLCにプラグインが見つかりません",
 	"custom.structure": "カスタム構造",
 	"custom.list": "カスタムリスト",
 	"turn": "ターン",
