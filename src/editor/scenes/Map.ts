@@ -56,8 +56,19 @@ type SimulationCameraOffset = {
 	distance: number;
 };
 
+type EraseDrag = {
+	meshes: THREE.Object3D[];
+	erasedKeys: Set<string>;
+	topY: number | null;
+	x: number;
+	y: number;
+};
+
 class Map extends Base {
 	public static readonly MENU_BAR_HEIGHT = 26;
+	private static readonly ERASE_DRAG_PRECISION = 0.001;
+	private static readonly ERASE_DRAG_STEP = 6;
+	private static readonly ERASE_DRAG_MAX_STEPS = 40;
 
 	public static MAX_OBJECT_LIGHT_SHADOWS = 6;
 	public static current: Map | null;
@@ -144,9 +155,10 @@ class Map extends Base {
 	public heroPreviewPosition: Position | null = null;
 	public heroPreviewOrientation = 0;
 	public layerRayPosition: Portion | null = null;
-	public lastMapElement: MapElement.Base | null = null;
 	public pointedMapElementPosition: Position | null = null;
 	public pointedMapElement: MapElement.Base | null = null;
+	private eraseDrag: EraseDrag | null = null;
+	private needsPreviewAfterErase = false;
 
 	public texturesAutotiles: TextureBundle[][] = [];
 	public texturesWalls: THREE.MeshPhongMaterial[] = [];
@@ -2257,6 +2269,202 @@ class Map extends Base {
 		}
 	}
 
+	isGridErasing(): boolean {
+		return (
+			this.canEdit &&
+			!Map.previewOnly &&
+			Map.isRemoving() &&
+			Project.current!.settings.mapEditorCurrentActionIndex === ACTION_KIND.PENCIL &&
+			[ELEMENT_MAP_KIND.FLOOR, ELEMENT_MAP_KIND.AUTOTILE, ELEMENT_MAP_KIND.MOUNTAIN].includes(
+				Map.currentSelectedMapElementKind,
+			)
+		);
+	}
+
+	isPointedElementErasable(): boolean {
+		return (
+			this.pointedMapElement !== null &&
+			this.pointedMapElementPosition !== null &&
+			MapPortion.isSameElementGroup(this.pointedMapElement.kind, Map.currentSelectedMapElementKind)
+		);
+	}
+
+	startEraseDrag() {
+		const position = this.pointedMapElementPosition!;
+		const element = this.pointedMapElement;
+		this.forEachMapPortions((mapPortion) => {
+			mapPortion.removeLastPreview();
+		});
+		for (const mapPortion of this.portionsToUpdate) {
+			mapPortion.updateGeometries();
+		}
+		this.portionsToUpdate.clear();
+		const layers = new THREE.Layers();
+		layers.set(RAYCASTING_LAYER.LANDS);
+		let topY: number | null = null;
+		if (element instanceof MapElement.Mountain) {
+			layers.enable(RAYCASTING_LAYER.MOUNTAINS);
+			topY = position.getTotalY() + element.getHeightTotalPixels() / Project.SQUARE_SIZE;
+		}
+		const meshes = this.scene.children.filter((child) => child.layers.test(layers));
+		for (const mesh of meshes) {
+			mesh.updateMatrixWorld();
+		}
+		this.eraseDrag = {
+			meshes,
+			erasedKeys: new Set(),
+			topY,
+			x: Inputs.getPositionX(),
+			y: Inputs.getPositionY(),
+		};
+		this.lockedY = position.y;
+		this.lockedYPixels = position.yPixels;
+		this.lockedLayer = position.layer;
+		this.eraseDragElement(position);
+	}
+
+	eraseDragElement(position: Position) {
+		this.eraseDrag!.erasedKeys.add(position.toKey());
+		this.lastPosition = position;
+		this.remove(position);
+	}
+
+	isOnEraseDragHeight(position: Position): boolean {
+		return position.y === this.lockedY && position.yPixels === this.lockedYPixels;
+	}
+
+	getEraseDragPosition(): Position | null {
+		const { meshes, erasedKeys, topY } = this.eraseDrag!;
+		const raycaster = Manager.GL.raycaster;
+		const isMountain = topY !== null;
+		raycaster.layers.set(RAYCASTING_LAYER.LANDS);
+		if (isMountain) {
+			raycaster.layers.enable(RAYCASTING_LAYER.MOUNTAINS);
+		}
+		const hits = raycaster.intersectObjects(meshes, false);
+		if (isMountain && raycaster.ray.direction.y < 0) {
+			const top = raycaster.ray.intersectPlane(
+				new THREE.Plane(new THREE.Vector3(0, 1, 0), -topY),
+				new THREE.Vector3(),
+			);
+			if (
+				top &&
+				(hits.length === 0 ||
+					raycaster.ray.origin.distanceTo(top) <= hits[0].distance + Map.ERASE_DRAG_PRECISION)
+			) {
+				const position = new Position(
+					Math.floor(top.x),
+					this.lockedY!,
+					this.lockedYPixels!,
+					Math.floor(top.z),
+					this.lockedLayer!,
+				);
+				if (erasedKeys.has(position.toKey())) {
+					return null;
+				}
+				const mountain = this.getMapPortionByPosition(position)?.model.getMapElement(
+					position,
+					ELEMENT_MAP_KIND.MOUNTAIN,
+				);
+				if (
+					mountain instanceof MapElement.Mountain &&
+					Math.abs(position.getTotalY() + mountain.getHeightTotalPixels() / Project.SQUARE_SIZE - topY) <
+						Map.ERASE_DRAG_PRECISION
+				) {
+					return position;
+				}
+			}
+		}
+		for (const hit of hits) {
+			const key = ((hit.object as THREE.Mesh).geometry as CustomGeometry)?.facePositions?.[hit.faceIndex ?? 0];
+			if (!key) {
+				continue;
+			}
+			let position: Position | null = Position.fromKey(key);
+			if (isMountain && hit.object.layers.isEnabled(RAYCASTING_LAYER.LANDS)) {
+				position = this.getMountainUnderFloor(position)?.[0] ?? null;
+			}
+			if (!position || !this.isOnEraseDragHeight(position)) {
+				return null;
+			}
+			if (!isMountain && position.layer !== this.lockedLayer) {
+				continue;
+			}
+			return this.getMapPortionContainingElement(
+				position,
+				Map.currentSelectedMapElementKind,
+			)?.model.getMapElement(position, Map.currentSelectedMapElementKind)
+				? position
+				: null;
+		}
+		return null;
+	}
+
+	updateEraseDrag() {
+		const drag = this.eraseDrag!;
+		const startX = drag.x;
+		const startY = drag.y;
+		drag.x = Inputs.getPositionX();
+		drag.y = Inputs.getPositionY();
+		const steps = Math.min(
+			Map.ERASE_DRAG_MAX_STEPS,
+			Math.max(1, Math.ceil(Math.hypot(drag.x - startX, drag.y - startY) / Map.ERASE_DRAG_STEP)),
+		);
+		const pointer = new THREE.Vector2();
+		for (let i = 1; i <= steps; i++) {
+			const x = startX + ((drag.x - startX) * i) / steps;
+			const y = startY + ((drag.y - startY) * i) / steps;
+			pointer.set((x / this.canvas!.clientWidth) * 2 - 1, -(y / this.canvas!.clientHeight) * 2 + 1);
+			Manager.GL.raycaster.setFromCamera(pointer, this.camera.getThreeCamera());
+			const position = this.getEraseDragPosition();
+			if (position) {
+				this.eraseDragElement(position);
+			}
+		}
+		this.pointedMapElementPosition = this.lastPosition;
+		this.pointedMapElement = null;
+		this.pointedObjectLabel = null;
+		this.requestPaintHUD = true;
+	}
+
+	getElementWithoutPreview(position: Position, kind: ELEMENT_MAP_KIND, allowBorders = false) {
+		return (
+			this.getMapPortionContainingElement(position, kind, allowBorders)?.getElementWithoutPreview(
+				position,
+				kind,
+			) ?? null
+		);
+	}
+
+	getMountainUnderFloor(floorPosition: Position): [Position, MapElement.Mountain] | null {
+		const prefix = `${floorPosition.x}+`;
+		const portionPosition = floorPosition.clone();
+		let mapPortion = this.getMapPortionByPosition(portionPosition);
+		while (mapPortion) {
+			for (const key of mapPortion.model.mountains.keys()) {
+				if (!key.startsWith(prefix)) {
+					continue;
+				}
+				const position = Position.fromKey(key);
+				if (position.z !== floorPosition.z) {
+					continue;
+				}
+				const mountain = mapPortion.getElementWithoutPreview(position, ELEMENT_MAP_KIND.MOUNTAIN);
+				if (!(mountain instanceof MapElement.Mountain)) {
+					continue;
+				}
+				const top = position.clone();
+				top.addY(mountain.heightSquares, mountain.heightPixels);
+				if (top.y === floorPosition.y && Math.abs(top.yPixels - floorPosition.yPixels) < 0.01) {
+					return [position, mountain];
+				}
+			}
+			portionPosition.y -= Constants.PORTION_SIZE;
+			mapPortion = this.getMapPortionByPosition(portionPosition);
+		}
+		return null;
+	}
+
 	updateStartPosition(position: Position) {
 		if (position.isInMap(this.model)) {
 			const systems = Project.current!.systems;
@@ -2279,6 +2487,10 @@ class Map extends Base {
 
 	updateRaycasting() {
 		if (this.isDetection && this.detectionTransformMode !== null) return;
+		if (this.eraseDrag !== null && this.isGridErasing()) {
+			this.updateEraseDrag();
+			return;
+		}
 		if (this.isDetection && Map.isRemoving() && this.detectionBoxes && this.detectionBoxesMesh) {
 			this.updateDetectionBoxes(this.detectionBoxes);
 		}
@@ -2287,6 +2499,7 @@ class Map extends Base {
 			this.canEdit &&
 			Map.currentSelectedMapElementKind >= ELEMENT_MAP_KIND.SPRITE_FACE &&
 			Map.currentSelectedMapElementKind <= ELEMENT_MAP_KIND.SPRITE_WALL;
+		const isGridErasing = this.isGridErasing();
 		const isWallDrawing =
 			this.canEdit && Map.isDrawing() && Map.currentSelectedMapElementKind === ELEMENT_MAP_KIND.SPRITE_WALL;
 		const pointer = new THREE.Vector2(
@@ -2404,8 +2617,11 @@ class Map extends Base {
 					position.scaleZ !== 1
 				);
 			});
+		const isAddingOnLockedGrid =
+			this.lockedY !== null && Map.isAdding() && !(isLayerOn && isSpriteOptionSelected);
 		const isPlane =
 			isWallDrawing ||
+			isAddingOnLockedGrid ||
 			(intersectsPlane.length > 0 && meshHitGridY <= planeGridY && !hasTransformedSpriteHit) ||
 			this.rectangleStartPosition !== null;
 		if (isPlane) {
@@ -2639,6 +2855,7 @@ class Map extends Base {
 								this.add(position);
 							} else if (
 								Map.isRemoving() &&
+								!isGridErasing &&
 								(!Constants.IS_MOBILE ||
 									Project.current!.settings.mapEditorCurrentActionIndex !== ACTION_KIND.PIN)
 							) {
@@ -2713,6 +2930,10 @@ class Map extends Base {
 		} else {
 			Manager.GL.raycaster.layers.set(layer);
 		}
+		const isPointingMountain = Map.isDrawing() && Map.currentSelectedMapElementKind === ELEMENT_MAP_KIND.MOUNTAIN;
+		if (isPointingMountain) {
+			Manager.GL.raycaster.layers.enable(RAYCASTING_LAYER.LANDS);
+		}
 		intersects = Manager.GL.raycaster.intersectObjects(this.scene.children);
 		for (const obj of intersects) {
 			if (obj.faceIndex !== undefined) {
@@ -2720,7 +2941,7 @@ class Map extends Base {
 					((obj.object as THREE.Mesh).geometry as CustomGeometry)?.facePositions?.[obj.faceIndex ?? 0] ??
 					(obj.object.userData.gltfPositionKey as string | undefined);
 				if (newPositionKey) {
-					const newPosition = Position.fromKey(newPositionKey);
+					let newPosition = Position.fromKey(newPositionKey);
 					const mapPortion =
 						Map.currentSelectedMapElementKind === ELEMENT_MAP_KIND.OBJECT
 							? this.getMapPortionByPositionWall(newPosition)
@@ -2749,11 +2970,21 @@ class Map extends Base {
 							continue;
 						}
 					} else {
-						let element = mapPortion?.model.getMapElement(newPosition, Map.currentSelectedMapElementKind);
-						if (isLayerOn && isSpriteOptionSelected && (!element || element.isPreview)) {
-							element = mapPortion?.model.getMapElement(newPosition, ELEMENT_MAP_KIND.SPRITE_WALL);
+						let element =
+							mapPortion?.getElementWithoutPreview(newPosition, Map.currentSelectedMapElementKind) ?? null;
+						if (isLayerOn && isSpriteOptionSelected && !element) {
+							element =
+								mapPortion?.getElementWithoutPreview(newPosition, ELEMENT_MAP_KIND.SPRITE_WALL) ?? null;
 						}
-						if (element && !element.isPreview) {
+						if (isPointingMountain && obj.object.layers.isEnabled(RAYCASTING_LAYER.LANDS)) {
+							const land = this.getElementWithoutPreview(newPosition, ELEMENT_MAP_KIND.FLOOR);
+							const mountainUnderFloor = land ? this.getMountainUnderFloor(newPosition) : null;
+							element = null;
+							if (mountainUnderFloor) {
+								[newPosition, element] = mountainUnderFloor;
+							}
+						}
+						if (element) {
 							this.pointedMapElement = element;
 							this.pointedMapElementPosition = newPosition;
 						} else {
@@ -2766,11 +2997,19 @@ class Map extends Base {
 		}
 		if (
 			Map.isDrawing() &&
+			this.pointedMapElement === null &&
 			this.lastPosition !== null &&
 			this.pointedMapElementPosition !== null &&
 			this.lastPosition.equals(this.pointedMapElementPosition)
 		) {
-			this.pointedMapElement = this.lastMapElement;
+			this.pointedMapElement = this.getElementWithoutPreview(
+				this.lastPosition,
+				Map.currentSelectedMapElementKind,
+				isSpriteOptionSelected,
+			);
+		}
+		if (isGridErasing && !this.needsMouseDown && this.isPointedElementErasable()) {
+			this.startEraseDrag();
 		}
 		if (
 			previousPointedMapElement !== this.pointedMapElement ||
@@ -2883,6 +3122,12 @@ class Map extends Base {
 			if (Inputs.isPointerPressed && !this.detectionTransformControls?.axis) this.selectDetectionBox();
 			return;
 		}
+		this.needsPreviewAfterErase =
+			!Constants.IS_MOBILE && this.canEdit && Map.isRemoving() && Map.isDrawing();
+		if (this.isGridErasing() && this.isPointedElementErasable()) {
+			this.startEraseDrag();
+			return;
+		}
 		if (
 			this.canEdit &&
 			Map.isRemoving() &&
@@ -2892,8 +3137,8 @@ class Map extends Base {
 			this.pointedMapElement?.kind === Map.currentSelectedMapElementKind
 		) {
 			this.updateLockedY(this.pointedMapElementPosition);
-			this.remove(this.pointedMapElementPosition);
 			this.lastPosition = this.pointedMapElementPosition;
+			this.remove(this.pointedMapElementPosition);
 			return;
 		}
 		if (
@@ -3002,6 +3247,11 @@ class Map extends Base {
 										this.paintPin(this.lastPosition, ELEMENT_MAP_KIND.NONE, -1, new Rectangle());
 									}
 									break;
+							}
+							if (this.isGridErasing()) {
+								this.forEachMapPortions((mapPortion) => {
+									mapPortion.removeLastPreview();
+								});
 							}
 							if (!keepLastPosition) {
 								this.lastPosition = null;
@@ -3144,6 +3394,9 @@ class Map extends Base {
 		this.lockedY = null;
 		this.lockedYPixels = null;
 		this.lockedLayer = null;
+		this.eraseDrag = null;
+		const needsPreviewAfterErase = this.needsPreviewAfterErase;
+		this.needsPreviewAfterErase = false;
 		if (
 			this.movingObject &&
 			this.movingObjectInitialPosition &&
@@ -3269,6 +3522,14 @@ class Map extends Base {
 			}
 		}
 		this.mouseUp = false;
+		if (needsPreviewAfterErase && !Inputs.isPointerPressed && !Inputs.isMouseRightPressed) {
+			const x = Inputs.getPositionX();
+			const y = Inputs.getPositionY();
+			if (x >= 0 && y >= 0 && x <= this.canvas!.clientWidth && y <= this.canvas!.clientHeight) {
+				this.lastPosition = null;
+				this.needsUpdateRaycasting = true;
+			}
+		}
 	}
 
 	async onTouchEnd() {

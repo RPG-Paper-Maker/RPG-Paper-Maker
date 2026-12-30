@@ -196,8 +196,8 @@ class Mountains {
 		texture.needsUpdate = true;
 		const material = Manager.GL.createMaterial({ texture, side: THREE.BackSide });
 		material.polygonOffset = true;
-		material.polygonOffsetFactor = 1;
-		material.polygonOffsetUnits = 1;
+		material.polygonOffsetFactor = 0.02;
+		material.polygonOffsetUnits = 2;
 		if (map) {
 			map.texturesMountains.set(picture.id, material);
 		}

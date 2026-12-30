@@ -255,6 +255,26 @@ class MapPortion {
 		this.objects3DMeshes = [];
 	}
 
+	static isSameElementGroup(kindA: ELEMENT_MAP_KIND, kindB: ELEMENT_MAP_KIND): boolean {
+		const isLand = (kind: ELEMENT_MAP_KIND) =>
+			kind === ELEMENT_MAP_KIND.FLOOR || kind === ELEMENT_MAP_KIND.AUTOTILE;
+		const isSprite = (kind: ELEMENT_MAP_KIND) =>
+			kind >= ELEMENT_MAP_KIND.SPRITE_FACE && kind <= ELEMENT_MAP_KIND.SPRITE_QUADRA;
+		return kindA === kindB || (isLand(kindA) && isLand(kindB)) || (isSprite(kindA) && isSprite(kindB));
+	}
+
+	getElementWithoutPreview(position: Position, kind: ELEMENT_MAP_KIND): MapElement.Base | null {
+		const element = this.model.getMapElement(position, kind);
+		if (!element?.isPreview) {
+			return element;
+		}
+		const replaced = this.lastPreviewRemove.find(
+			([previewPosition, , previewKind]) =>
+				MapPortion.isSameElementGroup(previewKind, kind) && previewPosition.equals(position),
+		);
+		return replaced?.[1] ?? null;
+	}
+
 	removeLastPreview() {
 		const needUpdate = this.lastPreviewRemove.length > 0;
 		for (const [position, element, kind] of this.lastPreviewRemove) {
@@ -689,14 +709,6 @@ class MapPortion {
 		const previous = elements.get(key) || null;
 		if (element && preview && !removingPreview) {
 			element.isPreview = true;
-		}
-		if (
-			preview &&
-			!removingPreview &&
-			this.map.lastPosition !== null &&
-			(previous === null || !previous.isPreview)
-		) {
-			this.map.lastMapElement = previous;
 		}
 		if (element === null) {
 			changed = elements.delete(key);

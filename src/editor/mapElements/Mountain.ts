@@ -224,6 +224,10 @@ class Mountain extends Base {
 	): number {
 		let xKind = Mountain.X_LEFT_OFFSET;
 		const nbSteps = Math.ceil(faceHeight);
+		const pixelsPerStep = (faceHeight * Project.SQUARE_SIZE) / (faceHeight <= 2 ? 2 : nbSteps);
+		const stepHeightFloor = Math.floor(pixelsPerStep + 0.001) / Project.SQUARE_SIZE;
+		const stepHeightCeil = Math.ceil(pixelsPerStep - 0.001) / Project.SQUARE_SIZE;
+		const drawCorner = !left && (wp > 0 || vecFrontA.x < xLeft);
 		const vecCenterA = vecFrontA.clone().addScaledVector(vecBackA.clone().sub(vecFrontA), 0.5);
 		const vecCenterB = vecFrontB.clone().addScaledVector(vecBackB.clone().sub(vecFrontB), 0.5);
 
@@ -252,7 +256,7 @@ class Mountain extends Base {
 				height,
 				w,
 				faceHeight,
-				wp,
+				drawCorner,
 				xLeft,
 				xRight,
 				vecBackA.x,
@@ -284,8 +288,8 @@ class Mountain extends Base {
 				width,
 				height,
 				w,
-				faceHeight / 2,
-				wp,
+				stepHeightFloor,
+				drawCorner,
 				xLeft,
 				xRight,
 				vecCenterA.x,
@@ -316,8 +320,8 @@ class Mountain extends Base {
 				width,
 				height,
 				w,
-				faceHeight / 2,
-				wp,
+				stepHeightCeil,
+				drawCorner,
 				xLeft,
 				xRight,
 				vecBackA.x,
@@ -351,8 +355,8 @@ class Mountain extends Base {
 				width,
 				height,
 				w,
-				faceHeight / nbSteps,
-				wp,
+				stepHeightFloor,
+				drawCorner,
 				xLeft,
 				xRight,
 				vecStepLeftB.x,
@@ -388,8 +392,8 @@ class Mountain extends Base {
 					width,
 					height,
 					w,
-					faceHeight / nbSteps,
-					wp,
+					stepHeightFloor,
+					drawCorner,
 					xLeft,
 					xRight,
 					vecStepLeftB.x,
@@ -421,8 +425,8 @@ class Mountain extends Base {
 				width,
 				height,
 				w,
-				faceHeight / nbSteps,
-				wp,
+				stepHeightCeil,
+				drawCorner,
 				xLeft,
 				xRight,
 				vecBackA.x,
@@ -456,7 +460,7 @@ class Mountain extends Base {
 		height: number,
 		w: number,
 		faceHeight: number,
-		wp: number,
+		drawCorner: boolean,
 		xLeft: number,
 		xRight: number,
 		xLeftTop: number,
@@ -503,8 +507,7 @@ class Mountain extends Base {
 			false,
 		);
 
-		// Draw corner if this face has a slope (right-end cap) or the adjacent face does (left-end cap)
-		if (wp > 0 || xLeft > xLeftBot) {
+		if (drawCorner) {
 			count = this.drawFace(
 				position,
 				xKind,
